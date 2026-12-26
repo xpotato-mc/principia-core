@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock;
@@ -16,7 +16,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 final class Selection {
     private static Action.Preview preview;
     private static int serial, request, start;
-    private static ItemStack tool;
+    private static Item tool;
+    private static int slot;
     private static BlockPos root;
     private static boolean rendered, started;
 
@@ -39,10 +40,14 @@ final class Selection {
         clear();
     }
 
+    private static boolean sameTool(Minecraft mc) {
+        return mc.player.getInventory().selected==slot && mc.player.getMainHandItem().is(tool);
+    }
+
     static void tick(Minecraft mc) {
         boolean press = PrincipiaClient.chain.consumeClick();
         if (request!=0) {
-            if (press || !ready(mc) || mc.player.getMainHandItem()!=tool || (!started && mc.player.tickCount-start>=100))
+            if (press || !ready(mc) || (!started && (!sameTool(mc) || mc.player.tickCount-start>=100)))
                 cancel(mc);
             return;
         }
@@ -51,7 +56,8 @@ final class Selection {
         if (++serial==0) serial++;
         request = serial;
         root = hit.getBlockPos();
-        tool = mc.player.getMainHandItem();
+        tool = mc.player.getMainHandItem().getItem();
+        slot = mc.player.getInventory().selected;
         start = mc.player.tickCount;
         PacketDistributor.sendToServer(new Action(request,root,false));
     }
@@ -68,7 +74,7 @@ final class Selection {
     static void attack(LeftClickBlock e) {
         if (!e.getEntity().level().isClientSide || request==0 || started || e.getAction()!=LeftClickBlock.Action.START) return;
         var mc = Minecraft.getInstance();
-        if (!rendered || !ready(mc) || e.getEntity()!=mc.player || mc.player.getMainHandItem()!=tool
+        if (!rendered || !ready(mc) || e.getEntity()!=mc.player || !sameTool(mc)
                 || mc.player.tickCount-start>=100 || !root.equals(e.getPos())) {
             cancel(mc);
             return;

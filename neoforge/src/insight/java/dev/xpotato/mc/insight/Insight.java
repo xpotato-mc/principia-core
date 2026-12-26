@@ -10,6 +10,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.minecraft.commands.Commands;
@@ -59,8 +60,13 @@ public final class Insight {
             confirm(p,a.id(),a.root());
             return;
         }
-        var last = requests.put(p,p.tickCount);
-        if (last!=null && p.tickCount-last<4) return;
+        var last = requests.get(p);
+        if (last!=null && p.tickCount-last<4) {
+            if (p.connection.hasChannel(Action.Preview.TYPE))
+                PacketDistributor.sendToPlayer(p,new Action.Preview(a.id(),List.of(),0));
+            return;
+        }
+        requests.put(p,p.tickCount);
         stop(p);
         if (!p.connection.hasChannel(Action.Preview.TYPE)) return;
         var hit = p.pick(Math.min(6,p.blockInteractionRange()),1,false);
@@ -92,7 +98,10 @@ public final class Insight {
 
     public static void confirm(ServerPlayer p, int id, BlockPos root) {
         var b = runtime.work.get(p);
-        if (b!=null && b.id==id && !b.running && b.root.equals(root) && b.waiting(p)) b.confirmed=true;
+        if (b!=null && b.id==id && !b.running && !b.confirmed && b.root.equals(root) && b.waiting(p)) {
+            b.confirmed=true;
+            b.confirmedAt=p.tickCount;
+        }
     }
 
     public static void cancel(ServerPlayer p) { runtime.stop(p); }
@@ -123,6 +132,12 @@ public final class Insight {
         limit = config.defineInRange("blocksIncludingFirst", 32, 1, 64);
         radius = config.defineInRange("pickupRadius", 4, 1, 8);
         container.registerConfig(ModConfig.Type.SERVER, config.build());
+        NeoForge.EVENT_BUS.addListener((LeftClickBlock e) -> {
+            if (!(e.getEntity() instanceof ServerPlayer p)) return;
+            var b = work.get(p);
+            if (b!=null && !b.running && b.confirmed && (e.getAction()==LeftClickBlock.Action.ABORT
+                    || e.getAction()==LeftClickBlock.Action.START && !b.root.equals(e.getPos()))) stop(p);
+        });
         NeoForge.EVENT_BUS.addListener(this::commands);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, this::drops);
         NeoForge.EVENT_BUS.addListener(this::tick);
@@ -273,6 +288,7 @@ public final class Insight {
         final Map<BlockPos,BlockState> targets = new LinkedHashMap<>();
         final int cap, reach, id, created;
         boolean confirmed, running;
+        int confirmedAt;
         int broken = 1, stage, height;
         BlockPos pending;
 
@@ -459,14 +475,13 @@ public final class Insight {
                 attempts++;
                 if (dropLeaf(p,pos,s) && !l.getBlockState(pos).is(s.getBlock())) {
                     if (++broken>=height+128) return false;
-
                 }
             }
             return !queue.isEmpty();
         }
 
         boolean fresh(ServerPlayer p) {
-            return p.tickCount-created<100 && allowed(p);
+            return (confirmed ? p.tickCount-confirmedAt<600 : p.tickCount-created<100) && allowed(p);
         }
 
         boolean waiting(ServerPlayer p) {
