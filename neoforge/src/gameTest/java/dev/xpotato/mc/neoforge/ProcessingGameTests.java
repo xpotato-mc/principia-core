@@ -1,6 +1,8 @@
 package dev.xpotato.mc.neoforge;
 
+import dev.xpotato.mc.domain.Binding;
 import dev.xpotato.mc.domain.Planner.*;
+import static dev.xpotato.mc.neoforge.PersistenceGameTests.washed;
 import dev.xpotato.mc.materials.Catalog;
 import java.io.*;
 import java.math.BigDecimal;
@@ -18,10 +20,10 @@ import net.neoforged.neoforge.gametest.*;
 @GameTestHolder("xpotato_core")
 @PrefixGameTestTemplate(false)
 public final class ProcessingGameTests {
-    // Only the test rig interprets these markers. Production bindings reject renamed stacks.
-    private static ItemStack paper(String name, int count) {
+    // Only the test output uses a name. Inputs go through the production binding.
+    private static ItemStack printed(int count) {
         var stack = new ItemStack(Items.PAPER, count);
-        stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal("printed"));
         return stack;
     }
 
@@ -38,10 +40,8 @@ public final class ProcessingGameTests {
                 protected Input snapshot(Press press) {
                     var in = press.getItem(0);
                     var out = press.getItem(1);
-                    String spec = ItemStack.isSameItemSameComponents(in, paper("washed", 1))
-                            ? "mat:paper_washed" : ItemStack.isSameItemSameComponents(in, new ItemStack(Items.PAPER))
-                            ? "mat:paper_plain" : "";
-                    int free = out.isEmpty() ? 64 : ItemStack.isSameItemSameComponents(out, paper("printed", 1))
+                    String spec = StackBinding.resolve(in) instanceof Binding.Exact exact ? exact.spec() : "";
+                    int free = out.isEmpty() ? 64 : ItemStack.isSameItemSameComponents(out, printed(1))
                             ? out.getMaxStackSize() - out.getCount() : 0;
                     return new Input(1, press.sequence, spec, in.getCount(), free, true);
                 }
@@ -50,7 +50,7 @@ public final class ProcessingGameTests {
                     var next = NonNullList.withSize(press.getContainerSize(), ItemStack.EMPTY);
                     for (int i = 0; i < next.size(); i++) next.set(i, press.getItem(i).copy());
                     next.get(0).shrink(plan.consume());
-                    next.set(1, paper("printed", next.get(1).getCount() + plan.produce()));
+                    next.set(1, printed(next.get(1).getCount() + plan.produce()));
                     press.setItems(next);
                     press.setChanged();
                 }
@@ -84,7 +84,12 @@ public final class ProcessingGameTests {
         h.assertValueEqual(port.processOne(), Reason.EMPTY, "empty");
         press.setItem(0, new ItemStack(Items.PAPER));
         h.assertValueEqual(port.processOne(), Reason.QUALITY, "plain");
-        press.setItem(0, paper("washed", 2));
+        var unknown = washed(1);
+        unknown.set(MaterialComponents.SPEC.get(), "addon:future_paper");
+        press.setItem(0, unknown);
+        h.assertValueEqual(port.processOne(), Reason.UNKNOWN, "unknown input");
+        h.assertTrue(press.getItem(0) == unknown && unknown.getCount() == 1, "unknown consumed");
+        press.setItem(0, washed(2));
         var old = (Plan) port.prepare();
         press.catalog = new Catalog(catalog.revision() + 1, catalog.specs());
         h.assertFalse(port.tryCommit(old), "catalog reload");
@@ -93,32 +98,32 @@ public final class ProcessingGameTests {
         h.assertFalse(port.tryCommit(blocked), "destination changed");
         h.assertValueEqual(port.processOne(), Reason.FULL, "incompatible output");
         h.assertTrue(press.getItem(1).is(Items.STONE), "output overwritten");
-        press.setItem(1, paper("printed", 63));
+        press.setItem(1, printed(63));
         var aba = (Plan) port.prepare();
         press.setItem(0, new ItemStack(Items.PAPER));
-        press.setItem(0, paper("washed", 2));
+        press.setItem(0, washed(2));
         h.assertFalse(port.tryCommit(aba), "input replaced and restored");
         var valid = (Plan) port.prepare();
         h.assertFalse(port.tryCommit(new Plan(valid.revision(), valid.expected())), "forged copy");
         h.assertTrue(port.tryCommit(valid), "commit");
         h.assertFalse(port.tryCommit(valid), "duplicate");
         h.assertValueEqual(port.processOne(), Reason.FULL, "full");
-        h.assertTrue(ItemStack.matches(press.getItem(0), paper("washed", 1)), "incorrect consumption");
-        h.assertTrue(ItemStack.matches(press.getItem(1), paper("printed", 64)), "incorrect yield");
+        h.assertTrue(ItemStack.matches(press.getItem(0), washed(1)), "incorrect consumption");
+        h.assertTrue(ItemStack.matches(press.getItem(1), printed(64)), "incorrect yield");
         press.setItem(1, ItemStack.EMPTY);
         h.assertTrue(port.processOne() instanceof Plan, "process last item");
         h.assertTrue(press.getItem(0).isEmpty(), "input remains");
-        h.assertTrue(ItemStack.matches(press.getItem(1), paper("printed", 1)), "new stack");
-        press.setItem(0, paper("washed", 1));
+        h.assertTrue(ItemStack.matches(press.getItem(1), printed(1)), "new stack");
+        press.setItem(0, washed(1));
         var expired = (Plan) port.prepare();
         h.runAfterDelay(2, () -> {
             h.assertFalse(port.tryCommit(expired), "old tick");
             var replaced = (Plan) port.prepare();
-            h.assertTrue(ItemStack.matches(press.getItem(0), paper("washed", 1)), "expired plan consumed input");
+            h.assertTrue(ItemStack.matches(press.getItem(0), washed(1)), "expired plan consumed input");
             var replacement = new Press(level, press.getBlockPos(), catalog);
             level.setBlockEntity(replacement);
             h.assertFalse(port.tryCommit(replaced), "same-position replacement");
-            replacement.setItem(0, paper("washed", 1));
+            replacement.setItem(0, washed(1));
             var own = (Plan) replacement.port.prepare();
             h.assertFalse(replacement.port.tryCommit(replaced), "foreign plan");
             h.assertTrue(replacement.port.tryCommit(own), "foreign plan invalidated local plan");

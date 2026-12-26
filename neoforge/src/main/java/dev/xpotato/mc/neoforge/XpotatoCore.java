@@ -5,12 +5,14 @@ import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.Component;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 @Mod("xpotato_core")
 public final class XpotatoCore {
-    public XpotatoCore() {
+    public XpotatoCore(IEventBus modBus) {
+        MaterialComponents.register(modBus);
         System.getLogger("xpotato_core").log(System.Logger.Level.INFO, "xpotato_core initialized");
         NeoForge.EVENT_BUS.addListener(XpotatoCore::register);
     }

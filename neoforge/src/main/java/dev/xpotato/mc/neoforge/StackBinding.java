@@ -22,7 +22,13 @@ public final class StackBinding {
     public static Binding.Result resolve(ItemStack stack) {
         if (stack.isEmpty()) return Binding.Status.EMPTY;
         String item = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-        return Binding.DEFAULT.resolve(item, !stack.getComponentsPatch().isEmpty(),
+        var patch = stack.getComponentsPatch();
+        if (!patch.isEmpty()) {
+            var spec = patch.get(MaterialComponents.SPEC.get());
+            if (spec != null && spec.isPresent()) return Binding.stored(item, spec.get(), patch.size() != 1);
+            return Binding.Status.UNSUPPORTED_STATE;
+        }
+        return Binding.DEFAULT.resolve(item, false,
                 id -> stack.is(KEYS.get(id)));
     }
 }

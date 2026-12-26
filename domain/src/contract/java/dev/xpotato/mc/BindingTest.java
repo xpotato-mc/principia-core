@@ -16,6 +16,12 @@ final class BindingTest {
 
     static void run(Catalog catalog) {
         var rules = Binding.DEFAULT;
+        check("mat:paper", catalog.specs().get(Binding.WASHED_PAPER).material());
+        check(new Exact(Binding.WASHED_PAPER), Binding.stored("minecraft:paper", Binding.WASHED_PAPER, false));
+        check(Status.UNKNOWN_SPEC, Binding.stored("minecraft:paper", "mat:future", false));
+        check(Status.UNKNOWN_SPEC, Binding.stored("minecraft:paper", "mat:paper_plain", false));
+        check(Status.UNSUPPORTED_STATE, Binding.stored("minecraft:paper", Binding.WASHED_PAPER, true));
+        check(Status.UNSUPPORTED_STATE, Binding.stored("minecraft:glass", Binding.WASHED_PAPER, false));
         for (var entry : rules.items().entrySet()) {
             check(true, catalog.specs().containsKey(entry.getValue()));
             check(new Exact(entry.getValue()), rules.resolve(entry.getKey(), false, tag -> {

@@ -38,7 +38,8 @@ tasks.named('runGameTestServer') {
     doFirst { java.nio.file.Files.deleteIfExists(testLog.toPath()) }
     doLast {
         def log = testLog.getText('UTF-8')
-        if (!log.contains('XP_BINDING_OK') || !log.contains('XP_PROCESSING_OK') || !log.contains('required tests passed')) {
+        if (!log.contains('XP_BINDING_OK') || !log.contains('XP_PROCESSING_OK')
+                || !log.contains('XP_PERSISTENCE_OK') || !log.contains('required tests passed')) {
             throw new GradleException('Missing GameTest results. See ' + testLog)
         }
     }
