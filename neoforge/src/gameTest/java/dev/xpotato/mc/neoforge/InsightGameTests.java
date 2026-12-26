@@ -160,6 +160,40 @@ public final class InsightGameTests {
             if (type==Items.WOODEN_AXE) h.assertTrue(level.getBlockState(tip).is(Blocks.OAK_LOG),"axe height cap");
             else h.assertTrue(level.isEmptyBlock(tip.above()) && plain.getDamageValue()==6,"decay costs no durability");
         }
+        var worn = new ItemStack(Items.DIAMOND_PICKAXE);
+        var spare = new ItemStack(Items.DIAMOND_PICKAXE);
+        var special = spare.copy();
+        special.enchant(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH),1);
+        p.setItemInHand(InteractionHand.MAIN_HAND,worn);
+        p.getInventory().setItem(2,special);
+        p.getInventory().setItem(12,spare);
+        Runnable vein = () -> {
+            level.setBlockAndUpdate(pos,Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(pos.above(),Blocks.STONE.defaultBlockState());
+            chain(p,pos);
+            advance.accept(40);
+        };
+        worn.setDamageValue(worn.getMaxDamage()-2);
+        vein.run();
+        h.assertTrue(!level.isEmptyBlock(pos.above()) && worn.getDamageValue()==worn.getMaxDamage()-1
+                && p.getMainHandItem()==worn && p.getInventory().getItem(12)==spare,"default stop at one");
+        vein.run();
+        h.assertTrue(!level.isEmptyBlock(pos) && !worn.isEmpty(),"protect first when confirmed");
+        command.accept("swap true");
+        worn.setDamageValue(worn.getMaxDamage()-2);
+        vein.run();
+        h.assertTrue(level.isEmptyBlock(pos.above()) && p.getMainHandItem()==spare
+                && spare.getDamageValue()==1 && p.getInventory().getItem(12)==worn
+                && p.getInventory().getItem(2)==special && special.getDamageValue()==0,"mid-chain equivalent swap");
+        spare.setDamageValue(spare.getMaxDamage()-1);
+        vein.run();
+        h.assertTrue(!level.isEmptyBlock(pos) && p.getMainHandItem()==spare,"reject mismatched enchantment");
+        worn.setDamageValue(10);
+        vein.run();
+        h.assertTrue(level.isEmptyBlock(pos.above()) && p.getMainHandItem()==worn && worn.getDamageValue()==12
+                && p.getInventory().getItem(12)==spare,"swap before first");
+        command.accept("swap false");
         var item = new ItemEntity(level,p.getX(),p.getY()+2.4,p.getZ(),new ItemStack(Items.APPLE));
         item.setNoPickUpDelay();
         level.addFreshEntity(item);

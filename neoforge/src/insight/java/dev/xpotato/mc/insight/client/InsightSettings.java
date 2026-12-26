@@ -22,7 +22,7 @@ final class InsightSettings extends Screen {
     @Override public void onClose() { minecraft.setScreen(parent); }
 
     private void button(int x, int y, int w, Component label, Runnable action) {
-        addRenderableWidget(Button.builder(label, b -> action.run()).bounds(width/2+x,height/2+y,w,16).build());
+        addRenderableWidget(Button.builder(label, b -> action.run()).bounds(width/2+x,height/2+y,w,history ? 18 : 14).build());
     }
 
     private void toggle(int x, String key, ModConfigSpec.BooleanValue setting) {
@@ -55,11 +55,11 @@ final class InsightSettings extends Screen {
             var connection = minecraft.getConnection();
             if (connection != null && connection.getCommands().getRoot().getChild("insight") != null) {
                 int y = -42;
-                for (String key : new String[]{"ore","stone","dig","tree","pickup"}) {
+                for (String key : new String[]{"ore","stone","dig","tree","pickup","swap"}) {
                     button(-139,y,152,text(key),() -> send(key));
                     button(17,y,58,text("on"),() -> send(key+" true"));
                     button(80,y,59,text("off"),() -> send(key+" false"));
-                    y += 17;
+                    y += 14;
                 }
             }
         }

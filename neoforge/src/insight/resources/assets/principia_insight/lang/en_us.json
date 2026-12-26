@@ -43,5 +43,8 @@
   "insight.dig": "Shovel leveling",
   "insight.none": "No targets. Check settings, tool and reach.",
   "insight.preview": "%s targets | Mine gold outline | %ss",
-  "insight.working": "Chain active | %s to cancel"
+  "insight.working": "Chain active | %s to cancel",
+  "insight.swap": "Auto-swap spare tool",
+  "insight.swapped": "Equipped an equivalent spare",
+  "insight.worn": "Chain stopped at 1 durability"
 }
