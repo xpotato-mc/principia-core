@@ -1,6 +1,26 @@
-# xpotato-mc/core
+# Principia
 
 Minecraft Java Edition 1.21.1 向けの共通基盤。設計仕様は [design](https://github.com/xpotato-mc/design) で管理する。
+
+## シリーズ構成
+
+| 表示名 | 分野 | 状況 |
+|---|---|---|
+| Principia | 素材規格・加工の共通基盤 | 実装済み |
+| Principia: Artisans | 手工業 | 製紙槽を実装済み。筆・墨・圧搾・製糖を予定 |
+| Principia: Cultivation | 農業 | サトウキビ栽培の拡張・稲作を予定 |
+| Principia: Ferment | 発酵・醸造 | 日本酒などを予定 |
+
+今後の分野名は Hearth（調理）、Foundry（工業）、Dynamics（機械・電気）、Arcana（魔術）、Onmyō（呪術）、Mastery（戦闘技能）、Vitalis（医学）、Celestia（天文学）とする。各分野の表示名には共通の「Principia: 」を付ける。
+
+### 旧ビルドからの更新
+
+| 旧ファイル名 | 新ファイル名 | 維持する MOD ID |
+|---|---|---|
+| `xpotato-core-*.jar` | `principia-core-*.jar` | `xpotato_core` |
+| `xpotato-paper-*.jar` | `principia-artisans-*.jar` | `xpotato_paper` |
+
+旧 JAR は対応する新 JAR に置き換える。同じ MOD ID の新旧ファイルを同時に置かない。製紙槽の登録名 `xpotato_paper:vat` と晒し紙の規格 `mat:paper_washed` は変わらない。
 
 ## 開発と検証
 
@@ -25,7 +45,7 @@ JDK 21 を使い、リポジトリ直下で実行する。Windows では ./gradl
 
 ## 製紙槽で晒し紙を作る
 
-Minecraft 1.21.1、NeoForge 21.1.268 で遊ぶ場合、クライアントとサーバーの mods に同じビルドの Core と Paper の JAR を入れる。Core 単独では製紙槽を追加しない。バニラの製紙レシピも引き続き使える。
+Minecraft 1.21.1、NeoForge 21.1.268 で遊ぶ場合、クライアントとサーバーの mods に同じビルドの Principia と Principia: Artisans の JAR を入れる。Principia 単独では製紙槽を追加しない。バニラの製紙レシピも引き続き使える。
 
 1. 作業台の左右の列を板材で埋め、中央に棒、下段中央に銅インゴットを置く。
 2. 設置した製紙槽を水入りバケツで右クリックする。空バケツが戻る。

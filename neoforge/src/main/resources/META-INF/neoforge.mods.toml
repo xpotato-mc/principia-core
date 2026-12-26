@@ -4,7 +4,7 @@ license="All Rights Reserved"
 [[mods]]
 modId="xpotato_core"
 version="0.1.0-dev"
-displayName="Xpotato Core"
+displayName="Principia"
 description="Shared material and processing core"
 [[dependencies.xpotato_core]]
 modId="neoforge"

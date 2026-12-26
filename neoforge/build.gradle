@@ -54,13 +54,13 @@ tasks.named('runGameTestServer') {
 }
 tasks.named('check') { dependsOn 'compileGameTestJava' }
 jar {
-    archiveBaseName = 'xpotato-core-neoforge-1.21.1'
+    archiveBaseName = 'principia-core-neoforge-1.21.1'
     duplicatesStrategy = DuplicatesStrategy.FAIL
     shared.each { part -> from part.sourceSets.main.output }
 }
 
 tasks.register('paperJar', Jar) {
-    archiveBaseName = 'xpotato-paper-neoforge-1.21.1'
+    archiveBaseName = 'principia-artisans-neoforge-1.21.1'
     from sourceSets.paper.output
 }
 tasks.named('assemble') { dependsOn 'paperJar' }

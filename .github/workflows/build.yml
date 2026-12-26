@@ -30,13 +30,13 @@ jobs:
       - run: ./gradlew --no-daemon :neoforge:build
       - name: Check bundled classes and metadata
         run: |
-          jar tf neoforge/build/libs/xpotato-core-*.jar > entries.txt
+          jar tf neoforge/build/libs/principia-core-*.jar > entries.txt
           for part in materials/Catalog domain/TimedJob domain/Planner domain/Binding common/Port neoforge/XpotatoCore neoforge/StackBinding neoforge/SingleBlockPort neoforge/MaterialComponents neoforge/MetalPort neoforge/MetalRecipes domain/MetalRecipe; do
             grep -Fx "dev/xpotato/mc/$part.class" entries.txt
           done
           grep -Fx META-INF/neoforge.mods.toml entries.txt
           if grep -E '^dev/xpotato/mc/paper/|materials[.]tsv|GameTests|^data/test/|^data/c/tags/' entries.txt; then exit 1; fi
-          jar tf neoforge/build/libs/xpotato-paper-*.jar > paper.txt
+          jar tf neoforge/build/libs/principia-artisans-*.jar > paper.txt
           for entry in META-INF/neoforge.mods.toml dev/xpotato/mc/paper/Vat.class data/xpotato_paper/recipe/vat.json data/xpotato_paper/loot_table/blocks/vat.json assets/xpotato_paper/blockstates/vat.json assets/xpotato_paper/lang/ja_jp.json; do
             grep -Fx "$entry" paper.txt
           done
@@ -57,6 +57,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: github.ref == 'refs/heads/main'
         with:
-          name: core-neoforge-1.21.1
-          path: neoforge/build/libs/xpotato-*.jar
+          name: principia-neoforge-1.21.1
+          path: neoforge/build/libs/principia-*.jar
           retention-days: 7

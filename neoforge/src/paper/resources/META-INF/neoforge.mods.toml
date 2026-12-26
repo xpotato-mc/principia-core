@@ -4,7 +4,7 @@ license="All Rights Reserved"
 [[mods]]
 modId="xpotato_paper"
 version="0.1.0-dev"
-displayName="Xpotato Paper"
+displayName="Principia: Artisans"
 description="Water washing and drying of sugar cane fibres"
 [[dependencies.xpotato_paper]]
 modId="neoforge"
