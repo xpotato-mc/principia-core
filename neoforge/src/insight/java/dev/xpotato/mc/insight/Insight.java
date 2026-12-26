@@ -68,8 +68,17 @@ public final class Insight {
                 .playToServer(Action.TYPE, Action.CODEC, (a,c) -> hold((ServerPlayer)c.player(),a.held()))
                 .playToClient(Action.Fall.TYPE, Action.Fall.CODEC, (f,c) -> Action.Fall.display.accept(f)));
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (BlockEvent.EntityPlaceEvent e) -> {
-            if (e.getLevel() instanceof ServerLevel l && e.getEntity() instanceof Player
-                    && !kind(e.getPlacedBlock()).isEmpty()) Placed.mark(l,e.getPos(),true);
+            if (!(e.getLevel() instanceof ServerLevel l) || !(e.getEntity() instanceof Player)) return;
+            if (e instanceof BlockEvent.EntityMultiPlaceEvent multi) {
+                for (var snap : multi.getReplacedBlockSnapshots())
+                    Placed.mark(l,snap.getPos(),!kind(snap.getCurrentState()).isEmpty());
+            } else Placed.mark(l,e.getPos(),!kind(e.getPlacedBlock()).isEmpty());
+        });
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (BlockEvent.BreakEvent e) -> {
+            if (e.getLevel() instanceof ServerLevel l && e.getPlayer().isCreative()) Placed.mark(l,e.getPos(),false);
+        });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer p) { stop(p); held.remove(p); }
         });
         var config = new ModConfigSpec.Builder();
         for (String name : List.of("ore", "stone", "tree", "pickup")) allowed.put(name, config.define(name, true));
@@ -326,6 +335,16 @@ public final class Insight {
             return !queue.isEmpty();
         }
 
+        boolean dropLeaf(ServerPlayer p, BlockPos pos, BlockState state) {
+            var l = p.serverLevel();
+            var silk = l.registryAccess().registryOrThrow(Registries.ENCHANTMENT)
+                    .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH);
+            if (tool.getEnchantmentLevel(silk)>0) return p.gameMode.destroyBlock(pos);
+            // Ordinary decay uses empty-tool loot, only after NeoForge and area protection agree.
+            return !CommonHooks.fireBlockBreak(l,GameType.SURVIVAL,p,pos,state).isCanceled()
+                    && valid(p) && l.getBlockState(pos)==state && l.destroyBlock(pos,true,p);
+        }
+
         boolean fell(ServerPlayer p) {
             var l = p.serverLevel();
             if (broken<height) {
@@ -338,7 +357,7 @@ public final class Insight {
                     broken++;
                 }
                 if (broken<height) return true;
-                var fall = new Action.Fall(root,original,height-1,p.getDirection());
+                var fall = new Action.Fall(root,original,height,p.getDirection());
                 for (var viewer : l.players())
                     if (root.closerToCenterThan(viewer.position(),48) && viewer.connection.hasChannel(Action.Fall.TYPE))
                         PacketDistributor.sendToPlayer(viewer,fall);
@@ -356,7 +375,7 @@ public final class Insight {
                         || !safe(p,pos) || !s.canHarvestBlock(l,pos,p) || s.getDestroySpeed(l,pos)<0) continue;
                 if (!valid(p)) return false;
                 attempts++;
-                if (p.gameMode.destroyBlock(pos) && !l.getBlockState(pos).is(s.getBlock())) {
+                if (dropLeaf(p,pos,s) && !l.getBlockState(pos).is(s.getBlock())) {
                     if (++broken>=height+128) return false;
                     expand(pos);
                 }
