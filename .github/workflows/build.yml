@@ -60,6 +60,7 @@ jobs:
           grep -F 'XP_PERSISTENCE_OK' gametest.log
           grep -F 'XP_YIELD_OK' gametest.log
           grep -F 'XP_VAT_OK' gametest.log
+          grep -F 'XP_LIGHT_OK' gametest.log
       - uses: actions/upload-artifact@v4
         if: github.ref == 'refs/heads/main'
         with:
