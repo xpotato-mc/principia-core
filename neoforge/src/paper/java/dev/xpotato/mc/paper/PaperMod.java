@@ -1,0 +1,56 @@
+package dev.xpotato.mc.paper;
+
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.minecraft.world.item.Items;
+import net.minecraft.network.chat.Component;
+import dev.xpotato.mc.neoforge.StackBinding;
+import dev.xpotato.mc.domain.Binding;
+import java.util.function.Supplier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.PushReaction;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+@Mod("xpotato_paper")
+public final class PaperMod {
+    private static final String ID = "xpotato_paper";
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
+    private static final DeferredRegister<BlockEntityType<?>> TYPES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
+    public static final Supplier<VatBlock> VAT = BLOCKS.register("vat", () -> new VatBlock(
+            BlockBehaviour.Properties.of().strength(2f).sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.BLOCK)));
+    public static final Supplier<BlockEntityType<Vat>> TYPE = TYPES.register("vat",
+            () -> BlockEntityType.Builder.of(Vat::new, VAT.get()).build(null));
+
+    public PaperMod(IEventBus bus) {
+        NeoForge.EVENT_BUS.addListener(PaperMod::tooltip);
+        NeoForge.EVENT_BUS.addListener(PaperMod::protectBatch);
+        ITEMS.registerSimpleBlockItem("vat", VAT);
+        BLOCKS.register(bus);
+        ITEMS.register(bus);
+        TYPES.register(bus);
+    }
+
+    private static void protectBatch(net.neoforged.neoforge.event.level.BlockEvent.BreakEvent event) {
+        if (event.getState().is(VAT.get()) && event.getLevel().getBlockEntity(event.getPos()) instanceof Vat vat
+                && vat.unreadable()) {
+            event.setCanceled(true);
+            event.getPlayer().displayClientMessage(Component.translatable("vat.xpotato_paper.invalid"), true);
+        }
+    }
+
+    private static void tooltip(ItemTooltipEvent event) {
+        var stack = event.getItemStack();
+        if (stack.is(VAT.get().asItem()))
+            event.getToolTip().add(Component.translatable("vat.xpotato_paper.help"));
+        if (stack.is(Items.PAPER)
+                && StackBinding.resolve(stack) instanceof Binding.Exact exact
+                && Binding.WASHED_PAPER.equals(exact.spec()))
+            event.getToolTip().add(Component.translatable("vat.xpotato_paper.washed"));
+    }
+}

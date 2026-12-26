@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "xpotato_paper:block/vat_0"
+    },
+    "stage=1": {
+      "model": "xpotato_paper:block/vat_1"
+    },
+    "stage=2": {
+      "model": "xpotato_paper:block/vat_2"
+    },
+    "stage=3": {
+      "model": "xpotato_paper:block/vat_3"
+    },
+    "stage=4": {
+      "model": "xpotato_paper:block/vat_4"
+    }
+  }
+}

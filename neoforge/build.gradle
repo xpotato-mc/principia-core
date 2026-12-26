@@ -2,7 +2,13 @@ plugins { id 'net.neoforged.moddev' version '2.0.151' }
 def shared = [project(':materials'), project(':domain'), project(':common')]
 dependencies { implementation project(':common') }
 sourceSets {
+    paper {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
     gameTest {
+        compileClasspath += sourceSets.paper.output
+        runtimeClasspath += sourceSets.paper.output
         resources.srcDir project(':domain').file('src/contract/resources')
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
@@ -11,6 +17,7 @@ sourceSets {
 neoForge {
     version = '21.1.268'
     mods {
+        xpotato_paper { sourceSet sourceSets.paper }
         xpotato_core {
             sourceSet sourceSets.main
             shared.each { part -> sourceSet part.sourceSets.main }
@@ -22,12 +29,12 @@ neoForge {
         }
     }
     runs {
-        client { client(); loadedMods = [neoForge.mods.xpotato_core] }
-        server { server(); programArgument '--nogui'; loadedMods = [neoForge.mods.xpotato_core] }
+        client { client(); loadedMods = [neoForge.mods.xpotato_core, neoForge.mods.xpotato_paper] }
+        server { server(); programArgument '--nogui'; loadedMods = [neoForge.mods.xpotato_core, neoForge.mods.xpotato_paper] }
         gameTestServer {
             type = 'gameTestServer'
             gameDirectory = file('build/gametest')
-            loadedMods = [neoForge.mods.core_tests]
+            loadedMods = [neoForge.mods.core_tests, neoForge.mods.xpotato_paper]
         }
     }
 }
@@ -40,7 +47,7 @@ tasks.named('runGameTestServer') {
         def log = testLog.getText('UTF-8')
         if (!log.contains('XP_BINDING_OK') || !log.contains('XP_PROCESSING_OK')
                 || !log.contains('XP_PERSISTENCE_OK') || !log.contains('XP_YIELD_OK')
-                || !log.contains('required tests passed')) {
+                || !log.contains('XP_VAT_OK') || !log.contains('required tests passed')) {
             throw new GradleException('Missing GameTest results. See ' + testLog)
         }
     }
@@ -51,3 +58,9 @@ jar {
     duplicatesStrategy = DuplicatesStrategy.FAIL
     shared.each { part -> from part.sourceSets.main.output }
 }
+
+tasks.register('paperJar', Jar) {
+    archiveBaseName = 'xpotato-paper-neoforge-1.21.1'
+    from sourceSets.paper.output
+}
+tasks.named('assemble') { dependsOn 'paperJar' }

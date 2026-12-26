@@ -40,6 +40,7 @@ public final class ContractTest {
         } catch (IOException expected) { expect(expected.getMessage().contains("duplicate")); }
         BindingTest.run(c);
         YieldTest.run();
+        TimedJobTest.run();
         System.out.println("All contract checks passed");
     }
 }

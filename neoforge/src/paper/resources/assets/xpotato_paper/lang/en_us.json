@@ -1,0 +1,12 @@
+{
+  "block.xpotato_paper.vat": "Paper Vat",
+  "vat.xpotato_paper.0": "Add a water bucket",
+  "vat.xpotato_paper.1": "Add 3 sugar canes",
+  "vat.xpotato_paper.2": "Soaking · ~%s s left (empty hand to pause)",
+  "vat.xpotato_paper.3": "Drying · ~%s s left (empty hand to pause)",
+  "vat.xpotato_paper.4": "Washed paper ready · collect with empty hand",
+  "vat.xpotato_paper.paused": "Paused · resume with empty hand",
+  "vat.xpotato_paper.invalid": "Unreadable batch. Leave vat intact and contact an administrator.",
+  "vat.xpotato_paper.help": "Water bucket → 3 sugar canes → collect 3 washed sheets with empty hand",
+  "vat.xpotato_paper.washed": "Grade · Washed paper"
+}

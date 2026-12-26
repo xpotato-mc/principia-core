@@ -39,7 +39,7 @@ public abstract class SingleBlockPort<T extends BlockEntity> implements Port {
         if (!level.getServer().isSameThread()) throw new IllegalStateException("server thread required");
     }
 
-    static boolean active(ServerLevel level, BlockEntity owner) {
+    public static boolean active(ServerLevel level, BlockEntity owner) {
         var pos = owner.getBlockPos();
         if (owner.getLevel() == level && !owner.isRemoved() && level.shouldTickBlocksAt(pos)) {
             var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);

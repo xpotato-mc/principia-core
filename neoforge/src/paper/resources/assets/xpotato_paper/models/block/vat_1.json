@@ -1,0 +1,6 @@
+{
+  "parent": "xpotato_paper:block/vat",
+  "textures": {
+    "surface": "xpotato_paper:block/vat_1"
+  }
+}

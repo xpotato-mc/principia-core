@@ -31,11 +31,20 @@ jobs:
       - name: Check bundled classes and metadata
         run: |
           jar tf neoforge/build/libs/xpotato-core-*.jar > entries.txt
-          for part in materials/Catalog domain/Planner domain/Binding common/Port neoforge/XpotatoCore neoforge/StackBinding neoforge/SingleBlockPort neoforge/MaterialComponents neoforge/MetalPort neoforge/MetalRecipes domain/MetalRecipe; do
+          for part in materials/Catalog domain/TimedJob domain/Planner domain/Binding common/Port neoforge/XpotatoCore neoforge/StackBinding neoforge/SingleBlockPort neoforge/MaterialComponents neoforge/MetalPort neoforge/MetalRecipes domain/MetalRecipe; do
             grep -Fx "dev/xpotato/mc/$part.class" entries.txt
           done
           grep -Fx META-INF/neoforge.mods.toml entries.txt
-          if grep -E 'materials[.]tsv|GameTests|^data/test/|^data/c/tags/' entries.txt; then exit 1; fi
+          if grep -E '^dev/xpotato/mc/paper/|materials[.]tsv|GameTests|^data/test/|^data/c/tags/' entries.txt; then exit 1; fi
+          jar tf neoforge/build/libs/xpotato-paper-*.jar > paper.txt
+          for entry in META-INF/neoforge.mods.toml dev/xpotato/mc/paper/Vat.class data/xpotato_paper/recipe/vat.json data/xpotato_paper/loot_table/blocks/vat.json assets/xpotato_paper/blockstates/vat.json assets/xpotato_paper/lang/ja_jp.json; do
+            grep -Fx "$entry" paper.txt
+          done
+          for stage in 0 1 2 3 4; do
+            grep -Fx "assets/xpotato_paper/textures/block/vat_$stage.png" paper.txt
+            grep -Fx "assets/xpotato_paper/models/block/vat_$stage.json" paper.txt
+          done
+          if grep -E '^dev/xpotato/mc/(materials|domain|common|neoforge)/|GameTests' paper.txt; then exit 1; fi
       - name: Run server GameTests
         run: |
           set -o pipefail
@@ -44,9 +53,10 @@ jobs:
           grep -F 'XP_PROCESSING_OK' gametest.log
           grep -F 'XP_PERSISTENCE_OK' gametest.log
           grep -F 'XP_YIELD_OK' gametest.log
+          grep -F 'XP_VAT_OK' gametest.log
       - uses: actions/upload-artifact@v4
         if: github.ref == 'refs/heads/main'
         with:
           name: core-neoforge-1.21.1
-          path: neoforge/build/libs/xpotato-core-*.jar
+          path: neoforge/build/libs/xpotato-*.jar
           retention-days: 7

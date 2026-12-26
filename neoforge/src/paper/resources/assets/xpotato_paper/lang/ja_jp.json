@@ -1,0 +1,12 @@
+{
+  "block.xpotato_paper.vat": "製紙槽",
+  "vat.xpotato_paper.0": "水入りバケツで水を入れる",
+  "vat.xpotato_paper.1": "サトウキビを3本入れる",
+  "vat.xpotato_paper.2": "水晒し中・完成まで約%s秒（素手で一時停止）",
+  "vat.xpotato_paper.3": "乾燥中・完成まで約%s秒（素手で一時停止）",
+  "vat.xpotato_paper.4": "晒し紙が完成・素手で受け取る",
+  "vat.xpotato_paper.paused": "一時停止中・素手で再開",
+  "vat.xpotato_paper.invalid": "読めない加工データです。撤去せずに管理者へ連絡してください",
+  "vat.xpotato_paper.help": "水入りバケツ → サトウキビ3本 → 素手で晒し紙3枚を回収",
+  "vat.xpotato_paper.washed": "規格・晒し紙"
+}
