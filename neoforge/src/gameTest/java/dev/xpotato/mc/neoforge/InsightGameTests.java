@@ -89,10 +89,12 @@ public final class InsightGameTests {
         p.gameMode.destroyBlock(pos);
         advance.accept(25);
         h.assertTrue(level.getBlockState(top).is(Blocks.OAK_LOG),"placed trunk with canopy");
+        int beforeSilk = axe.getDamageValue();
         level.setBlockAndUpdate(pos,Blocks.OAK_LOG.defaultBlockState());
         p.gameMode.destroyBlock(pos);
         advance.accept(25);
         h.assertTrue(level.isEmptyBlock(pos.above()) && level.isEmptyBlock(top.above()),"natural trunk and crown");
+        h.assertTrue(axe.getDamageValue()-beforeSilk==7,"silk touch pays for three logs and four leaves");
         h.assertTrue(level.getBlockState(top.east()).is(Blocks.OAK_LEAVES),"persistent foliage");
         h.assertTrue(!level.getEntitiesOfClass(ItemEntity.class,new net.minecraft.world.phys.AABB(top).inflate(2),
                 it -> it.getItem().is(Items.OAK_LEAVES)).isEmpty(),"silk touch leaves");
