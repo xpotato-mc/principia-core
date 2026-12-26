@@ -54,12 +54,12 @@ final class InsightSettings extends Screen {
             toggle(3,"mob",PrincipiaClient.mobHud);
             var connection = minecraft.getConnection();
             if (connection != null && connection.getCommands().getRoot().getChild("insight") != null) {
-                int y = -25;
-                for (String key : new String[]{"ore","tree","pickup"}) {
+                int y = -33;
+                for (String key : new String[]{"ore","stone","tree","pickup"}) {
                     button(-139,y,152,text(key),() -> send(key));
                     button(17,y,58,text("on"),() -> send(key+" true"));
                     button(80,y,59,text("off"),() -> send(key+" false"));
-                    y += 22;
+                    y += 19;
                 }
             }
         }
@@ -77,7 +77,7 @@ final class InsightSettings extends Screen {
         if (!history) {
             if (minecraft.getConnection()==null || minecraft.getConnection().getCommands().getRoot().getChild("insight")==null)
                 g.drawCenteredString(font,text("no_server"),x,y,0xffffff);
-            else g.drawCenteredString(font,text("sneak"),x,y+40,0xb2dedb);
+            else g.drawCenteredString(font,Component.translatable("insight.hold",PrincipiaClient.chain.getTranslatedKeyMessage()),x,y+44,0xb2dedb);
         } else if (PrincipiaClient.history.get().isEmpty())
             g.drawCenteredString(font,text("empty"),x,y,0xffffff);
     }
