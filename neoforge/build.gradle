@@ -3,25 +3,47 @@ def shared = [project(':materials'), project(':domain'), project(':common')]
 dependencies { implementation project(':common') }
 sourceSets {
     gameTest {
+        resources.srcDir project(':domain').file('src/contract/resources')
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
     }
 }
 neoForge {
     version = '21.1.268'
-    runs {
-        client { client() }
-        gameTestServer { type = 'gameTestServer'; gameDirectory = file('build/gametest') }
-        server { server(); programArgument '--nogui' }
-    }
     mods {
         xpotato_core {
             sourceSet sourceSets.main
-            if (providers.gradleProperty("gameTests").isPresent()) sourceSet sourceSets.gameTest
             shared.each { part -> sourceSet part.sourceSets.main }
+        }
+        core_tests {
+            sourceSet sourceSets.main
+            shared.each { part -> sourceSet part.sourceSets.main }
+            sourceSet sourceSets.gameTest
+        }
+    }
+    runs {
+        client { client(); loadedMods = [neoForge.mods.xpotato_core] }
+        server { server(); programArgument '--nogui'; loadedMods = [neoForge.mods.xpotato_core] }
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = file('build/gametest')
+            loadedMods = [neoForge.mods.core_tests]
         }
     }
 }
+
+// Minecraft can exit with code 0 even if no tests were discovered.
+def testLog = file('build/gametest/logs/latest.log')
+tasks.named('runGameTestServer') {
+    doFirst { java.nio.file.Files.deleteIfExists(testLog.toPath()) }
+    doLast {
+        def log = testLog.getText('UTF-8')
+        if (!log.contains('XP_BINDING_OK') || !log.contains('XP_PROCESSING_OK') || !log.contains('required tests passed')) {
+            throw new GradleException('Missing GameTest results. See ' + testLog)
+        }
+    }
+}
+tasks.named('check') { dependsOn 'compileGameTestJava' }
 jar {
     archiveBaseName = 'xpotato-core-neoforge-1.21.1'
     duplicatesStrategy = DuplicatesStrategy.FAIL

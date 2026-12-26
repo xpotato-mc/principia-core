@@ -9,8 +9,10 @@ public final class Planner {
     public record Input(long generation, long sequence, String spec, int count, int free, boolean ready) {}
     public record Minimum(String property, String unit, String condition, BigDecimal threshold) {}
     public sealed interface Result permits Plan, Reason {}
-    public enum Reason implements Result { UNAVAILABLE, EMPTY, UNKNOWN, INCOMPATIBLE, QUALITY, FULL }
+    public enum Reason implements Result { UNAVAILABLE, EMPTY, UNKNOWN, INCOMPATIBLE, QUALITY, FULL, STALE }
     public record Plan(long revision, Input expected) implements Result {
+        public int consume() { return 1; }
+        public int produce() { return 1; }
         public boolean current(Catalog catalog, Input observed) {
             return revision == catalog.revision() && expected.equals(observed);
         }

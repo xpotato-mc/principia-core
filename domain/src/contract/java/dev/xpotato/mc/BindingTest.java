@@ -22,6 +22,8 @@ final class BindingTest {
                 throw new AssertionError("exact match must not consult tags");
             }));
         }
+        for (String material : rules.tags().values())
+            check(true, catalog.specs().values().stream().anyMatch(spec -> spec.material().equals(material)));
         check(Status.UNSUPPORTED_STATE, rules.resolve("minecraft:paper", true, tag -> true));
         check(Status.UNSUPPORTED_STATE, rules.resolve("other:ingot", true, tag -> true));
         var tags = new HashSet<String>();

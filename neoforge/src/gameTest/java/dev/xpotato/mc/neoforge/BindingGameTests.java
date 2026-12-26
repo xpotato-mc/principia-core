@@ -47,15 +47,24 @@ public final class BindingGameTests {
         };
         var console = server.createCommandSourceStack().withSource(output);
         h.assertValueEqual(dispatcher.execute("xpmaterial", console), 0, "console");
+        h.assertValueEqual(output.message, Component.translatable("permissions.requires.player").getString(), "console error");
+        output.message = "";
         var player = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "BindingTest"));
         var source = console.withEntity(player).withPermission(0);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.PAPER));
         h.assertValueEqual(dispatcher.execute("xpmaterial", source), 1, "exact return");
         h.assertValueEqual(output.message, "spec = mat:paper_plain", "exact message");
+        output.message = "";
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BRICK));
         h.assertValueEqual(dispatcher.execute("xpmaterial", source), 0, "candidate return");
         h.assertValueEqual(output.message, "candidate = mat:copper", "candidate message");
+        for (ItemStack stack : java.util.List.of(ItemStack.EMPTY, brick, new ItemStack(Items.FLINT), new ItemStack(Items.STONE))) {
+            output.message = "";
+            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            h.assertValueEqual(dispatcher.execute("xpmaterial", source), 0, "status return");
+            h.assertValueEqual(output.message, ((Status) StackBinding.resolve(stack)).name(), "status message");
+        }
         h.succeed();
-        System.out.println("XP_BINDING_OK");
+        com.mojang.logging.LogUtils.getLogger().info("XP_BINDING_OK");
     }
 }
