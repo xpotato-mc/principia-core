@@ -1,4 +1,4 @@
-# Principia
+# Principia Core
 
 [Principia 開発ロードマップ](https://github.com/xpotato-mc/.github/blob/main/ROADMAP.md)
 
@@ -82,7 +82,7 @@ Minecraft 1.21.1、NeoForge 21.1.268 で遊ぶ場合、クライアントとサ�
 
 ## 設計データの照合
 
-design と core を隣り合わせに置き、design の検証環境で次のコマンドを実行すると試験データを比較できる。
+`design` と `principia-core` を同じ親ディレクトリに置く。design の検証環境を有効にし、`principia-core` 直下で以下を実行して試験データを比較する。
 
 ```bash
 set -o pipefail
