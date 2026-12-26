@@ -19,5 +19,5 @@ def get(j):
    if i==3:raise
    time.sleep(2)
 with concurrent.futures.ThreadPoolExecutor(6) as ex:
- list(ex.map(get,[j for i,j in enumerate(jars) if i not in {22,23,32,39,69,79,87,98,102}]))
+ list(ex.map(get,[j for i,j in enumerate(jars) if i not in {22,23,32,39,69,79,80,87,98,102}]))
 print("EXTERNAL",len(list(dest.glob("*.jar"))))

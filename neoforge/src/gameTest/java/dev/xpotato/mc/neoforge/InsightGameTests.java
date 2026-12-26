@@ -82,6 +82,13 @@ public final class InsightGameTests {
         for (var d : net.minecraft.core.Direction.Plane.HORIZONTAL) level.setBlock(top.relative(d),leaf,2);
         level.setBlock(top.above(),leaf,2);
         level.setBlock(top.east(),leaf.setValue(LeavesBlock.PERSISTENT,true),2);
+        var snapshot = net.neoforged.neoforge.common.util.BlockSnapshot.create(level.dimension(),level,pos);
+        level.setBlockAndUpdate(pos,Blocks.OAK_LOG.defaultBlockState());
+        NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent(
+                snapshot,Blocks.DIRT.defaultBlockState(),p));
+        p.gameMode.destroyBlock(pos);
+        advance.accept(25);
+        h.assertTrue(level.getBlockState(top).is(Blocks.OAK_LOG),"placed trunk with canopy");
         level.setBlockAndUpdate(pos,Blocks.OAK_LOG.defaultBlockState());
         p.gameMode.destroyBlock(pos);
         advance.accept(25);
@@ -90,6 +97,18 @@ public final class InsightGameTests {
         h.assertTrue(!level.getEntitiesOfClass(ItemEntity.class,new net.minecraft.world.phys.AABB(top).inflate(2),
                 it -> it.getItem().is(Items.OAK_LEAVES)).isEmpty(),"silk touch leaves");
         level.removeBlock(top.east(),false);
+        for (var type : new Item[]{Items.WOODEN_AXE,Items.DIAMOND_AXE}) {
+            var plain = new ItemStack(type);
+            p.setItemInHand(InteractionHand.MAIN_HAND,plain);
+            for (int i=0;i<6;i++) level.setBlock(pos.above(i),Blocks.OAK_LOG.defaultBlockState(),2);
+            var tip = pos.above(5);
+            for (var d : net.minecraft.core.Direction.Plane.HORIZONTAL) level.setBlock(tip.relative(d),leaf,2);
+            level.setBlock(tip.above(),leaf,2);
+            p.gameMode.destroyBlock(pos);
+            advance.accept(30);
+            if (type==Items.WOODEN_AXE) h.assertTrue(level.getBlockState(tip).is(Blocks.OAK_LOG),"axe height cap");
+            else h.assertTrue(level.isEmptyBlock(tip.above()) && plain.getDamageValue()==6,"decay costs no durability");
+        }
         var item = new ItemEntity(level,p.getX(),p.getY()+2.4,p.getZ(),new ItemStack(Items.APPLE));
         item.setNoPickUpDelay();
         level.addFreshEntity(item);

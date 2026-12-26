@@ -54,10 +54,11 @@ final class Felling {
             float angle = 90*t*t;
             int light = LevelRenderer.getLightColor(mc.level,base);
             pose.pushPose();
-            pose.translate(base.getX()+0.5-camera.x,base.getY()+0.5-camera.y,base.getZ()+0.5-camera.z);
+            pose.translate(base.getX()+0.5+0.5*f.direction().getStepX()-camera.x,base.getY()-camera.y,
+                    base.getZ()+0.5+0.5*f.direction().getStepZ()-camera.z);
             pose.mulPose(Axis.ZP.rotationDegrees(-angle*f.direction().getStepX()));
             pose.mulPose(Axis.XP.rotationDegrees(angle*f.direction().getStepZ()));
-            pose.translate(-0.5,-0.5,-0.5);
+            pose.translate(-0.5-0.5*f.direction().getStepX(),0,-0.5-0.5*f.direction().getStepZ());
             for (int i=0;i<f.height();i++) {
                 mc.getBlockRenderer().renderSingleBlock(f.state(),pose,buffers,light,OverlayTexture.NO_OVERLAY);
                 pose.translate(0,1,0);
