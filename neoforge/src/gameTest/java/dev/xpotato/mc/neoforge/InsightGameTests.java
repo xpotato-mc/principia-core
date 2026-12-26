@@ -81,6 +81,7 @@ public final class InsightGameTests {
         level.setBlockAndUpdate(pos,Blocks.STONE.defaultBlockState());
         Insight.select(p,43,pos);
         Insight.confirm(p,43,pos);
+        p.tickCount+=105; // A slow first block may finish after preview expiry.
         level.setBlockAndUpdate(pos.above(2),Blocks.STONE.defaultBlockState());
         p.gameMode.destroyBlock(pos);
         advance.accept(40);
