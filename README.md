@@ -62,7 +62,7 @@ python -B ../design/materials/validate.py | python tools/export_fixture.py | dif
 
 ### サーバー上の自動試験
 
-`./gradlew :neoforge:runGameTestServer` で素材判定、加工、保存の3件を実行する。試験サーバーだけが試験用タグ、素材表、加工設備を読み込む。以前の -PgameTests は不要。Gradle は起動前に前回のログを消し、今回のログに3件の完了記録と必須テストの合格記録があることを確認する。試験ワールドは neoforge/build/gametest に置く。
+`./gradlew :neoforge:runGameTestServer` で素材判定、加工、保存、金属加工の4件を実行する。試験サーバーだけが試験用タグ、素材表、加工設備を読み込む。以前の -PgameTests は不要。Gradle は起動前に前回のログを消し、今回のログに4件の完了記録と必須テストの合格記録があることを確認する。試験ワールドは neoforge/build/gametest に置く。
 
 ## 単一ブロックでの即時加工
 
@@ -71,4 +71,24 @@ python -B ../design/materials/validate.py | python tools/export_fixture.py | dif
 - 設備の実装は固定の加工規則ごとに SingleBlockPort を所有する。通常はサーバースレッドで processOne() を呼ぶ。
 - prepare() は入力、出力余地、変更連番、設備の世代と定義版を記録する。tryCommit() が受け付けるのは同じポートが同じ tick に発行した直近の計画だけ。失敗時は再観測する。
 - 実装側で入出力の変更を連番に反映し、確定時は新しい枠を組み立てて一括で交換する。観測中にチャンクのロードを要求しない。
-- 対象は1対1の即時加工。複数設備間の取引、長時間加工、異常終了時の復旧は対象外。通常プレイ用の設備やレシピはまだ登録していない。
+- SingleBlockPort の対象は1対1の即時加工。複数設備間の取引、長時間加工、異常終了時の復旧は対象外。通常プレイ用の設備やレシピはまだ登録していない。
+
+## 金属加工のレシピと端数
+
+サーバーのデータパックで `data/<namespace>/xpotato_core/metal/<path>.json` を読み込む。ID は `<namespace>:<path>`。例は [銅の圧延](neoforge/src/gameTest/resources/data/test/xpotato_core/metal/roll.json) を参照。テスト用の樽と製品の代用品は配布 JAR に含めない。通常の樽で加工は発生しない。
+
+1回に同一金属の原料1個を使う。量は整数 MU。歩留まりは製品に配分する量を投入量で割って求める。
+
+| キー | 内容 |
+|---|---|
+| revision、machine、min_tier | 定義版、機種ID、最低設備等級。版と等級は1以上 |
+| metal、input、product、scrap | 金属と原料・製品・端材の規格ID。設備側で対応する実物と1個分の量を確認する |
+| input_mu | 原料1個分の量 |
+| product_mu、scrap_mu、loss_mu | 製品向け、端材向け、損失。和が input_mu に一致すること |
+| product_size_mu、scrap_size_mu | 製品1個分と端材1個分の量。どちらも正の整数 |
+
+すべてのキーが必須。サーバー起動時と `/reload` で検証する。小数、負値、重複項目、未知のキー、収支不一致は拒否する。不正な定義が1件でもあれば初回起動は失敗する。稼働中に再読み込みが失敗した場合は直前の正常なレシピ表を維持する。端材の発生量が0のレシピでも端材規格と専用枠を用意する。
+
+試験値では銅1個の144 MUから板向け108 MU、端材18 MU、損失18 MU。1回目は板0枚と端材1個を出し、設備に108 MUを残す。4回で板3枚と端材4個、損失72 MU、残量0 MUになる。どちらかの完成品が出力枠に収まらない場合、指定した一括処理を丸ごと見送る。
+
+MetalPort はサーバー側で設備専用の3枠を即時更新する。端数はブロックエンティティの `NeoForgeData` 内の `xpotato_core:metal_carry` に保存する。1設備で保持できるのは1定義分。ID、版、規格、配分量などのいずれかが変わると、残量を保持して加工を停止する。旧定義に戻して端数を使い切れば切り替えられる。撤去時の回収、端数の別定義への移行、食品の成分収支、長時間加工は未対応。

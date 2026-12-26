@@ -1,0 +1,15 @@
+{
+  "revision": 1,
+  "machine": "test:roller",
+  "min_tier": 1,
+  "metal": "mat:copper",
+  "input": "mat:cu_standard",
+  "input_mu": 144,
+  "product": "test:cu_plate",
+  "product_mu": 108,
+  "product_size_mu": 144,
+  "scrap": "test:cu_scrap",
+  "scrap_mu": 18,
+  "scrap_size_mu": 18,
+  "loss_mu": 18
+}

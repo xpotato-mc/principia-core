@@ -15,6 +15,7 @@ public final class XpotatoCore {
         MaterialComponents.register(modBus);
         System.getLogger("xpotato_core").log(System.Logger.Level.INFO, "xpotato_core initialized");
         NeoForge.EVENT_BUS.addListener(XpotatoCore::register);
+        NeoForge.EVENT_BUS.addListener(MetalRecipes::register);
     }
 
     private static void register(RegisterCommandsEvent event) {
