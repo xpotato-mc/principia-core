@@ -27,5 +27,6 @@
   "vat.xpotato_paper.process": "Paper vat · Washed paper (%s s)",
   "vat.xpotato_paper.browse": "Recipes",
   "key.categories.principia": "Principia",
-  "key.xpotato_paper.guide": "Recipes and equipment"
+  "key.xpotato_paper.guide": "Recipes and equipment",
+  "vat.xpotato_paper.ink": "Ink suitability %s / 5"
 }

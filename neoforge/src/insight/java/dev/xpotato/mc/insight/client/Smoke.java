@@ -55,7 +55,7 @@ public class Smoke {
         } else if (state == 2 && mc.screen instanceof RecipeBrowser browser) {
             for (var widget : browser.children()) if (widget instanceof EditBox box) {
                 if (PrincipiaClient.PAPER != PrincipiaClient.CORE) throw new AssertionError("partial test");
-                box.setValue(PrincipiaClient.PAPER ? "#mat:paper_washed" : "=minecraft:stick");
+                box.setValue(PrincipiaClient.PAPER ? "#ink>=3" : "=minecraft:stick");
                 state++;
                 break;
             }
