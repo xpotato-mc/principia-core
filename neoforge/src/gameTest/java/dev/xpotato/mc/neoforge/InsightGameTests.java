@@ -97,10 +97,10 @@ public final class InsightGameTests {
         var shovel = new ItemStack(Items.IRON_SHOVEL);
         p.setItemInHand(InteractionHand.MAIN_HAND,shovel);
         var ground = new net.minecraft.world.level.block.Block[]{Blocks.SAND,Blocks.GRAVEL,Blocks.GRASS_BLOCK,Blocks.DIRT};
-        int type=0;
+        int soilIndex=0;
         for (var column : BlockPos.betweenClosed(pos.offset(-1,0,-1),pos.offset(1,0,1))) {
             level.setBlock(column.below(),Blocks.DIRT.defaultBlockState(),2);
-            level.setBlock(column,ground[type++%4].defaultBlockState(),2);
+            level.setBlock(column,ground[soilIndex++%4].defaultBlockState(),2);
             level.setBlock(column.above(),Blocks.AIR.defaultBlockState(),2);
         }
         level.setBlock(pos.north().above(),Blocks.STONE.defaultBlockState(),2);
