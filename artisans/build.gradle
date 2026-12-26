@@ -1,0 +1,10 @@
+// Compile against the same mapped game as Core. The mod output stays separate.
+evaluationDependsOn(':neoforge')
+def core = project(':neoforge').sourceSets.main
+version = artisans_version
+sourceSets.main.compileClasspath += core.output + core.compileClasspath
+processResources {
+    inputs.properties(modVersion: version, coreVersion: core_version)
+    filesMatching('META-INF/neoforge.mods.toml') { expand(modVersion: project.version, coreVersion: core_version) }
+}
+jar { archiveBaseName = "principia-artisans-neoforge-${minecraft_version}" }

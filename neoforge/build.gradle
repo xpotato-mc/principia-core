@@ -1,31 +1,20 @@
 plugins { id 'net.neoforged.moddev' version '2.0.151' }
 def shared = [project(':materials'), project(':domain'), project(':common')]
 dependencies { implementation project(':common') }
+def artisans = project(':artisans').sourceSets.main
 sourceSets {
-    paper {
-        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
-        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
-    }
-    insight {
-        java.srcDir 'src/insightSearch/java'
-        compileClasspath += sourceSets.main.output + sourceSets.paper.output + sourceSets.main.compileClasspath
-    }
     gameTest {
-        compileClasspath += sourceSets.insight.output
-        runtimeClasspath += sourceSets.insight.output
-        compileClasspath += sourceSets.paper.output
-        runtimeClasspath += sourceSets.paper.output
+        compileClasspath += artisans.output
+        runtimeClasspath += artisans.output
         resources.srcDir project(':domain').file('src/contract/resources')
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
     }
 }
 neoForge {
-    version = '21.1.268'
-    addModdingDependenciesTo(sourceSets.insight)
+    version = neoforge_version
     mods {
-        principia_insight { sourceSet sourceSets.insight }
-        xpotato_paper { sourceSet sourceSets.paper }
+        xpotato_paper { sourceSet artisans }
         xpotato_core {
             sourceSet sourceSets.main
             shared.each { part -> sourceSet part.sourceSets.main }
@@ -37,18 +26,12 @@ neoForge {
         }
     }
     runs {
-        client { client(); loadedMods = [neoForge.mods.xpotato_core, neoForge.mods.xpotato_paper, neoForge.mods.principia_insight] }
-        server { server(); programArgument '--nogui'; loadedMods = [neoForge.mods.xpotato_core, neoForge.mods.xpotato_paper, neoForge.mods.principia_insight] }
-        insightClient {
-            client()
-            sourceSet = sourceSets.insight
-            gameDirectory = file('build/insight-client')
-            loadedMods = [neoForge.mods.principia_insight]
-        }
+        client { client(); loadedMods = [neoForge.mods.xpotato_core, neoForge.mods.xpotato_paper] }
+        server { server(); programArgument '--nogui'; loadedMods = [neoForge.mods.xpotato_core, neoForge.mods.xpotato_paper] }
         gameTestServer {
             type = 'gameTestServer'
             gameDirectory = file('build/gametest')
-            loadedMods = [neoForge.mods.core_tests, neoForge.mods.xpotato_paper, neoForge.mods.principia_insight]
+            loadedMods = [neoForge.mods.core_tests, neoForge.mods.xpotato_paper]
         }
     }
 }
@@ -61,24 +44,30 @@ tasks.named('runGameTestServer') {
         def log = testLog.getText('UTF-8')
         if (!log.contains('XP_BINDING_OK') || !log.contains('XP_PROCESSING_OK')
                 || !log.contains('XP_PERSISTENCE_OK') || !log.contains('XP_YIELD_OK')
-                || !log.contains('XP_INSIGHT_OK') || !log.contains('XP_VAT_OK') || !log.contains('required tests passed')) {
+                || !log.contains('XP_VAT_OK') || !log.contains('required tests passed')) {
             throw new GradleException('Missing GameTest results. See ' + testLog)
         }
     }
 }
 tasks.named('check') { dependsOn 'compileGameTestJava' }
 jar {
-    archiveBaseName = 'principia-core-neoforge-1.21.1'
+    archiveBaseName = "principia-core-neoforge-${minecraft_version}"
     duplicatesStrategy = DuplicatesStrategy.FAIL
     shared.each { part -> from part.sourceSets.main.output }
 }
 
-tasks.register('paperJar', Jar) {
-    archiveBaseName = 'principia-artisans-neoforge-1.21.1'
-    from sourceSets.paper.output
+processResources {
+    inputs.property('modVersion',version)
+    filesMatching('META-INF/neoforge.mods.toml') { expand(modVersion: project.version) }
 }
-tasks.register('insightJar', Jar) {
-    archiveBaseName = 'principia-insight-neoforge-1.21.1'
-    from sourceSets.insight.output
+apply plugin: 'maven-publish'
+publishing {
+    publications {
+        core(MavenPublication) {
+            artifactId = "core-neoforge-${minecraft_version}"
+            // Core is self-contained. Publishing Java component dependencies would duplicate Lib.
+            artifact tasks.named('jar')
+        }
+    }
+    repositories { maven { name = 'staging'; url = rootProject.layout.buildDirectory.dir('maven') } }
 }
-tasks.named('assemble') { dependsOn 'paperJar', 'insightJar' }
