@@ -3,6 +3,7 @@ package dev.xpotato.mc.paper;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.chat.Component;
 import dev.xpotato.mc.neoforge.StackBinding;
 import dev.xpotato.mc.domain.Binding;
@@ -44,13 +45,24 @@ public final class PaperMod {
         }
     }
 
+    /** Provisional gameplay score, -1 for an unrecognized or modified stack. */
+    public static int inkScore(ItemStack stack) {
+        if (!stack.is(Items.PAPER) || !(StackBinding.resolve(stack) instanceof Binding.Exact grade)) return -1;
+        return switch (grade.spec()) {
+            case Binding.WASHED_PAPER -> 3;
+            case "mat:paper_plain" -> 0;
+            default -> -1;
+        };
+    }
+
     private static void tooltip(ItemTooltipEvent event) {
         var stack = event.getItemStack();
         if (stack.is(VAT.get().asItem()))
             event.getToolTip().add(Component.translatable("vat.xpotato_paper.help"));
-        if (stack.is(Items.PAPER)
-                && StackBinding.resolve(stack) instanceof Binding.Exact exact
-                && Binding.WASHED_PAPER.equals(exact.spec()))
-            event.getToolTip().add(Component.translatable("vat.xpotato_paper.washed"));
+        int score = inkScore(stack);
+        if (score >= 0) {
+            if (score == 3) event.getToolTip().add(Component.translatable("vat.xpotato_paper.washed"));
+            event.getToolTip().add(Component.translatable("vat.xpotato_paper.ink", score));
+        }
     }
 }

@@ -29,6 +29,10 @@ public final class MetalRecipes extends SimplePreparableReloadListener<Map<Resou
         return Optional.ofNullable(BOOKS.getOrDefault(server.getRecipeManager(), Map.of()).get(id));
     }
 
+    public static Collection<MetalRecipe> definitions(MinecraftServer server) {
+        return BOOKS.getOrDefault(server.getRecipeManager(), Map.of()).values();
+    }
+
     @Override protected Map<ResourceLocation, MetalRecipe> prepare(ResourceManager resources, ProfilerFiller profiler) {
         var result = new HashMap<ResourceLocation, MetalRecipe>();
         FILES.listMatchingResources(resources).forEach((path, resource) -> {
@@ -39,7 +43,7 @@ public final class MetalRecipes extends SimplePreparableReloadListener<Map<Resou
                 throw new IllegalArgumentException("Invalid metal recipe " + path, ex);
             }
         });
-        return Map.copyOf(result);
+        return Collections.unmodifiableMap(new TreeMap<>(result));
     }
 
     @Override protected void apply(Map<ResourceLocation, MetalRecipe> recipes, ResourceManager resources,

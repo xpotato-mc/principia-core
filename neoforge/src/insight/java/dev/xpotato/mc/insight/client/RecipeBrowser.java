@@ -1,9 +1,7 @@
-package dev.xpotato.mc.neoforge.client;
+package dev.xpotato.mc.insight.client;
 
 import com.google.common.collect.Iterators;
-import dev.xpotato.mc.domain.Binding;
-import dev.xpotato.mc.domain.PageScan;
-import dev.xpotato.mc.neoforge.StackBinding;
+import dev.xpotato.mc.insight.search.PageScan;
 import java.util.*;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -25,7 +23,42 @@ final class RecipeBrowser extends Screen {
     private final Button[] rows = new Button[ROWS];
     private final ItemStack[] icons = new ItemStack[ROWS];
     private String query = "";
-    private boolean reverse;
+    private boolean reverse, pinned;
+    private int batches = 1;
+    private Button star, only, less, more;
+    private final ArrayDeque<String> trail = new ArrayDeque<>();
+
+    void search(String value) {
+        pinned = reverse = false;
+        query = value;
+        trail.clear();
+    }
+
+    private void remember() {
+        String value = query.strip();
+        if (value.isEmpty() || value.length() > 128) return;
+        var recent = new ArrayList<String>(PrincipiaClient.history.get());
+        if (!recent.isEmpty() && recent.get(0).equals(value)) return;
+        recent.remove(value);
+        recent.add(0,value);
+        PrincipiaClient.history.set(List.copyOf(recent.subList(0,Math.min(20,recent.size()))));
+        PrincipiaClient.history.save();
+    }
+
+    @Override public void onClose() { remember(); super.onClose(); }
+
+    private void pin() {
+        if (scan.count()==0) return;
+        var pins = new ArrayList<String>(PrincipiaClient.stars.get());
+        if (!pins.remove(recipeId)) {
+            if (recipeId.length() > 256) return;
+            pins.add(0, recipeId);
+        }
+        PrincipiaClient.stars.set(List.copyOf(pins.subList(0,Math.min(64,pins.size()))));
+        PrincipiaClient.stars.save();
+        if (pinned) reset(); else select(selected);
+    }
+
     private ItemStack held;
     private int version, selected, delay;
     private int x, y;
@@ -61,18 +94,26 @@ final class RecipeBrowser extends Screen {
         }
         prev = button(2, 132, 38, Component.literal("<"), () -> { scan.previous(); refresh(0); });
         next = button(119, 132, 38, Component.literal(">"), () -> { scan.next(); refresh(0); });
-        guide = button(166, 132, 133, tr("guide"), () -> minecraft.setScreen(process.guide().get()));
-        button(166, 154, 133, hudLabel(), () -> {
-            var setting = PrincipiaClient.mobHud;
-            setting.set(!setting.get());
-            setting.save();
-            rebuildWidgets();
+        guide = button(166, 132, 79, tr("guide"), () -> {
+            remember();
+            minecraft.setScreen(process.guide().get());
         });
+        star = button(248,132,24,Component.literal("☆"),this::pin);
+        only = button(275,132,24,Component.literal(pinned ? "★!" : "★"),() -> {
+            pinned = !pinned;
+            only.setMessage(Component.literal(pinned ? "★!" : "★"));
+            reset();
+        });
+        only.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("insight.pins")));
+        button(166,154,65,Component.translatable("insight.history"),() -> {
+            remember(); minecraft.setScreen(new InsightSettings(this,true));
+        });
+        button(234,154,65,Component.translatable("insight.settings"),() -> minecraft.setScreen(new InsightSettings(this,false)));
+        less = button(166,132,20,Component.literal("-"),() -> batches = Math.max(1,batches-1));
+        more = button(225,132,20,Component.literal("+"),() -> batches = Math.min(64,batches+1));
         reset();
         setInitialFocus(box);
     }
-
-    private Component hudLabel() { return tr(PrincipiaClient.mobHud.get() ? "hud_on" : "hud_off"); }
 
     private void reset() {
         version = PrincipiaClient.revision;
@@ -81,10 +122,8 @@ final class RecipeBrowser extends Screen {
         uses.active = !held.isEmpty();
         if (!uses.active) reverse = false;
         uses.setMessage(tr(reverse ? "uses" : "all"));
-        var binding = StackBinding.resolve(held);
-        Component material = binding instanceof Binding.Exact e ? tr("spec", e.spec())
-                : binding instanceof Binding.Candidate c ? tr("candidate", c.material())
-                : held.isEmpty() ? tr("empty") : tr("held", held.getHoverName());
+        Component material = held.isEmpty() ? tr("empty") : tr("held", held.getHoverName());
+        if (PrincipiaClient.CORE) material = CoreBridge.label(held, material);
         materialLabel = font.plainSubstrByWidth(material.getString(), 155);
         first.clear();
         extra.clear();
@@ -102,15 +141,22 @@ final class RecipeBrowser extends Screen {
 
     private boolean matches(RecipeHolder<?> holder, String needle) {
         var recipe = holder.value();
-        if (recipe.isSpecial()) return false;
+        if (recipe.isSpecial() || (pinned && !PrincipiaClient.stars.get().contains(holder.id().toString()))) return false;
         var result = recipe.getResultItem(minecraft.level.registryAccess());
         if (result.isEmpty()) return false;
-        if (!needle.isEmpty() && !holder.id().toString().contains(needle)
+        if (needle.startsWith("#ink>=")) {
+            if (!PrincipiaClient.PAPER || needle.length() != 7 || needle.charAt(6) < '0' || needle.charAt(6) > '5'
+                    || PaperBridge.inkScore(result) < needle.charAt(6) - '0') return false;
+        } else if (needle.startsWith("#")) {
+            if (!PrincipiaClient.CORE || needle.length()==1 || !CoreBridge.exact(result).equals(needle.substring(1))) return false;
+        } else if (needle.startsWith("=")) {
+            if (!BuiltInRegistries.ITEM.getKey(result.getItem()).toString().equals(needle.substring(1))) return false;
+        } else if (!needle.isEmpty() && !holder.id().toString().contains(needle)
                 && !BuiltInRegistries.ITEM.getKey(result.getItem()).toString().contains(needle)
                 && !result.getHoverName().getString().toLowerCase(Locale.ROOT).contains(needle)) {
             var nativeEntry = extra.get(holder);
             if (nativeEntry == null || !(nativeEntry.name().getString().toLowerCase(Locale.ROOT).contains(needle)
-                    || StackBinding.resolve(result) instanceof Binding.Exact exact && exact.spec().contains(needle)))
+                    || PrincipiaClient.CORE && CoreBridge.exact(result).contains(needle)))
                 return false;
         }
         if (!reverse) return true;
@@ -149,18 +195,48 @@ final class RecipeBrowser extends Screen {
         process = null;
         guide.visible = false;
         slots = List.of();
+        star.visible = less.visible = more.visible = row < scan.count();
         if (row >= scan.count()) return;
         var holder = scan.at(row);
         var recipe = holder.value();
         process = extra.get(holder);
         guide.visible = process != null;
+        less.visible = more.visible = !guide.visible;
         var type = BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType());
         Component station = process != null ? process.name() : Component.literal(type == null ? "?" : type.toString());
         stationLabel = font.plainSubstrByWidth(station.getString(), 132);
         recipeId = holder.id().toString();
+        star.setMessage(Component.literal(PrincipiaClient.stars.get().contains(recipeId) ? "★" : "☆"));
         shortId = font.plainSubstrByWidth(recipeId, 132);
         columns = recipe instanceof ShapedRecipe shaped ? shaped.getWidth() : 3;
         slots = recipe.getIngredients();
+    }
+
+    private ItemStack option(Ingredient ingredient) {
+        var items = ingredient.getItems();
+        return items.length == 0 ? ItemStack.EMPTY : items[Math.floorMod(minecraft.level.getGameTime()/30, items.length)];
+    }
+
+    @Override public boolean mouseClicked(double mx, double my, int button) {
+        if (button == 1 && mx >= x && mx < x+300 && my >= y+25 && my < y+130 && !trail.isEmpty()) {
+            box.setValue(trail.pop());
+            return true;
+        }
+        if (button == 0 && columns > 0 && columns <= 3 && slots.size() <= columns * 3) {
+            for (int i=0; i<slots.size(); i++) {
+                int sx=x+169+i%columns*19, sy=y+48+i/columns*19;
+                if (mx<sx || mx>=sx+16 || my<sy || my>=sy+16) continue;
+                var item = option(slots.get(i));
+                if (item.isEmpty()) break;
+                if (trail.size()==16) trail.removeLast();
+                trail.push(query);
+                reverse = pinned = false;
+                only.setMessage(Component.literal("★"));
+                box.setValue("=" + BuiltInRegistries.ITEM.getKey(item.getItem()));
+                return true;
+            }
+        }
+        return super.mouseClicked(mx,my,button);
     }
 
     @Override public void renderBackground(GuiGraphics g, int mx, int my, float partialTick) {
@@ -187,14 +263,19 @@ final class RecipeBrowser extends Screen {
             else for (int i = 0; i < slots.size(); i++) {
                 int sx = left + i % columns * 19, sy = y + 48 + i / columns * 19;
                 g.fill(sx - 1, sy - 1, sx + 17, sy + 17, 0xff36414d);
-                var options = slots.get(i).getItems();
-                if (options.length == 0) continue;
-                var item = options[(int) ((minecraft.level.getGameTime() / 30) % options.length)];
+                var item = option(slots.get(i));
+                if (item.isEmpty()) continue;
                 g.renderItem(item, sx, sy);
+                if (process == null && batches > 1)
+                    g.renderItemDecorations(font,item,sx,sy,Integer.toString(batches));
                 if (mx >= sx && mx < sx + 16 && my >= sy && my < sy + 16) hover = item;
             }
             g.drawString(font, "→", left + 72, y + 71, 0xffffff);
             var output = icons[selected];
+            if (process == null) {
+                g.drawCenteredString(font,"×"+batches,x+205,y+137,0xffffff);
+                g.drawCenteredString(font,"×"+(long)batches*output.getCount(),left+106,y+89,0xb2dedb);
+            }
             g.renderItem(output, left + 98, y + 66);
             g.renderItemDecorations(font, output, left + 98, y + 66);
             if (mx >= left + 98 && mx < left + 114 && my >= y + 66 && my < y + 82) hover = output;
