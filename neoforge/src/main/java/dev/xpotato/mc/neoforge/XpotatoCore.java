@@ -13,12 +13,25 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 public final class XpotatoCore {
     public XpotatoCore(IEventBus modBus) {
         MaterialComponents.register(modBus);
+        modBus.addListener((net.neoforged.fml.event.lifecycle.InterModEnqueueEvent event) ->
+                net.neoforged.fml.InterModComms.sendTo("principia_insight","material_v1", () ->
+                        (java.util.function.Function<net.minecraft.world.item.ItemStack,String>) stack ->
+                                switch (StackBinding.resolve(stack)) {
+                                    case Binding.Exact e -> e.spec();
+                                    case Binding.Candidate c -> "?" + c.material();
+                                    default -> "";
+                                }));
         System.getLogger("xpotato_core").log(System.Logger.Level.INFO, "xpotato_core initialized");
         NeoForge.EVENT_BUS.addListener(XpotatoCore::register);
         NeoForge.EVENT_BUS.addListener(MetalRecipes::register);
     }
 
     private static void register(RegisterCommandsEvent event) {
+        if (net.neoforged.fml.ModList.get().isLoaded("principia_insight")) {
+            var root = Commands.literal("insight");
+            MetalCommands.add(root);
+            event.getDispatcher().register(root);
+        }
         event.getDispatcher().register(Commands.literal("xpmaterial").executes(ctx -> {
             var source = ctx.getSource();
             if (!(source.getEntity() instanceof ServerPlayer player)) {

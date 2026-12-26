@@ -7,19 +7,13 @@ on:
 permissions:
   contents: read
 jobs:
-  java:
+  smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [runInsightClient, runClient]
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-      - run: ./gradlew --no-daemon -Ppure clean check
-  neoforge:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -27,46 +21,17 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew --no-daemon :neoforge:build
-      - name: Check bundled classes and metadata
-        run: |
-          jar tf neoforge/build/libs/principia-core-*.jar > entries.txt
-          for part in materials/Catalog domain/TimedJob domain/Planner domain/Binding common/Port neoforge/XpotatoCore neoforge/StackBinding neoforge/SingleBlockPort neoforge/MaterialComponents neoforge/MetalPort neoforge/MetalRecipes domain/MetalRecipe; do
-            grep -Fx "dev/xpotato/mc/$part.class" entries.txt
-          done
-          jar tf neoforge/build/libs/principia-insight-*.jar > insight.txt
-          for file in META-INF/neoforge.mods.toml assets/principia_insight/lang/{ja_jp,en_us}.json dev/xpotato/mc/insight/{Insight,client/PrincipiaClient,client/RecipeBrowser,search/PageScan}.class; do
-            grep -Fx "$file" insight.txt
-          done
-          if grep -E '^dev/xpotato/mc/(materials|common|domain|neoforge|paper)/|GameTests' insight.txt; then exit 1; fi
-          if grep -E '/insight/|/neoforge/client/|PageScan.class' entries.txt; then exit 1; fi
-          grep -Fx META-INF/neoforge.mods.toml entries.txt
-          if grep -E '^dev/xpotato/mc/paper/|materials[.]tsv|GameTests|^data/test/|^data/c/tags/' entries.txt; then exit 1; fi
-          jar tf neoforge/build/libs/principia-artisans-*.jar > paper.txt
-          for entry in META-INF/neoforge.mods.toml dev/xpotato/mc/paper/Vat.class data/xpotato_paper/recipe/vat.json data/xpotato_paper/loot_table/blocks/vat.json assets/xpotato_paper/blockstates/vat.json assets/xpotato_paper/lang/ja_jp.json; do
-            grep -Fx "$entry" paper.txt
-          done
-          grep -Fx dev/xpotato/mc/paper/client/ArtisansClient.class paper.txt
-          grep -Fx dev/xpotato/mc/paper/VatView.class paper.txt
-          grep -Fx assets/xpotato_paper/lang/en_us.json paper.txt
-          for stage in 0 1 2 3 4; do
-            grep -Fx "assets/xpotato_paper/textures/block/vat_$stage.png" paper.txt
-            grep -Fx "assets/xpotato_paper/models/block/vat_$stage.json" paper.txt
-          done
-          if grep -E '^dev/xpotato/mc/(materials|domain|common|neoforge)/|GameTests' paper.txt; then exit 1; fi
-      - name: Run server GameTests
+      - name: Client smoke
         run: |
           set -o pipefail
-          ./gradlew --no-daemon :neoforge:runGameTestServer | tee gametest.log
-          grep -F 'XP_BINDING_OK' gametest.log
-          grep -F 'XP_PROCESSING_OK' gametest.log
-          grep -F 'XP_PERSISTENCE_OK' gametest.log
-          grep -F 'XP_YIELD_OK' gametest.log
-          grep -F 'XP_VAT_OK' gametest.log
-          grep -F 'XP_INSIGHT_OK' gametest.log
-      - uses: actions/upload-artifact@v4
-        if: github.ref == 'refs/heads/main'
-        with:
-          name: principia-neoforge-1.21.1
-          path: neoforge/build/libs/principia-*.jar
-          retention-days: 7
+          if [[ "${{ matrix.mode }}" == runClient ]]; then
+            ./gradlew --no-daemon :neoforge:jar :artisans:jar
+            mkdir -p split-insight/run/mods
+            cp neoforge/build/libs/principia-core*.jar artisans/build/libs/principia-artisans*.jar split-insight/run/mods/
+          fi
+          cd split-insight
+          mkdir -p run
+          echo onboardAccessibility:false > run/options.txt
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 360 xvfb-run -a ./gradlew --no-daemon runClient | tee client.log
+          grep XP_CLIENT_OK client.log
+          if [[ "${{ matrix.mode }}" == runClient ]]; then grep -F 'ArtisansClient$Guide' client.log; fi

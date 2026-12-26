@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="xpotato_core"
-version="0.1.0-dev"
+version="${modVersion}"
 displayName="Principia"
 description="Shared material and processing core"
 [[dependencies.xpotato_core]]
