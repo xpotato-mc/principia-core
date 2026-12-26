@@ -34,7 +34,21 @@ public final class VatGameTests {
                 if (stack.isEmpty()) state.useWithoutItem(level, player, hit);
                 else state.useItemOn(stack, level, player, hand, hit);
             }
+            VatView view() {
+                var owner = (Vat) level.getBlockEntity(pos);
+                var packet = owner.getUpdatePacket();
+                var tag = packet.getTag();
+                h.assertTrue(tag.getAllKeys().equals(java.util.Set.of("stage", "elapsed", "paused")), "private data in HUD");
+                var mirror = PaperMod.VAT.get().newBlockEntity(pos, level.getBlockState(pos));
+                h.assertTrue(mirror.display() == VatView.WAITING, "display waits for initial sync");
+                mirror.handleUpdateTag(owner.getUpdateTag(level.registryAccess()), level.registryAccess());
+                var initial = mirror.display();
+                mirror.onDataPacket(null, packet, level.registryAccess());
+                h.assertTrue(initial.equals(mirror.display()), "chunk and packet differ");
+                return initial;
+            }
             void stage(int n) {
+                h.assertTrue(view().stage() == n, "display stage " + n);
                 h.assertTrue(level.getBlockState(pos).getValue(VatBlock.STAGE) == n, "expected stage " + n);
             }
             void start() {
@@ -72,6 +86,7 @@ public final class VatGameTests {
         f.start();
         h.runAtTickTime(8, () -> {
             f.use(ItemStack.EMPTY);
+            h.assertTrue(f.view().paused() && f.view().seconds() == 15, "pause HUD");
             var old = level.getBlockEntity(pos);
             var saved = old.saveWithFullMetadata(level.registryAccess());
             var data = saved.getCompound("vat");
@@ -82,11 +97,13 @@ public final class VatGameTests {
                 var now = level.getBlockEntity(pos).saveWithFullMetadata(level.registryAccess());
                 h.assertTrue(now.getCompound("vat").equals(data), "paused reload");
                 f.use(ItemStack.EMPTY);
+                h.assertTrue(!f.view().paused(), "resume HUD");
             });
         });
         h.runAtTickTime(125, () -> f.stage(3));
         h.runAtTickTime(320, () -> {
             f.stage(4);
+            h.assertTrue(f.view().seconds() == 0, "completed HUD");
             f.use(ItemStack.EMPTY);
             f.washed(player.getMainHandItem());
             f.stage(0);
@@ -106,6 +123,7 @@ public final class VatGameTests {
             f.use(new ItemStack(Items.WATER_BUCKET));
             h.assertTrue(player.getMainHandItem().is(Items.WATER_BUCKET), "unknown revision consumed input");
             h.assertTrue(!player.gameMode.destroyBlock(pos) && level.getBlockEntity(pos) != null, "unknown batch mined");
+            h.assertTrue(f.view().equals(VatView.INVALID), "locked HUD");
             var preserved = level.getBlockEntity(pos).saveWithFullMetadata(level.registryAccess());
             h.assertTrue(preserved.getCompound("vat").equals(future.getCompound("vat")), "unknown revision overwritten");
             f.remove(0, 0);

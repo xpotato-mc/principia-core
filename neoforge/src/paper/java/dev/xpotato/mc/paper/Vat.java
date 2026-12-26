@@ -7,6 +7,8 @@ import dev.xpotato.mc.neoforge.SingleBlockPort;
 import net.minecraft.core.*;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -30,15 +32,39 @@ public final class Vat extends BlockEntity {
         return switch (job.phase()) { case FIRST -> 2; case SECOND -> 3; case READY -> 4; };
     }
 
-    private void sync() {
+    private VatView display = VatView.WAITING;
+
+    public VatView display() { return display; }
+
+    @Override public CompoundTag getUpdateTag(HolderLookup.Provider lookup) {
+        if (unsupported != null) return VatView.INVALID.encode();
+        return new VatView(stage(), job == null ? 0 : job.elapsed(), job != null && job.paused()).encode();
+    }
+
+    @Override public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider lookup) {
+        display = VatView.decode(tag);
+    }
+
+    @Override public void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet,
+                                       HolderLookup.Provider lookup) {
+        handleUpdateTag(packet.getTag(), lookup);
+    }
+
+    private void sync(boolean interaction) {
         level.blockEntityChanged(worldPosition);
         if (getBlockState().getValue(VatBlock.STAGE) != stage())
             level.setBlock(worldPosition, getBlockState().setValue(VatBlock.STAGE, stage()), 2);
+        else if (interaction || (job != null && job.elapsed() % 20 == 0))
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 2);
     }
 
     static void tick(Level level, BlockPos pos, BlockState state, Vat vat) {
         if (vat.job != null && !vat.job.paused() && level instanceof ServerLevel server
-                && vat.job.advance(SingleBlockPort.active(server, vat))) vat.sync();
+                && vat.job.advance(SingleBlockPort.active(server, vat))) vat.sync(false);
     }
 
     boolean unreadable() { return unsupported != null; }
@@ -64,7 +90,7 @@ public final class Vat extends BlockEntity {
             if (job.phase() == TimedJob.Phase.READY) player.setItemInHand(InteractionHand.MAIN_HAND, release());
             else job.togglePause();
         } else changed = false;
-        if (changed || getBlockState().getValue(VatBlock.STAGE) != stage()) sync();
+        if (changed || getBlockState().getValue(VatBlock.STAGE) != stage()) sync(true);
         int seconds = job == null ? 0 : (job.recipe().duration() - job.elapsed() + 19) / 20;
         String key = job != null && job.paused() ? "paused" : Integer.toString(stage());
         player.displayClientMessage(Component.translatable("vat.xpotato_paper." + key, seconds), true);

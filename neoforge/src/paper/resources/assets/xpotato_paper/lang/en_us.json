@@ -8,5 +8,22 @@
   "vat.xpotato_paper.paused": "Paused · resume with empty hand",
   "vat.xpotato_paper.invalid": "Unreadable batch. Leave vat intact and contact an administrator.",
   "vat.xpotato_paper.help": "Water bucket → 3 sugar canes → collect 3 washed sheets with empty hand",
-  "vat.xpotato_paper.washed": "Grade · Washed paper"
+  "vat.xpotato_paper.washed": "Grade · Washed paper",
+  "key.categories.principia": "Principia",
+  "key.xpotato_paper.guide": "Paper vat guide and settings",
+  "vat.xpotato_paper.stage.0": "Paper vat · Add water",
+  "vat.xpotato_paper.stage.1": "Paper vat · Add 3 sugar canes",
+  "vat.xpotato_paper.stage.2": "Soaking",
+  "vat.xpotato_paper.stage.3": "Drying",
+  "vat.xpotato_paper.stage.4": "3 washed sheets · Collect with empty hand",
+  "vat.xpotato_paper.running": "%s · ~%s s left",
+  "vat.xpotato_paper.stopped": "%s · Paused (~%s s left)",
+  "vat.xpotato_paper.waiting": "Paper vat · Syncing…",
+  "vat.xpotato_paper.locked": "Unreadable batch · Do not break",
+  "vat.xpotato_paper.more": "[%s] Guide and settings",
+  "vat.xpotato_paper.unbound": "Assign the guide key in Controls",
+  "vat.xpotato_paper.aim": "Aim at a paper vat to see its progress",
+  "vat.xpotato_paper.hud.on": "Vat HUD · On",
+  "vat.xpotato_paper.hud.off": "Vat HUD · Off",
+  "vat.xpotato_paper.instructions": "1. Use a water bucket on the vat.\n2. Add 3 sugar canes.\n3. Soak for ~5 s and dry for ~10 s.\n4. Use an empty hand to take 3 washed sheets.\n\nUse an empty hand during work to pause or resume. Breaking returns canes before completion or paper after. Water is spent."
 }

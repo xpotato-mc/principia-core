@@ -40,6 +40,9 @@ jobs:
           for entry in META-INF/neoforge.mods.toml dev/xpotato/mc/paper/Vat.class data/xpotato_paper/recipe/vat.json data/xpotato_paper/loot_table/blocks/vat.json assets/xpotato_paper/blockstates/vat.json assets/xpotato_paper/lang/ja_jp.json; do
             grep -Fx "$entry" paper.txt
           done
+          grep -Fx dev/xpotato/mc/paper/client/ArtisansClient.class paper.txt
+          grep -Fx dev/xpotato/mc/paper/VatView.class paper.txt
+          grep -Fx assets/xpotato_paper/lang/en_us.json paper.txt
           for stage in 0 1 2 3 4; do
             grep -Fx "assets/xpotato_paper/textures/block/vat_$stage.png" paper.txt
             grep -Fx "assets/xpotato_paper/models/block/vat_$stage.json" paper.txt
