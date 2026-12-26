@@ -75,6 +75,9 @@ public final class PrincipiaClient {
                 ResourceLocation.fromNamespaceAndPath("principia_insight", "mob"), (g, dt) -> render(g)));
         NeoForge.EVENT_BUS.addListener(PrincipiaClient::tick);
         dev.xpotato.mc.insight.Action.Fall.display = Felling::show;
+        dev.xpotato.mc.insight.Action.Preview.display = Selection::receive;
+        NeoForge.EVENT_BUS.addListener(Selection::render);
+        NeoForge.EVENT_BUS.addListener(Selection::attack);
         NeoForge.EVENT_BUS.addListener(Felling::render);
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> Felling.clear());
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.Clone e) -> Felling.clear());
@@ -90,7 +93,8 @@ public final class PrincipiaClient {
     private static void tick(ClientTickEvent.Post event) {
         var mc = Minecraft.getInstance();
         if (guide == null) return;
-        Felling.input(mc,chain.isDown());
+        Felling.input(mc);
+        Selection.tick(mc);
         while (guide.consumeClick()) {
             if (mc.screen != null || mc.player == null) continue;
             for (var provider : targets) {
@@ -157,6 +161,7 @@ public final class PrincipiaClient {
     }
 
     private static void render(GuiGraphics g) {
+        Selection.hud(g);
         if (pos != null) {
             var mc = Minecraft.getInstance();
             if (mc.screen == null && !mc.options.hideGui && mc.hitResult instanceof BlockHitResult hit
