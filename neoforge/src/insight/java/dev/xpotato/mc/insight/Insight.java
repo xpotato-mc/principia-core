@@ -7,6 +7,7 @@ import net.minecraft.core.particles.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -328,14 +329,29 @@ public final class Insight {
             if (!tool.isDamageableItem() || tool.getMaxDamage()-tool.getDamageValue()>1) return true;
             var inventory = p.getInventory();
             if (enabled(p,"swap") && p.containerMenu==p.inventoryMenu && tool.getCount()==1) {
-                var sample = tool.copy();
+                var enchantments = p.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+                var silk = enchantments.getHolderOrThrow(Enchantments.SILK_TOUCH);
+                var fortune = enchantments.getHolderOrThrow(Enchantments.FORTUNE);
+                boolean hasSilk = tool.getEnchantmentLevel(silk)>0;
+                boolean hasFortune = tool.getEnchantmentLevel(fortune)>0;
+                int best = -1, bestLevel = -1;
                 for (int i=0;i<inventory.items.size();i++) {
-                    var spare = inventory.getItem(i);
-                    if (i==slot || !spare.is(tool.getItem()) || spare.getCount()!=1
-                            || spare.getMaxDamage()-spare.getDamageValue()<=1 || !suitable(spare,key)) continue;
-                    sample.setDamageValue(spare.getDamageValue());
-                    if (!ItemStack.isSameItemSameComponents(sample,spare)) continue;
-                    inventory.setItem(i,tool);
+                    var candidate = inventory.getItem(i);
+                    if (i==slot || !candidate.is(tool.getItem()) || candidate.getCount()!=1
+                            || !suitable(candidate,key) || candidate.isDamageableItem()
+                            && candidate.getMaxDamage()-candidate.getDamageValue()<=1) continue;
+                    int level = candidate.getEnchantmentLevel(fortune);
+                    if ((candidate.getEnchantmentLevel(silk)>0)!=hasSilk || (level>0)!=hasFortune) continue;
+                    // No component equality: wear, custom data and utility enchantments may differ.
+                    if (level>bestLevel) {
+                        best=i;
+                        bestLevel=level;
+                        if (!hasFortune) break;
+                    }
+                }
+                if (best>=0) {
+                    var spare = inventory.getItem(best);
+                    inventory.setItem(best,tool);
                     inventory.setItem(slot,spare);
                     tool = spare;
                     inventory.setChanged();
@@ -468,11 +484,9 @@ public final class Insight {
             return ++broken<Math.min(cap,limit.get()) && !queue.isEmpty();
         }
 
-        boolean dropLeaf(ServerPlayer p, BlockPos pos, BlockState state) {
+        boolean dropLeaf(ServerPlayer p, BlockPos pos, BlockState state, boolean silk) {
             var l = p.serverLevel();
-            var silk = l.registryAccess().registryOrThrow(Registries.ENCHANTMENT)
-                    .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH);
-            if (tool.getEnchantmentLevel(silk)>0) return p.gameMode.destroyBlock(pos);
+            if (silk) return p.gameMode.destroyBlock(pos);
             // Ordinary decay uses empty-tool loot, only after NeoForge and area protection agree.
             return !CommonHooks.fireBlockBreak(l,p.gameMode.getGameModeForPlayer(),p,pos,state).isCanceled()
                     && valid(p) && l.getBlockState(pos)==state && l.destroyBlock(pos,true,p);
@@ -505,9 +519,12 @@ public final class Insight {
                 var s = l.getBlockState(pos);
                 if (!s.is(targets.get(pos).getBlock()) || !foliage(s) || s.getValue(LeavesBlock.DISTANCE)!=LeavesBlock.DECAY_DISTANCE
                         || !safe(p,pos) || !s.canHarvestBlock(l,pos,p) || s.getDestroySpeed(l,pos)<0) continue;
-                if (!valid(p) || !equip(p)) return false;
+                if (!valid(p)) return false;
+                boolean silk = tool.getEnchantmentLevel(l.registryAccess().registryOrThrow(Registries.ENCHANTMENT)
+                        .getHolderOrThrow(Enchantments.SILK_TOUCH))>0;
+                if (silk && !equip(p)) return false;
                 attempts++;
-                if (dropLeaf(p,pos,s) && !l.getBlockState(pos).is(s.getBlock())) {
+                if (dropLeaf(p,pos,s,silk) && !l.getBlockState(pos).is(s.getBlock())) {
                     if (++broken>=height+128) return false;
                 }
             }
