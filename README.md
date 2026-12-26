@@ -1,5 +1,7 @@
 # Principia
 
+[Principia 開発ロードマップ](https://github.com/xpotato-mc/.github/blob/main/ROADMAP.md)
+
 Minecraft Java Edition 1.21.1 向けの共通基盤。設計仕様は [design](https://github.com/xpotato-mc/design) で管理する。
 
 ## シリーズ構成
