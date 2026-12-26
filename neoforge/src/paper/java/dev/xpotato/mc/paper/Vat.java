@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public final class Vat extends BlockEntity {
     // Frozen definition. Future revisions must keep this definition for existing batches.
-    static final TimedJob.Recipe V1 = new TimedJob.Recipe("xpotato_paper:wash", 1,
+    public static final TimedJob.Recipe V1 = new TimedJob.Recipe("xpotato_paper:wash", 1,
             "minecraft:sugar_cane", 3, Binding.WASHED_PAPER, 3, 100, 200);
     private boolean water;
     private TimedJob job;
