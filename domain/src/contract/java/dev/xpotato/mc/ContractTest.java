@@ -41,6 +41,7 @@ public final class ContractTest {
         BindingTest.run(c);
         YieldTest.run();
         TimedJobTest.run();
+        PageScanTest.run();
         System.out.println("All contract checks passed");
     }
 }

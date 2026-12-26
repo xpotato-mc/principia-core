@@ -1,14 +1,17 @@
 package dev.xpotato.mc.paper.client;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import dev.xpotato.mc.neoforge.client.PrincipiaClient;
+import dev.xpotato.mc.neoforge.MaterialComponents;
+import net.minecraft.core.NonNullList;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.*;
 import dev.xpotato.mc.paper.Vat;
 import dev.xpotato.mc.paper.VatView;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.BlockHitResult;
@@ -19,14 +22,10 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.client.event.*;
-import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.ModConfigSpec;
-import net.neoforged.neoforge.common.NeoForge;
-import org.lwjgl.glfw.GLFW;
 
 @Mod(value = "xpotato_paper", dist = Dist.CLIENT)
 public final class ArtisansClient {
-    private static KeyMapping guide;
     private static final ModConfigSpec.BooleanValue HUD;
     private static final ModConfigSpec CONFIG;
     static {
@@ -37,15 +36,13 @@ public final class ArtisansClient {
 
     public ArtisansClient(IEventBus bus, ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, CONFIG);
-        bus.addListener((RegisterKeyMappingsEvent event) -> {
-            guide = new KeyMapping("key.xpotato_paper.guide", KeyConflictContext.IN_GAME,
-                    InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.principia");
-            event.register(guide);
-        });
+        bus.addListener((RegisterKeyMappingsEvent event) -> PrincipiaClient.register(() -> {
+            var vat = target(Minecraft.getInstance());
+            return vat == null ? null : new Guide(vat);
+        }, ArtisansClient::preview));
         bus.addListener((RegisterGuiLayersEvent event) -> event.registerAboveAll(
                 ResourceLocation.fromNamespaceAndPath("xpotato_paper", "vat"),
                 (graphics, delta) -> renderHud(graphics)));
-        NeoForge.EVENT_BUS.addListener(ArtisansClient::tick);
     }
 
     private static Vat target(Minecraft mc) {
@@ -55,12 +52,17 @@ public final class ArtisansClient {
         return null;
     }
 
-    private static void tick(ClientTickEvent.Post event) {
-        if (guide == null) return;
-        var mc = Minecraft.getInstance();
-        while (guide.consumeClick()) {
-            if (mc.screen == null && mc.player != null) mc.setScreen(new Guide(target(mc)));
-        }
+    // Display only. Never registered with the crafting manager.
+    private static PrincipiaClient.Process preview() {
+        var recipe = Vat.V1;
+        var paper = new ItemStack(Items.PAPER, recipe.produce());
+        paper.set(MaterialComponents.SPEC.get(), recipe.output());
+        var inputs = NonNullList.<Ingredient>create();
+        inputs.add(Ingredient.of(Items.WATER_BUCKET));
+        for (int i = 0; i < recipe.consume(); i++) inputs.add(Ingredient.of(Items.SUGAR_CANE));
+        var preview = new ShapelessRecipe("", CraftingBookCategory.MISC, paper, inputs);
+        return new PrincipiaClient.Process(new RecipeHolder<>(ResourceLocation.parse(recipe.id()), preview),
+                text("process", recipe.duration() / 20), () -> new Guide(null));
     }
 
     private static Component text(String key, Object... args) {
@@ -82,6 +84,7 @@ public final class ArtisansClient {
 
     private static void renderHud(GuiGraphics g) {
         var mc = Minecraft.getInstance();
+        var guide = PrincipiaClient.guideKey();
         if (guide == null || mc.screen != null || mc.options.hideGui || !HUD.get()) return;
         var vat = target(mc);
         if (vat == null) return;
@@ -119,8 +122,10 @@ public final class ArtisansClient {
                 HUD.save();
                 button.setMessage(toggleLabel());
             }).bounds(x - 126, y, 150, 20).build());
-            addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
+            addRenderableWidget(Button.builder(text("browse"), button -> PrincipiaClient.browse())
                     .bounds(x + 30, y, 96, 20).build());
+            addRenderableWidget(Button.builder(Component.literal("×"), button -> onClose())
+                    .bounds(x + 111, height / 2 - 80, 20, 18).build());
         }
 
         @Override public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {

@@ -9,8 +9,6 @@
   "vat.xpotato_paper.invalid": "読めない加工データです。撤去せずに管理者へ連絡してください",
   "vat.xpotato_paper.help": "水入りバケツ → サトウキビ3本 → 素手で晒し紙3枚を回収",
   "vat.xpotato_paper.washed": "規格・晒し紙",
-  "key.categories.principia": "Principia",
-  "key.xpotato_paper.guide": "製紙槽の手順と設定",
   "vat.xpotato_paper.stage.0": "製紙槽・水を入れる",
   "vat.xpotato_paper.stage.1": "製紙槽・サトウキビ3本を投入",
   "vat.xpotato_paper.stage.2": "水晒し",
@@ -25,5 +23,7 @@
   "vat.xpotato_paper.aim": "製紙槽に照準を合わせると進捗を表示",
   "vat.xpotato_paper.hud.on": "製紙槽のHUD・表示",
   "vat.xpotato_paper.hud.off": "製紙槽のHUD・非表示",
-  "vat.xpotato_paper.instructions": "1. 水入りバケツで右クリック。\n2. サトウキビ3本を持って右クリック。\n3. 水晒し約5秒、乾燥約10秒。\n4. 素手で右クリックして晒し紙3枚を回収。\n\n加工中は素手で右クリックすると一時停止・再開。撤去すると未完成なら原料、完成後なら製品が戻ります。水は戻りません。"
+  "vat.xpotato_paper.instructions": "1. 水入りバケツで右クリック。\n2. サトウキビ3本を持って右クリック。\n3. 水晒し約5秒、乾燥約10秒。\n4. 素手で右クリックして晒し紙3枚を回収。\n\n加工中は素手で右クリックすると一時停止・再開。撤去すると未完成なら原料、完成後なら製品が戻ります。水は戻りません。",
+  "vat.xpotato_paper.process": "製紙槽・晒し紙（%s秒）",
+  "vat.xpotato_paper.browse": "レシピ検索"
 }

@@ -1,0 +1,18 @@
+{
+  "key.categories.principia": "Principia",
+  "key.xpotato_paper.guide": "Recipes and equipment",
+  "principia.search.title": "Name, item ID or recipe ID",
+  "principia.search.all": "All recipes",
+  "principia.search.uses": "Held item uses",
+  "principia.search.spec": "Grade %s",
+  "principia.search.candidate": "Candidate %s",
+  "principia.search.empty": "Empty hand",
+  "principia.search.held": "Held %s",
+  "principia.search.guide": "Instructions",
+  "principia.search.hud_on": "Mob health: on",
+  "principia.search.hud_off": "Mob health: off",
+  "principia.search.busy": "Searching…",
+  "principia.search.none": "No matches",
+  "principia.search.page": "Page %s",
+  "principia.search.custom": "Custom layout"
+}

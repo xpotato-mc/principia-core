@@ -31,9 +31,11 @@ jobs:
       - name: Check bundled classes and metadata
         run: |
           jar tf neoforge/build/libs/principia-core-*.jar > entries.txt
-          for part in materials/Catalog domain/TimedJob domain/Planner domain/Binding common/Port neoforge/XpotatoCore neoforge/StackBinding neoforge/SingleBlockPort neoforge/MaterialComponents neoforge/MetalPort neoforge/MetalRecipes domain/MetalRecipe; do
+          for part in materials/Catalog domain/PageScan neoforge/client/PrincipiaClient neoforge/client/RecipeBrowser domain/TimedJob domain/Planner domain/Binding common/Port neoforge/XpotatoCore neoforge/StackBinding neoforge/SingleBlockPort neoforge/MaterialComponents neoforge/MetalPort neoforge/MetalRecipes domain/MetalRecipe; do
             grep -Fx "dev/xpotato/mc/$part.class" entries.txt
           done
+          grep -Fx assets/xpotato_core/lang/ja_jp.json entries.txt
+          grep -Fx assets/xpotato_core/lang/en_us.json entries.txt
           grep -Fx META-INF/neoforge.mods.toml entries.txt
           if grep -E '^dev/xpotato/mc/paper/|materials[.]tsv|GameTests|^data/test/|^data/c/tags/' entries.txt; then exit 1; fi
           jar tf neoforge/build/libs/principia-artisans-*.jar > paper.txt
