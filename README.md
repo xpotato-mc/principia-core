@@ -27,5 +27,5 @@ design と core を隣り合わせに置き、design の検証環境で次のコ
 
 ```bash
 set -o pipefail
-python -B ../design/spec/materials/validate.py | python tools/export_fixture.py | diff -u domain/src/contract/resources/materials.tsv -
+python -B ../design/materials/validate.py | python tools/export_fixture.py | diff -u domain/src/contract/resources/materials.tsv -
 ```
