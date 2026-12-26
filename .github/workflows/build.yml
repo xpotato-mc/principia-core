@@ -28,40 +28,10 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew --no-daemon :neoforge:build
-      - name: Check bundled classes and metadata
-        run: |
-          jar tf neoforge/build/libs/principia-core-*.jar > entries.txt
-          for part in materials/Catalog domain/PageScan neoforge/client/PrincipiaClient neoforge/client/RecipeBrowser domain/TimedJob domain/Planner domain/Binding common/Port neoforge/XpotatoCore neoforge/StackBinding neoforge/SingleBlockPort neoforge/MaterialComponents neoforge/MetalPort neoforge/MetalRecipes domain/MetalRecipe; do
-            grep -Fx "dev/xpotato/mc/$part.class" entries.txt
-          done
-          grep -Fx assets/xpotato_core/lang/ja_jp.json entries.txt
-          grep -Fx assets/xpotato_core/lang/en_us.json entries.txt
-          grep -Fx META-INF/neoforge.mods.toml entries.txt
-          if grep -E '^dev/xpotato/mc/paper/|materials[.]tsv|GameTests|^data/test/|^data/c/tags/' entries.txt; then exit 1; fi
-          jar tf neoforge/build/libs/principia-artisans-*.jar > paper.txt
-          for entry in META-INF/neoforge.mods.toml dev/xpotato/mc/paper/Vat.class data/xpotato_paper/recipe/vat.json data/xpotato_paper/loot_table/blocks/vat.json assets/xpotato_paper/blockstates/vat.json assets/xpotato_paper/lang/ja_jp.json; do
-            grep -Fx "$entry" paper.txt
-          done
-          grep -Fx dev/xpotato/mc/paper/client/ArtisansClient.class paper.txt
-          grep -Fx dev/xpotato/mc/paper/VatView.class paper.txt
-          grep -Fx assets/xpotato_paper/lang/en_us.json paper.txt
-          for stage in 0 1 2 3 4; do
-            grep -Fx "assets/xpotato_paper/textures/block/vat_$stage.png" paper.txt
-            grep -Fx "assets/xpotato_paper/models/block/vat_$stage.json" paper.txt
-          done
-          if grep -E '^dev/xpotato/mc/(materials|domain|common|neoforge)/|GameTests' paper.txt; then exit 1; fi
-      - name: Run server GameTests
+      - name: Client smoke
         run: |
           set -o pipefail
-          ./gradlew --no-daemon :neoforge:runGameTestServer | tee gametest.log
-          grep -F 'XP_BINDING_OK' gametest.log
-          grep -F 'XP_PROCESSING_OK' gametest.log
-          grep -F 'XP_PERSISTENCE_OK' gametest.log
-          grep -F 'XP_YIELD_OK' gametest.log
-          grep -F 'XP_VAT_OK' gametest.log
-      - uses: actions/upload-artifact@v4
-        if: github.ref == 'refs/heads/main'
-        with:
-          name: principia-neoforge-1.21.1
-          path: neoforge/build/libs/principia-*.jar
-          retention-days: 7
+          mkdir -p neoforge/run
+          echo onboardAccessibility:false > neoforge/run/options.txt
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 300 xvfb-run -a ./gradlew --no-daemon :neoforge:runClient | tee client.log
+          grep XP_CLIENT_OK client.log

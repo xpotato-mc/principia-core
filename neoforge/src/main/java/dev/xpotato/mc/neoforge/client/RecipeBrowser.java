@@ -42,7 +42,7 @@ final class RecipeBrowser extends Screen {
     @Override public boolean isPauseScreen() { return false; }
 
     private Button button(int left, int top, int w, Component label, Runnable action) {
-        return addRenderableWidget(Button.builder(label, b -> action()).bounds(x + left, y + top, w, 18).build());
+        return addRenderableWidget(Button.builder(label, b -> action.run()).bounds(x + left, y + top, w, 18).build());
     }
 
     @Override protected void init() {
