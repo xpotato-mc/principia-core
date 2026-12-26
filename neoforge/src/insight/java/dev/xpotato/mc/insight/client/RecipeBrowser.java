@@ -1,9 +1,7 @@
-package dev.xpotato.mc.neoforge.client;
+package dev.xpotato.mc.insight.client;
 
 import com.google.common.collect.Iterators;
-import dev.xpotato.mc.domain.Binding;
-import dev.xpotato.mc.domain.PageScan;
-import dev.xpotato.mc.neoforge.StackBinding;
+import dev.xpotato.mc.insight.search.PageScan;
 import java.util.*;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -81,10 +79,8 @@ final class RecipeBrowser extends Screen {
         uses.active = !held.isEmpty();
         if (!uses.active) reverse = false;
         uses.setMessage(tr(reverse ? "uses" : "all"));
-        var binding = StackBinding.resolve(held);
-        Component material = binding instanceof Binding.Exact e ? tr("spec", e.spec())
-                : binding instanceof Binding.Candidate c ? tr("candidate", c.material())
-                : held.isEmpty() ? tr("empty") : tr("held", held.getHoverName());
+        Component material = held.isEmpty() ? tr("empty") : tr("held", held.getHoverName());
+        if (PrincipiaClient.CORE) material = CoreBridge.label(held, material);
         materialLabel = font.plainSubstrByWidth(material.getString(), 155);
         first.clear();
         extra.clear();
@@ -110,7 +106,7 @@ final class RecipeBrowser extends Screen {
                 && !result.getHoverName().getString().toLowerCase(Locale.ROOT).contains(needle)) {
             var nativeEntry = extra.get(holder);
             if (nativeEntry == null || !(nativeEntry.name().getString().toLowerCase(Locale.ROOT).contains(needle)
-                    || StackBinding.resolve(result) instanceof Binding.Exact exact && exact.spec().contains(needle)))
+                    || PrincipiaClient.CORE && CoreBridge.exact(result).contains(needle)))
                 return false;
         }
         if (!reverse) return true;

@@ -31,11 +31,15 @@ jobs:
       - name: Check bundled classes and metadata
         run: |
           jar tf neoforge/build/libs/principia-core-*.jar > entries.txt
-          for part in materials/Catalog domain/PageScan neoforge/client/PrincipiaClient neoforge/client/RecipeBrowser domain/TimedJob domain/Planner domain/Binding common/Port neoforge/XpotatoCore neoforge/StackBinding neoforge/SingleBlockPort neoforge/MaterialComponents neoforge/MetalPort neoforge/MetalRecipes domain/MetalRecipe; do
+          for part in materials/Catalog domain/TimedJob domain/Planner domain/Binding common/Port neoforge/XpotatoCore neoforge/StackBinding neoforge/SingleBlockPort neoforge/MaterialComponents neoforge/MetalPort neoforge/MetalRecipes domain/MetalRecipe; do
             grep -Fx "dev/xpotato/mc/$part.class" entries.txt
           done
-          grep -Fx assets/xpotato_core/lang/ja_jp.json entries.txt
-          grep -Fx assets/xpotato_core/lang/en_us.json entries.txt
+          jar tf neoforge/build/libs/principia-insight-*.jar > insight.txt
+          for file in META-INF/neoforge.mods.toml assets/principia_insight/lang/{ja_jp,en_us}.json dev/xpotato/mc/insight/{Insight,client/PrincipiaClient,client/RecipeBrowser,search/PageScan}.class; do
+            grep -Fx "$file" insight.txt
+          done
+          if grep -E '^dev/xpotato/mc/(materials|common|domain|neoforge|paper)/|GameTests' insight.txt; then exit 1; fi
+          if grep -E '/insight/|/neoforge/client/|PageScan.class' entries.txt; then exit 1; fi
           grep -Fx META-INF/neoforge.mods.toml entries.txt
           if grep -E '^dev/xpotato/mc/paper/|materials[.]tsv|GameTests|^data/test/|^data/c/tags/' entries.txt; then exit 1; fi
           jar tf neoforge/build/libs/principia-artisans-*.jar > paper.txt
@@ -59,6 +63,7 @@ jobs:
           grep -F 'XP_PERSISTENCE_OK' gametest.log
           grep -F 'XP_YIELD_OK' gametest.log
           grep -F 'XP_VAT_OK' gametest.log
+          grep -F 'XP_INSIGHT_OK' gametest.log
       - uses: actions/upload-artifact@v4
         if: github.ref == 'refs/heads/main'
         with:

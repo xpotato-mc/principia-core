@@ -1,6 +1,6 @@
 package dev.xpotato.mc;
 
-import dev.xpotato.mc.domain.PageScan;
+import dev.xpotato.mc.insight.search.PageScan;
 import java.util.stream.IntStream;
 import static dev.xpotato.mc.ContractTest.expect;
 

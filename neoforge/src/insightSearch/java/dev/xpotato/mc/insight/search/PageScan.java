@@ -1,4 +1,4 @@
-package dev.xpotato.mc.domain;
+package dev.xpotato.mc.insight.search;
 
 import java.util.ArrayList;
 import java.util.Iterator;

@@ -1,8 +1,14 @@
-package dev.xpotato.mc.neoforge.client;
+package dev.xpotato.mc.insight.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
+import net.neoforged.fml.ModList;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.registries.BuiltInRegistries;
 import java.util.function.Supplier;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -24,11 +30,14 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.NeoForge;
 import org.lwjgl.glfw.GLFW;
 
-@Mod(value = "xpotato_core", dist = Dist.CLIENT)
+@Mod(value = "principia_insight", dist = Dist.CLIENT)
 public final class PrincipiaClient {
     // Keep the original translation key so existing options.txt mappings still work.
     private static KeyMapping guide;
-    static ModConfigSpec.BooleanValue mobHud;
+    static ModConfigSpec.BooleanValue mobHud, blockHud;
+    static ModConfigSpec.ConfigValue<List<? extends String>> stars, history;
+    static final boolean CORE = ModList.get().isLoaded("xpotato_core");
+    static final boolean PAPER = ModList.get().isLoaded("xpotato_paper");
     static int revision;
     static final List<Supplier<Process>> processes = new ArrayList<>();
     public record Process(RecipeHolder<?> preview, Component name, Supplier<Screen> guide) {}
@@ -45,15 +54,21 @@ public final class PrincipiaClient {
 
     public PrincipiaClient(IEventBus bus, ModContainer container) {
         var config = new ModConfigSpec.Builder();
-        mobHud = config.define("showMobHud", true);
+        var mods = ModList.get();
+        boolean clear = !mods.isLoaded("jade") && !mods.isLoaded("wthit") && !mods.isLoaded("theoneprobe");
+        mobHud = config.define("showMobHud", clear);
+        blockHud = config.define("showBlockHud", clear);
+        stars = config.defineListAllowEmpty("favorites", List.<String>of(), () -> "", v -> v instanceof String s && s.length() <= 256);
+        history = config.defineListAllowEmpty("history", List.<String>of(), () -> "", v -> v instanceof String s && s.length() <= 128);
         container.registerConfig(ModConfig.Type.CLIENT, config.build());
         bus.addListener((RegisterKeyMappingsEvent e) -> {
             guide = new KeyMapping("key.xpotato_paper.guide", KeyConflictContext.IN_GAME,
                     InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.principia");
             e.register(guide);
+            if (PAPER) PaperBridge.connect(guide);
         });
         bus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(
-                ResourceLocation.fromNamespaceAndPath("xpotato_core", "mob"), (g, dt) -> render(g)));
+                ResourceLocation.fromNamespaceAndPath("principia_insight", "mob"), (g, dt) -> render(g)));
         NeoForge.EVENT_BUS.addListener(PrincipiaClient::tick);
         NeoForge.EVENT_BUS.addListener((RecipesUpdatedEvent e) -> revision++);
     }
@@ -75,6 +90,7 @@ public final class PrincipiaClient {
             }
             if (mc.screen == null) browse();
         }
+        updateBlock(mc);
         if (mc.player == null || mc.screen != null || mc.options.hideGui || !mobHud.get()
                 || !(mc.hitResult instanceof EntityHitResult hit) || !(hit.getEntity() instanceof Mob mob)
                 || !mob.isAlive() || mob.isInvisibleTo(mc.player)) {
@@ -97,7 +113,40 @@ public final class PrincipiaClient {
         }
     }
 
+    private static net.minecraft.core.BlockPos pos;
+    private static String title, detail;
+    private static void updateBlock(Minecraft mc) {
+        pos = null;
+        if (mc.screen != null || mc.options.hideGui || !blockHud.get() || mc.level == null || mc.player == null
+                || !(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK
+                || !mc.level.isLoaded(hit.getBlockPos())) return;
+        var state = mc.level.getBlockState(hit.getBlockPos());
+        var block = state.getBlock();
+        var id = BuiltInRegistries.BLOCK.getKey(block);
+        if (state.isAir() || id.toString().equals("xpotato_paper:vat")) return;
+        pos = hit.getBlockPos();
+        title = mc.font.plainSubstrByWidth(block.getName().getString(), 240);
+        String tool = state.is(BlockTags.MINEABLE_WITH_PICKAXE) ? "pickaxe" : state.is(BlockTags.MINEABLE_WITH_AXE)
+                ? "axe" : state.is(BlockTags.MINEABLE_WITH_SHOVEL) ? "shovel" : state.is(BlockTags.MINEABLE_WITH_HOE) ? "hoe" : "";
+        String spec = CORE ? CoreBridge.exact(new ItemStack(block)) : "";
+        detail = mc.font.plainSubstrByWidth(id.getNamespace() + (tool.isEmpty() ? "" : " · " +
+                Component.translatable("item.minecraft.iron_" + tool).getString().replace("Iron ", "").replace("鉄の", ""))
+                + (state.requiresCorrectToolForDrops() ? (mc.player.hasCorrectToolForDrops(state) ? " ✓" : " ✗") : "")
+                + (spec.isEmpty() ? "" : " · " + spec), 240);
+    }
+
     private static void render(GuiGraphics g) {
+        if (pos != null) {
+            var mc = Minecraft.getInstance();
+            if (mc.screen == null && !mc.options.hideGui && mc.hitResult instanceof BlockHitResult hit
+                    && hit.getType() == HitResult.Type.BLOCK && pos.equals(hit.getBlockPos())) {
+                int x = g.guiWidth()/2;
+                g.fill(x-124,6,x+124,33,0xc0101419);
+                g.drawCenteredString(mc.font,title,x,10,0xffffff);
+                g.drawCenteredString(mc.font,detail,x,21,0xb2dedb);
+            }
+            return;
+        }
         if (name == null) return;
         var mc = Minecraft.getInstance();
         if (mc.screen != null || mc.options.hideGui || !(mc.hitResult instanceof EntityHitResult hit)
