@@ -26,11 +26,14 @@ public record Action(int id, BlockPos root, boolean confirm) implements CustomPa
         static final StreamCodec<FriendlyByteBuf,Preview> CODEC = StreamCodec.of((b,f) -> {
             b.writeInt(f.id);
             b.writeByte(f.logs);
-            b.writeCollection(f.targets,FriendlyByteBuf::writeBlockPos);
+            b.writeByte(f.targets.size());
+            for (var pos : f.targets) b.writeBlockPos(pos);
         }, b -> {
             int id = b.readInt(), logs = b.readUnsignedByte();
-            List<BlockPos> positions = b.readCollection(FriendlyByteBuf.limitValue(java.util.ArrayList::new,192),
-                    FriendlyByteBuf::readBlockPos);
+            int size = b.readUnsignedByte();
+            if (size>192 || logs>size) throw new IllegalArgumentException("Invalid selection");
+            var positions = new java.util.ArrayList<BlockPos>(size);
+            for (int i=0;i<size;i++) positions.add(b.readBlockPos());
             return new Preview(id,positions,logs);
         });
         public Type<Preview> type() { return TYPE; }
