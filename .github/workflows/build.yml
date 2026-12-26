@@ -31,11 +31,16 @@ jobs:
       - name: Check bundled classes and metadata
         run: |
           jar tf neoforge/build/libs/xpotato-core-*.jar > entries.txt
-          for part in materials/Catalog domain/Planner common/Port neoforge/XpotatoCore; do
+          for part in materials/Catalog domain/Planner domain/Binding common/Port neoforge/XpotatoCore neoforge/StackBinding; do
             grep -Fx "dev/xpotato/mc/$part.class" entries.txt
           done
           grep -Fx META-INF/neoforge.mods.toml entries.txt
-          ! grep -F materials.tsv entries.txt
+          if grep -E 'materials[.]tsv|BindingGameTests|^data/c/tags/' entries.txt; then exit 1; fi
+      - name: Run server binding test
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon -PgameTests :neoforge:runGameTestServer | tee gametest.log
+          grep -F 'XP_BINDING_OK' gametest.log
       - uses: actions/upload-artifact@v4
         if: github.ref == 'refs/heads/main'
         with:

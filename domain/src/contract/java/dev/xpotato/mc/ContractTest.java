@@ -39,5 +39,6 @@ public final class ContractTest {
             throw new AssertionError("accepted duplicate");
         } catch (IOException expected) { expect(expected.getMessage().contains("duplicate")); }
         System.out.println("6 specs, 11 checks passed");
+        BindingTest.run(c);
     }
 }
