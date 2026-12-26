@@ -28,9 +28,8 @@
   "insight.pickup": "Item pickup",
   "insight.on": "On",
   "insight.off": "Off",
-  "key.principia_insight.chain": "Chain break (hold)",
+  "key.principia_insight.chain": "Preview / cancel chain",
   "insight.stone": "Stone mining",
-  "insight.hold": "Hold %s to chain. Sneak to cancel.",
   "insight.no_server": "Requires Insight on the server",
   "insight.empty": "No history",
   "insight.pins": "Show only favorites",
@@ -39,5 +38,10 @@
   "insight.shovel": "Shovel",
   "insight.hoe": "Hoe",
   "insight.plan": "%s T%s | %s ×%s → %s ×%s + %s ×%s | loss %s MU, carry %s/%s MU",
-  "insight.no_path": "No compatible route within search limits"
+  "insight.no_path": "No compatible route within search limits",
+  "insight.select": "%s to preview. Sneak to cancel.",
+  "insight.dig": "Shovel leveling",
+  "insight.none": "No targets. Check settings, tool and reach.",
+  "insight.preview": "%s targets | Mine gold outline | %ss",
+  "insight.working": "Chain active | %s to cancel"
 }

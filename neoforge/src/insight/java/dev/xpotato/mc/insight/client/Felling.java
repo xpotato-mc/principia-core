@@ -7,29 +7,20 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 final class Felling {
     private record Motion(Action.Fall fall, long start) {}
     private static final ArrayDeque<Motion> motions = new ArrayDeque<>();
-    private static boolean held;
-    private static int refresh;
     private static final int DURATION = 14;
 
     static void clear() {
         motions.clear();
-        held = false;
+        Selection.clear();
     }
 
-    static void input(Minecraft mc, boolean down) {
+    static void input(Minecraft mc) {
         if (mc.level == null || mc.player == null) { clear(); return; }
         while (!motions.isEmpty() && mc.level.getGameTime()-motions.peek().start >= DURATION) motions.remove();
-        boolean active = down && mc.screen == null && mc.isWindowActive() && !mc.player.isShiftKeyDown();
-        if (active != held || active && --refresh <= 0) {
-            held = active;
-            refresh = 5;
-            if (mc.player.connection.hasChannel(Action.TYPE)) PacketDistributor.sendToServer(new Action(active));
-        }
     }
 
     static void show(Action.Fall fall) {
