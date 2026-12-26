@@ -115,6 +115,10 @@ public final class PrincipiaClient {
 
     private static net.minecraft.core.BlockPos pos;
     private static String title, detail;
+    private static net.minecraft.world.level.block.state.BlockState lastState;
+    private static int lastRevision;
+    private static boolean canMine;
+    private static net.minecraft.locale.Language language;
     private static void updateBlock(Minecraft mc) {
         pos = null;
         if (mc.screen != null || mc.options.hideGui || !blockHud.get() || mc.level == null || mc.player == null
@@ -122,16 +126,24 @@ public final class PrincipiaClient {
                 || !mc.level.isLoaded(hit.getBlockPos())) return;
         var state = mc.level.getBlockState(hit.getBlockPos());
         var block = state.getBlock();
+        if (state.isAir()) return;
         var id = BuiltInRegistries.BLOCK.getKey(block);
-        if (state.isAir() || id.toString().equals("xpotato_paper:vat")) return;
+        if (PAPER && id.getNamespace().equals("xpotato_paper") && id.getPath().equals("vat")) return;
         pos = hit.getBlockPos();
+        boolean correct = state.requiresCorrectToolForDrops() && mc.player.hasCorrectToolForDrops(state,mc.level,pos);
+        var lang = net.minecraft.locale.Language.getInstance();
+        if (lastState == state && canMine == correct && lastRevision == revision && language == lang) return;
+        lastState = state;
+        lastRevision = revision;
+        canMine = correct;
+        language = lang;
         title = mc.font.plainSubstrByWidth(block.getName().getString(), 240);
         String tool = state.is(BlockTags.MINEABLE_WITH_PICKAXE) ? "pickaxe" : state.is(BlockTags.MINEABLE_WITH_AXE)
                 ? "axe" : state.is(BlockTags.MINEABLE_WITH_SHOVEL) ? "shovel" : state.is(BlockTags.MINEABLE_WITH_HOE) ? "hoe" : "";
         String spec = CORE ? CoreBridge.exact(new ItemStack(block)) : "";
         detail = mc.font.plainSubstrByWidth(id.getNamespace() + (tool.isEmpty() ? "" : " · " +
                 Component.translatable("insight." + tool).getString())
-                + (state.requiresCorrectToolForDrops() ? (mc.player.hasCorrectToolForDrops(state,mc.level,pos) ? " ✓" : " ✗") : "")
+                + (state.requiresCorrectToolForDrops() ? (canMine ? " ✓" : " ✗") : "")
                 + (spec.isEmpty() ? "" : " · " + spec), 240);
     }
 

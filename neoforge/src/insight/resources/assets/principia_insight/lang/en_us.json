@@ -35,5 +35,7 @@
   "insight.pickaxe": "Pickaxe",
   "insight.axe": "Axe",
   "insight.shovel": "Shovel",
-  "insight.hoe": "Hoe"
+  "insight.hoe": "Hoe",
+  "insight.plan": "%s T%s | %s ×%s → %s ×%s + %s ×%s | loss %s MU, carry %s/%s MU",
+  "insight.no_path": "No compatible route within search limits"
 }

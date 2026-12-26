@@ -56,8 +56,9 @@ public final class Insight {
 
     private boolean enabled(ServerPlayer p, String key) {
         var data = p.getPersistentData();
-        return data.contains(Player.PERSISTED_NBT_TAG)
-                && data.getCompound(Player.PERSISTED_NBT_TAG).getCompound(FLAGS).getBoolean(key)
+        if (!data.contains(Player.PERSISTED_NBT_TAG)) return false;
+        var saved = data.getCompound(Player.PERSISTED_NBT_TAG);
+        return saved.contains(FLAGS) && saved.getCompound(FLAGS).getBoolean(key)
                 && allowed.get(key).get();
     }
 
@@ -86,6 +87,7 @@ public final class Insight {
                 return 1;
             })));
         }
+        if (net.neoforged.fml.ModList.get().isLoaded("xpotato_core")) MetalCommands.add(root);
         event.getDispatcher().register(root);
     }
 

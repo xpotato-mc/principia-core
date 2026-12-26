@@ -35,5 +35,7 @@
   "insight.pickaxe": "ツルハシ",
   "insight.axe": "斧",
   "insight.shovel": "シャベル",
-  "insight.hoe": "クワ"
+  "insight.hoe": "クワ",
+  "insight.plan": "%s T%s | %s ×%s → %s ×%s + %s ×%s | 損失 %s MU・製品/端材の残り %s/%s MU",
+  "insight.no_path": "探索範囲内に条件を満たす経路がありません"
 }

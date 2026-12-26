@@ -70,8 +70,24 @@ public final class InsightGameTests {
         tick.run();
         h.assertTrue(item.isAlive(), "other owner");
         item.setTarget(null);
+        level.setBlockAndUpdate(pos.above(2),Blocks.STONE.defaultBlockState());
+        tick.run();
+        h.assertTrue(item.isAlive(), "wall");
+        level.removeBlock(pos.above(2),false);
         tick.run();
         h.assertTrue(item.isRemoved() && p.getInventory().countItem(Items.APPLE)==1, "pickup alive="+item.isAlive()+" count="+p.getInventory().countItem(Items.APPLE)+" loc="+level.isLoaded(pos));
+        command.accept("ore false");
+        p.setItemInHand(InteractionHand.MAIN_HAND,pick);
+        p.setShiftKeyDown(true);
+        for (int i=0;i<2;i++) {
+            level.setBlockAndUpdate(pos,Blocks.BRICKS.defaultBlockState());
+            level.setBlockAndUpdate(pos.above(),Blocks.BRICKS.defaultBlockState());
+            if (i==1) command.accept("ore true");
+            p.gameMode.destroyBlock(pos);
+            tick.run();
+            h.assertTrue(level.isEmptyBlock(pos.above()) == (i==1), "data pack tag opt in");
+            tick.run();
+        }
         com.mojang.logging.LogUtils.getLogger().info("XP_INSIGHT_OK");
         h.succeed();
     }
