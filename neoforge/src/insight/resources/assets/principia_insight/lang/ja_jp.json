@@ -43,5 +43,8 @@
   "insight.dig": "シャベル整地",
   "insight.none": "一括対象なし（設定・道具・範囲を確認）",
   "insight.preview": "候補 %s個 ｜ 金枠を掘る ｜ 残り%s秒",
-  "insight.working": "一括作業中 ｜ %s で中止"
+  "insight.working": "一括作業中 ｜ %s で中止",
+  "insight.swap": "予備道具に自動交換",
+  "insight.swapped": "同等の予備道具に交換しました",
+  "insight.worn": "残り耐久1のため一括作業を停止しました"
 }

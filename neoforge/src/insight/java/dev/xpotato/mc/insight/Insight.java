@@ -7,6 +7,7 @@ import net.minecraft.core.particles.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -122,12 +123,19 @@ public final class Insight {
         });
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (BlockEvent.BreakEvent e) -> {
             if (e.getLevel() instanceof ServerLevel l && e.getPlayer().isCreative()) Placed.mark(l,e.getPos(),false);
+            if (!(e.getPlayer() instanceof ServerPlayer p)) return;
+            var b = work.get(p);
+            if (b!=null && !b.running && b.confirmed && b.root.equals(e.getPos())
+                    && b.waiting(p) && !b.equip(p)) {
+                e.setCanceled(true);
+                stop(p);
+            }
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) { stop(p); requests.remove(p); }
         });
         var config = new ModConfigSpec.Builder();
-        for (String name : List.of("ore", "stone", "dig", "tree", "pickup")) allowed.put(name, config.define(name, true));
+        for (String name : List.of("ore", "stone", "dig", "tree", "pickup", "swap")) allowed.put(name, config.define(name, true));
         names = config.define("moddedNameFallback", true);
         limit = config.defineInRange("blocksIncludingFirst", 32, 1, 64);
         radius = config.defineInRange("pickupRadius", 4, 1, 8);
@@ -204,8 +212,7 @@ public final class Insight {
 
     private static boolean suitable(ItemStack tool, String key) {
         return !tool.isEmpty() && tool.canPerformAction(key.equals("tree") ? ItemAbilities.AXE_DIG
-                : key.equals("dig") ? ItemAbilities.SHOVEL_DIG : ItemAbilities.PICKAXE_DIG)
-                && (!tool.isDamageableItem() || tool.getMaxDamage() - tool.getDamageValue() > 1);
+                : key.equals("dig") ? ItemAbilities.SHOVEL_DIG : ItemAbilities.PICKAXE_DIG);
     }
 
     private void drops(BlockDropsEvent event) {
@@ -234,7 +241,7 @@ public final class Insight {
         var batch = work.remove(p);
         if (batch != null) {
             System.out.println("XP_PREVIEW stop "+batch.running+" "+batch.confirmed+" broken="+batch.broken+" stage="+batch.stage); batch.clear(p);
-            if (p.connection!=null && p.connection.hasChannel(Action.Preview.TYPE))
+            if (p.connection!=null && p.connection.getConnection().isConnected() && p.connection.hasChannel(Action.Preview.TYPE))
                 PacketDistributor.sendToPlayer(p,new Action.Preview(batch.id,List.of(),0));
         }
     }
@@ -281,7 +288,8 @@ public final class Insight {
         final boolean tree;
         final BlockState original;
         final BlockPos root;
-        final ItemStack tool;
+        ItemStack tool;
+        final int slot;
         final net.minecraft.resources.ResourceKey<Level> dimension;
         final ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         final Set<BlockPos> seen = new HashSet<>();
@@ -300,6 +308,7 @@ public final class Insight {
             original = state;
             this.root = root;
             tool = p.getMainHandItem();
+            slot = p.getInventory().selected;
             dimension = p.level().dimension();
             int g = grade(tool);
             reach = tree ? 6+2*g : key.equals("dig") ? 5 : 3+g;
@@ -312,6 +321,47 @@ public final class Insight {
             cap = Math.min(limit.get(),size);
             seen.add(root);
             targets.put(root,state);
+        }
+
+        // Only search at the durability boundary. The worn stack goes into the spare's slot.
+        boolean equip(ServerPlayer p) {
+            if (p.getMainHandItem()!=tool || p.getInventory().selected!=slot) return false;
+            if (!tool.isDamageableItem() || tool.getMaxDamage()-tool.getDamageValue()>1) return true;
+            var inventory = p.getInventory();
+            if (enabled(p,"swap") && p.containerMenu==p.inventoryMenu && tool.getCount()==1) {
+                var enchantments = p.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
+                var silk = enchantments.getHolderOrThrow(Enchantments.SILK_TOUCH);
+                var fortune = enchantments.getHolderOrThrow(Enchantments.FORTUNE);
+                boolean hasSilk = tool.getEnchantmentLevel(silk)>0;
+                boolean hasFortune = tool.getEnchantmentLevel(fortune)>0;
+                int best = -1, bestLevel = -1;
+                for (int i=0;i<inventory.items.size();i++) {
+                    var candidate = inventory.getItem(i);
+                    if (i==slot || !candidate.is(tool.getItem()) || candidate.getCount()!=1
+                            || !suitable(candidate,key) || candidate.isDamageableItem()
+                            && candidate.getMaxDamage()-candidate.getDamageValue()<=1) continue;
+                    int level = candidate.getEnchantmentLevel(fortune);
+                    if ((candidate.getEnchantmentLevel(silk)>0)!=hasSilk || (level>0)!=hasFortune) continue;
+                    // No component equality: wear, custom data and utility enchantments may differ.
+                    if (level>bestLevel) {
+                        best=i;
+                        bestLevel=level;
+                        if (!hasFortune) break;
+                    }
+                }
+                if (best>=0) {
+                    var spare = inventory.getItem(best);
+                    inventory.setItem(best,tool);
+                    inventory.setItem(slot,spare);
+                    tool = spare;
+                    inventory.setChanged();
+                    p.inventoryMenu.broadcastChanges();
+                    p.displayClientMessage(Component.translatable("insight.swapped"),true);
+                    return true;
+                }
+            }
+            p.displayClientMessage(Component.translatable("insight.worn"),true);
+            return false;
         }
 
         boolean accepts(ServerPlayer p, BlockPos pos, BlockState state) {
@@ -416,7 +466,7 @@ public final class Insight {
             }
             var pos = pending;
             var state = targets.get(pos);
-            if (!l.isLoaded(pos) || l.getBlockState(pos)!=state || !accepts(p,pos,state)) return false;
+            if (!l.isLoaded(pos) || l.getBlockState(pos)!=state || !accepts(p,pos,state) || !equip(p)) return false;
             float speed = state.getDestroyProgress(p,l,pos);
             if (!(speed>0)) return false;
             int duration = Math.max(4,(int)Math.ceil(1.0/speed));
@@ -434,11 +484,9 @@ public final class Insight {
             return ++broken<Math.min(cap,limit.get()) && !queue.isEmpty();
         }
 
-        boolean dropLeaf(ServerPlayer p, BlockPos pos, BlockState state) {
+        boolean dropLeaf(ServerPlayer p, BlockPos pos, BlockState state, boolean silk) {
             var l = p.serverLevel();
-            var silk = l.registryAccess().registryOrThrow(Registries.ENCHANTMENT)
-                    .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH);
-            if (tool.getEnchantmentLevel(silk)>0) return p.gameMode.destroyBlock(pos);
+            if (silk) return p.gameMode.destroyBlock(pos);
             // Ordinary decay uses empty-tool loot, only after NeoForge and area protection agree.
             return !CommonHooks.fireBlockBreak(l,p.gameMode.getGameModeForPlayer(),p,pos,state).isCanceled()
                     && valid(p) && l.getBlockState(pos)==state && l.destroyBlock(pos,true,p);
@@ -452,7 +500,7 @@ public final class Insight {
                     var pos = queue.remove();
                     if (!valid(p) || !safe(p,pos) || l.getBlockState(pos)!=original || !key.equals(kind(original))
                             || original.getDestroySpeed(l,pos)<0 || !original.canHarvestBlock(l,pos,p)
-                            || !p.gameMode.destroyBlock(pos) || l.getBlockState(pos).is(original.getBlock())) return false;
+                            || !equip(p) || !p.gameMode.destroyBlock(pos) || l.getBlockState(pos).is(original.getBlock())) return false;
                     broken++;
                 }
                 if (broken<height) return true;
@@ -472,8 +520,11 @@ public final class Insight {
                 if (!s.is(targets.get(pos).getBlock()) || !foliage(s) || s.getValue(LeavesBlock.DISTANCE)!=LeavesBlock.DECAY_DISTANCE
                         || !safe(p,pos) || !s.canHarvestBlock(l,pos,p) || s.getDestroySpeed(l,pos)<0) continue;
                 if (!valid(p)) return false;
+                boolean silk = tool.getEnchantmentLevel(l.registryAccess().registryOrThrow(Registries.ENCHANTMENT)
+                        .getHolderOrThrow(Enchantments.SILK_TOUCH))>0;
+                if (silk && !equip(p)) return false;
                 attempts++;
-                if (dropLeaf(p,pos,s) && !l.getBlockState(pos).is(s.getBlock())) {
+                if (dropLeaf(p,pos,s,silk) && !l.getBlockState(pos).is(s.getBlock())) {
                     if (++broken>=height+128) return false;
                 }
             }
@@ -492,7 +543,7 @@ public final class Insight {
 
         boolean allowed(ServerPlayer p) {
             return survival(p) && !p.isShiftKeyDown() && p.level().dimension()==dimension
-                    && enabled(p,key) && p.getMainHandItem()==tool && suitable(tool,key);
+                    && enabled(p,key) && p.getInventory().selected==slot && p.getMainHandItem()==tool && suitable(tool,key);
         }
 
         boolean valid(ServerPlayer p) {

@@ -9,6 +9,7 @@ import net.minecraft.gametest.framework.*;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -160,6 +161,78 @@ public final class InsightGameTests {
             if (type==Items.WOODEN_AXE) h.assertTrue(level.getBlockState(tip).is(Blocks.OAK_LOG),"axe height cap");
             else h.assertTrue(level.isEmptyBlock(tip.above()) && plain.getDamageValue()==6,"decay costs no durability");
         }
+        var worn = new ItemStack(Items.DIAMOND_PICKAXE);
+        var spare = new ItemStack(Items.DIAMOND_PICKAXE);
+        var special = spare.copy();
+        special.enchant(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH),1);
+        p.setItemInHand(InteractionHand.MAIN_HAND,worn);
+        p.getInventory().setItem(2,special);
+        p.getInventory().setItem(12,spare);
+        Runnable vein = () -> {
+            level.setBlockAndUpdate(pos,Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(pos.above(),Blocks.STONE.defaultBlockState());
+            chain(p,pos);
+            advance.accept(40);
+        };
+        worn.setDamageValue(worn.getMaxDamage()-2);
+        vein.run();
+        h.assertTrue(!level.isEmptyBlock(pos.above()) && worn.getDamageValue()==worn.getMaxDamage()-1
+                && p.getMainHandItem()==worn && p.getInventory().getItem(12)==spare,"default stop at one");
+        vein.run();
+        h.assertTrue(!level.isEmptyBlock(pos) && !worn.isEmpty(),"protect first when confirmed");
+        command.accept("swap true");
+        worn.setDamageValue(worn.getMaxDamage()-2);
+        vein.run();
+        h.assertTrue(level.isEmptyBlock(pos.above()) && p.getMainHandItem()==spare
+                && spare.getDamageValue()==1 && p.getInventory().getItem(12)==worn
+                && p.getInventory().getItem(2)==special && special.getDamageValue()==0,"mid-chain equivalent swap");
+        spare.setDamageValue(spare.getMaxDamage()-1);
+        vein.run();
+        h.assertTrue(!level.isEmptyBlock(pos) && p.getMainHandItem()==spare,"reject mismatched enchantment");
+        worn.setDamageValue(10);
+        vein.run();
+        h.assertTrue(level.isEmptyBlock(pos.above()) && p.getMainHandItem()==worn && worn.getDamageValue()==12
+                && p.getInventory().getItem(12)==spare,"swap before first");
+        var registry = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        var fortune = registry.getHolderOrThrow(Enchantments.FORTUNE);
+        var efficiency = registry.getHolderOrThrow(Enchantments.EFFICIENCY);
+        var unbreaking = registry.getHolderOrThrow(Enchantments.UNBREAKING);
+        var lucky = new ItemStack(Items.DIAMOND_PICKAXE);
+        lucky.enchant(fortune,2);
+        lucky.enchant(unbreaking,3);
+        lucky.setDamageValue(lucky.getMaxDamage()-1);
+        p.setItemInHand(InteractionHand.MAIN_HAND,lucky);
+        var plain = new ItemStack(Items.DIAMOND_PICKAXE);
+        p.getInventory().setItem(3,plain);
+        var wrongItem = new ItemStack(Items.IRON_PICKAXE);
+        wrongItem.enchant(fortune,3);
+        p.getInventory().setItem(4,wrongItem);
+        vein.run();
+        h.assertTrue(!level.isEmptyBlock(pos) && p.getMainHandItem()==lucky,"fortune must match and item ID must match");
+        var lesser = new ItemStack(Items.DIAMOND_PICKAXE);
+        lesser.enchant(fortune,1);
+        p.getInventory().setItem(5,lesser);
+        var greater = new ItemStack(Items.DIAMOND_PICKAXE);
+        greater.enchant(fortune,3);
+        greater.enchant(efficiency,4);
+        greater.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,net.minecraft.network.chat.Component.literal("spare"));
+        p.getInventory().setItem(18,greater);
+        vein.run();
+        h.assertTrue(level.isEmptyBlock(pos.above()) && p.getMainHandItem()==greater && p.getInventory().getItem(18)==lucky
+                && greater.getEnchantmentLevel(efficiency)==4 && lucky.getEnchantmentLevel(unbreaking)==3,
+                "prefer high fortune regardless of name, efficiency or unbreaking");
+        greater.setDamageValue(greater.getMaxDamage()-1);
+        vein.run();
+        h.assertTrue(level.isEmptyBlock(pos.above()) && p.getMainHandItem()==lesser,"fortune level fallback");
+        var silkOnly = new ItemStack(Items.DIAMOND_PICKAXE);
+        silkOnly.enchant(registry.getHolderOrThrow(Enchantments.SILK_TOUCH),1);
+        silkOnly.enchant(unbreaking,2);
+        silkOnly.setDamageValue(silkOnly.getMaxDamage()-1);
+        p.setItemInHand(InteractionHand.MAIN_HAND,silkOnly);
+        vein.run();
+        h.assertTrue(level.isEmptyBlock(pos.above()) && p.getMainHandItem()==special,"silk to silk");
+        command.accept("swap false");
         var item = new ItemEntity(level,p.getX(),p.getY()+2.4,p.getZ(),new ItemStack(Items.APPLE));
         item.setNoPickUpDelay();
         level.addFreshEntity(item);

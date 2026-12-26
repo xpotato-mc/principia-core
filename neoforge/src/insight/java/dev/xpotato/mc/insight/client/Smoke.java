@@ -65,6 +65,16 @@ public class Smoke {
             server.execute(() -> {
                 var p=server.getPlayerList().getPlayers().getFirst();
                 p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SHOVEL));
+                var tool=p.getMainHandItem();
+                tool.setDamageValue(tool.getMaxDamage()-2);
+                var spare=new net.minecraft.world.item.ItemStack(tool.getItem());
+                var reg=p.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+                var fortune=reg.getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.FORTUNE);
+                tool.enchant(fortune,1);
+                spare.enchant(fortune,3);
+                spare.enchant(reg.getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY),2);
+                p.getInventory().setItem(12,spare);
+                server.getCommands().performPrefixedCommand(p.createCommandSourceStack(),"insight swap true");
                 server.getCommands().performPrefixedCommand(p.createCommandSourceStack(),"insight dig true");
                 for(var pos:net.minecraft.core.BlockPos.betweenClosed(root.offset(-1,0,-1),root.offset(1,1,1))) p.serverLevel().removeBlock(pos,false);
                 for(var pos:java.util.List.of(root,root.east())) p.serverLevel().setBlockAndUpdate(pos,net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState());
@@ -87,7 +97,10 @@ public class Smoke {
             state=12;
         } else if (state==12) {
             if (!mc.level.isEmptyBlock(root) || !mc.level.isEmptyBlock(root.east())) throw new AssertionError("XP_PREVIEW dig failed "+mc.level.getBlockState(root)+" "+mc.level.getBlockState(root.east()));
-            System.out.println("XP_PREVIEW dig OK");
+            var worn=mc.player.getInventory().getItem(12);
+            if(worn.isEmpty() || worn.getMaxDamage()-worn.getDamageValue()!=1 || mc.player.getMainHandItem().getDamageValue()!=1)
+                throw new AssertionError("XP_PREVIEW swap failed "+worn.getDamageValue()+" "+mc.player.getMainHandItem().getDamageValue());
+            System.out.println("XP_PREVIEW dig and swap OK");
             state=1;
             state++;
             KeyMapping.click(PrincipiaClient.guideKey().getKey());
