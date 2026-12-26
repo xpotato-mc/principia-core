@@ -2,6 +2,16 @@ package dev.xpotato.mc.insight;
 
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import java.util.*;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.*;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -15,9 +25,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.*;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.bus.api.EventPriority;
@@ -33,7 +41,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public final class Insight {
     public static final String ID = "principia_insight";
     private static final String FLAGS = ID + "_settings";
-    private static final TagKey<Block> ORES = tag("ores"), LOGS = tag("logs"), DENY = tag("excluded");
+    private static final TagKey<Block> STONES = tag("stones"), ORES = tag("ores"), LOGS = tag("logs"), DENY = tag("excluded");
     private static TagKey<Block> tag(String path) {
         return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(ID, path));
     }
@@ -42,9 +50,29 @@ public final class Insight {
     private final Map<String, ModConfigSpec.BooleanValue> allowed = new LinkedHashMap<>();
     private final Map<ServerPlayer, Batch> work = new WeakHashMap<>();
 
-    public Insight(ModContainer container) {
+    private static final Map<ServerPlayer,Integer> held = new WeakHashMap<>();
+
+    public static void hold(ServerPlayer p, boolean down) {
+        if (down) held.put(p,p.tickCount);
+        else held.remove(p);
+    }
+
+    private static boolean active(ServerPlayer p) {
+        var start = held.get(p);
+        return start != null && p.tickCount-start < 12 && !p.isShiftKeyDown() && survival(p);
+    }
+
+    public Insight(ModContainer container, net.neoforged.bus.api.IEventBus bus) {
+        Placed.register(bus);
+        bus.addListener((RegisterPayloadHandlersEvent e) -> e.registrar("1").optional()
+                .playToServer(Action.TYPE, Action.CODEC, (a,c) -> hold((ServerPlayer)c.player(),a.held()))
+                .playToClient(Action.Fall.TYPE, Action.Fall.CODEC, (f,c) -> Action.Fall.display.accept(f)));
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (BlockEvent.EntityPlaceEvent e) -> {
+            if (e.getLevel() instanceof ServerLevel l && e.getEntity() instanceof Player
+                    && !kind(e.getPlacedBlock()).isEmpty()) Placed.mark(l,e.getPos(),true);
+        });
         var config = new ModConfigSpec.Builder();
-        for (String name : List.of("ore", "tree", "pickup")) allowed.put(name, config.define(name, true));
+        for (String name : List.of("ore", "stone", "tree", "pickup")) allowed.put(name, config.define(name, true));
         names = config.define("moddedNameFallback", true);
         limit = config.defineInRange("blocksIncludingFirst", 32, 1, 64);
         radius = config.defineInRange("pickupRadius", 4, 1, 8);
@@ -82,7 +110,7 @@ public final class Insight {
                 flags.putBoolean(key, on);
                 saved.put(FLAGS, flags);
                 data.put(Player.PERSISTED_NBT_TAG, saved);
-                if (!on && !key.equals("pickup")) work.remove(p);
+                if (!on && !key.equals("pickup")) stop(p);
                 p.sendSystemMessage(Component.literal("Insight " + key + " = " + on));
                 return 1;
             })));
@@ -95,6 +123,9 @@ public final class Insight {
         if (state.is(DENY) || state.hasBlockEntity()) return "";
         if (state.is(Tags.Blocks.ORES) || state.is(ORES)) return "ore";
         if (state.is(BlockTags.LOGS) || state.is(LOGS)) return "tree";
+        if (state.is(STONES) || state.is(Blocks.STONE) || state.is(Blocks.DEEPSLATE)
+                || state.is(Blocks.ANDESITE) || state.is(Blocks.DIORITE) || state.is(Blocks.GRANITE)
+                || state.is(Blocks.TUFF)) return "stone";
         var id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         if (!names.get() || id.getNamespace().equals("minecraft")) return "";
         String path = id.getPath();
@@ -108,24 +139,43 @@ public final class Insight {
     }
 
     private static boolean suitable(ItemStack tool, String key) {
-        return !tool.isEmpty() && tool.canPerformAction(key.equals("ore") ? ItemAbilities.PICKAXE_DIG : ItemAbilities.AXE_DIG)
+        return !tool.isEmpty() && tool.canPerformAction(key.equals("tree") ? ItemAbilities.AXE_DIG : ItemAbilities.PICKAXE_DIG)
                 && (!tool.isDamageableItem() || tool.getMaxDamage() - tool.getDamageValue() > 1);
     }
 
     private void drops(BlockDropsEvent event) {
-        if (event.isCanceled() || !(event.getBreaker() instanceof ServerPlayer p) || !survival(p) || !p.isShiftKeyDown()
-                || event.getLevel() != p.level() || work.containsKey(p) || limit.get() <= 1) return;
+        if (event.isCanceled()) return;
+        var l = event.getLevel();
+        if (Placed.has(l,event.getPos())) {
+            Placed.mark(l,event.getPos(),false);
+            return;
+        }
+        if (!(event.getBreaker() instanceof ServerPlayer p) || !active(p)
+                || l != p.level() || work.containsKey(p) || limit.get() <= 1) return;
         var key = kind(event.getState());
         var tool = p.getMainHandItem();
         if (key.isEmpty() || !enabled(p,key) || !suitable(tool,key) || !tool.is(event.getTool().getItem())
                 || !p.canInteractWithBlock(event.getPos(), 1)) return;
-        work.put(p, new Batch(p, key, event.getPos().immutable(), event.getState().getBlock()));
+        var root = event.getPos().immutable();
+        if (underfoot(p,root)) return;
+        var batch = new Batch(p,key,root,event.getState());
+        if (!batch.tree || batch.trunk(p)) work.put(p,batch);
+    }
+
+    private static boolean underfoot(ServerPlayer p, BlockPos pos) {
+        return pos.getY() < p.getY() && p.getBoundingBox().move(0,pos.getY()-p.getY(),0)
+                .intersects(new net.minecraft.world.phys.AABB(pos));
+    }
+
+    private void stop(ServerPlayer p) {
+        var batch = work.remove(p);
+        if (batch != null) batch.clear(p);
     }
 
     private void tick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
         var batch = work.get(p);
-        if (batch != null && !batch.step(p)) work.remove(p);
+        if (batch != null && !batch.step(p)) stop(p);
         if (survival(p) && (p.tickCount + p.getId()) % 5 == 0 && enabled(p,"pickup")) pickup(p);
     }
 
@@ -143,57 +193,185 @@ public final class Insight {
         }
     }
 
+    private static int grade(ItemStack tool) {
+        if (!(tool.getItem() instanceof TieredItem t)) return 1;
+        var tier = t.getTier();
+        if (tier == Tiers.NETHERITE) return 4;
+        if (tier == Tiers.DIAMOND) return 3;
+        if (tier == Tiers.IRON) return 2;
+        if (tier == Tiers.WOOD || tier == Tiers.GOLD) return 0;
+        return tier.getUses() >= 1500 ? 3 : tier.getUses() >= 250 ? 2 : 1;
+    }
+
+    private static boolean foliage(BlockState state) {
+        return state.is(BlockTags.LEAVES) && !state.is(DENY) && !state.hasBlockEntity()
+                && state.hasProperty(LeavesBlock.PERSISTENT) && !state.getValue(LeavesBlock.PERSISTENT)
+                && state.hasProperty(LeavesBlock.DISTANCE);
+    }
+
     private final class Batch {
         final String key;
-        final Block block;
+        final boolean tree;
+        final BlockState original;
         final BlockPos root;
         final ItemStack tool;
         final net.minecraft.resources.ResourceKey<Level> dimension;
         final ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         final Set<BlockPos> seen = new HashSet<>();
-        int broken = 1;
+        final int cap, reach;
+        int broken = 1, stage, height;
+        BlockPos pending;
 
-        Batch(ServerPlayer p, String key, BlockPos root, Block block) {
+        Batch(ServerPlayer p, String key, BlockPos root, BlockState state) {
             this.key = key;
-            this.block = block;
+            tree = key.equals("tree");
+            original = state;
             this.root = root;
             tool = p.getMainHandItem();
             dimension = p.level().dimension();
+            int g = grade(tool);
+            reach = tree ? 6+2*g : 3+g;
+            cap = Math.min(limit.get(),tree ? 5+2*g : key.equals("stone") ? 3+2*g : 4<<g);
             seen.add(root);
-            expand(root);
+            if (!tree) expand(root);
+        }
+
+        // Reject uncertain shapes before removing any extra logs. Never follow a beam or a second trunk.
+        boolean trunk(ServerPlayer p) {
+            var l = p.serverLevel();
+            if (!l.isLoaded(root.below()) || !l.getBlockState(root.below()).is(BlockTags.DIRT)
+                    || original.hasProperty(BlockStateProperties.AXIS)
+                    && original.getValue(BlockStateProperties.AXIS)!=Direction.Axis.Y) return false;
+            int crown = 0;
+            for (int i=0;i<=cap;i++) {
+                var pos = root.above(i);
+                if (!l.isLoaded(pos)) return false;
+                if (i>0) {
+                    var state = l.getBlockState(pos);
+                    if (foliage(state)) {
+                        height = i;
+                        return i>=3 && crown>=3;
+                    }
+                    if (i==cap || state!=original || !safe(p,pos)) return false;
+                    queue.add(pos);
+                }
+                crown = 0;
+                for (var d : Direction.Plane.HORIZONTAL) {
+                    var next = pos.relative(d);
+                    if (!l.isLoaded(next)) return false;
+                    var side = l.getBlockState(next);
+                    if (kind(side).equals("tree") || side.is(BlockTags.PLANKS)) return false;
+                    if (foliage(side)) crown++;
+                }
+            }
+            return false;
+        }
+
+        boolean safe(ServerPlayer p, BlockPos pos) {
+            var l = p.serverLevel();
+            return !underfoot(p,pos) && pos.closerToCenterThan(p.position(),reach)
+                    && l.isLoaded(pos) && l.shouldTickBlocksAt(pos) && !Placed.has(l,pos) && l.mayInteract(p,pos);
         }
 
         void expand(BlockPos pos) {
-            for (int dy = key.equals("tree") ? 0 : -1; dy <= 1; dy++)
-                for (int dx = -1; dx <= 1; dx++)
-                    for (int dz = -1; dz <= 1; dz++) {
-                        if (key.equals("tree") && dy == 0 && Math.abs(dx) + Math.abs(dz) != 1) continue;
-                        var next = pos.offset(dx,dy,dz);
-                        if (seen.add(next)) queue.add(next);
-                    }
+            if (key.equals("ore")) {
+                for (int dy=-1;dy<=1;dy++)
+                    for (int dx=-1;dx<=1;dx++)
+                        for (int dz=-1;dz<=1;dz++) offer(pos.offset(dx,dy,dz));
+            } else for (var d : Direction.values()) offer(pos.relative(d));
         }
 
-        boolean step(ServerPlayer p) {
-            var level = p.serverLevel();
-            if (!survival(p) || level.dimension() != dimension || !p.isShiftKeyDown() || !enabled(p,key)
-                    || !level.isLoaded(root) || level.getBlockState(root).is(block)) return false;
-            int attempts = 0;
-            for (int checked = 0; checked < 64 && !queue.isEmpty() && attempts < 4 && broken < limit.get(); checked++) {
-                if (p.getMainHandItem() != tool || !suitable(tool,key)) return false;
-                var pos = queue.remove();
-                if (!pos.closerToCenterThan(p.position(), 9) || !level.isLoaded(pos)
-                        || !level.shouldTickBlocksAt(pos) || !level.mayInteract(p,pos)) continue;
-                var state = level.getBlockState(pos);
-                if (!state.is(block) || !kind(state).equals(key) || state.getDestroySpeed(level,pos) < 0
-                        || !state.canHarvestBlock(level,pos,p)) continue;
-                attempts++;
-                // The live batch suppresses recursive drop events. Never generate drops ourselves.
-                if (p.gameMode.destroyBlock(pos) && !level.getBlockState(pos).is(block)) {
+        void offer(BlockPos next) {
+            if (seen.add(next)) queue.add(next);
+        }
+
+        void clear(ServerPlayer p) {
+            if (pending == null) return;
+            var level = p.serverLevel().getServer().getLevel(dimension);
+            if (level!=null) level.destroyBlockProgress(~p.getId(),pending,-1);
+            pending = null;
+        }
+
+        boolean mine(ServerPlayer p) {
+            var l = p.serverLevel();
+            for (int i=0;i<64;i++) {
+                if (pending == null) {
+                    if (queue.isEmpty()) return false;
+                    var next = queue.remove();
+                    if (!l.isLoaded(next) || !l.getBlockState(next).is(original.getBlock())) continue;
+                    pending = next;
+                    stage = 0;
+                }
+                var pos = pending;
+                if (!safe(p,pos)) { clear(p); continue; }
+                var s = l.getBlockState(pos);
+                if (!s.is(original.getBlock()) || !kind(s).equals(key) || s.getDestroySpeed(l,pos)<0
+                        || !s.canHarvestBlock(l,pos,p)) { clear(p); continue; }
+                if (stage<3) {
+                    l.destroyBlockProgress(~p.getId(),pos,1+4*stage);
+                    if (stage++==0) {
+                        l.playSound(null,pos,s.getSoundType(l,pos,p).getHitSound(),SoundSource.BLOCKS,0.55f,1.1f);
+                        l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,s),
+                                pos.getX()+0.5,pos.getY()+0.5,pos.getZ()+0.5,6,0.35,0.35,0.35,0.03);
+                    }
+                    return true;
+                }
+                clear(p);
+                if (p.gameMode.destroyBlock(pos) && !l.getBlockState(pos).is(s.getBlock())) {
+                    if (++broken>=Math.min(cap,limit.get())) return false;
+                    expand(pos);
+                }
+                break;
+            }
+            return !queue.isEmpty();
+        }
+
+        boolean fell(ServerPlayer p) {
+            var l = p.serverLevel();
+            if (broken<height) {
+                if (height>limit.get()) return false;
+                for (int n=0;n<4 && broken<height;n++) {
+                    var pos = queue.remove();
+                    if (!valid(p) || !safe(p,pos) || l.getBlockState(pos)!=original || !key.equals(kind(original))
+                            || original.getDestroySpeed(l,pos)<0 || !original.canHarvestBlock(l,pos,p)
+                            || !p.gameMode.destroyBlock(pos) || l.getBlockState(pos).is(original.getBlock())) return false;
                     broken++;
+                }
+                if (broken<height) return true;
+                var fall = new Action.Fall(root,original,height-1,p.getDirection());
+                for (var viewer : l.players())
+                    if (root.closerToCenterThan(viewer.position(),48) && viewer.connection.hasChannel(Action.Fall.TYPE))
+                        PacketDistributor.sendToPlayer(viewer,fall);
+                for (int i=1;i<height;i++) expand(root.above(i));
+                return true;
+            }
+            // Wait for vanilla support distances to propagate and for the visual trunk to land.
+            if (++stage<14) return true;
+            int attempts = 0;
+            for (int i=0;i<64 && !queue.isEmpty() && attempts<6;i++) {
+                var pos = queue.remove();
+                if (!l.isLoaded(pos)) continue;
+                var s = l.getBlockState(pos);
+                if (!foliage(s) || s.getValue(LeavesBlock.DISTANCE)!=LeavesBlock.DECAY_DISTANCE
+                        || !safe(p,pos) || !s.canHarvestBlock(l,pos,p) || s.getDestroySpeed(l,pos)<0) continue;
+                if (!valid(p)) return false;
+                attempts++;
+                if (p.gameMode.destroyBlock(pos) && !l.getBlockState(pos).is(s.getBlock())) {
+                    if (++broken>=height+128) return false;
                     expand(pos);
                 }
             }
-            return !queue.isEmpty() && broken < limit.get();
+            return !queue.isEmpty();
+        }
+
+        boolean valid(ServerPlayer p) {
+            var l = p.serverLevel();
+            return active(p) && l.dimension()==dimension && enabled(p,key) && p.getMainHandItem()==tool
+                    && suitable(tool,key) && l.isLoaded(root) && !l.getBlockState(root).is(original.getBlock());
+        }
+
+        boolean step(ServerPlayer p) {
+            return valid(p) && (tree ? fell(p) : broken<limit.get() && mine(p));
         }
     }
 }
