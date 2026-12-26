@@ -1,4 +1,4 @@
-name: Core
+name: Insight
 on:
   push:
     branches: [main]
