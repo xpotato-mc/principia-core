@@ -1,1 +1,10 @@
-// Pure Java. No loader or runtime dependencies.
+plugins { id 'maven-publish' }
+version = lib_version
+base.archivesName = 'materials'
+java.withSourcesJar()
+publishing {
+    publications {
+        lib(MavenPublication) { from components.java }
+    }
+    repositories { maven { name = 'staging'; url = rootProject.layout.buildDirectory.dir('maven') } }
+}

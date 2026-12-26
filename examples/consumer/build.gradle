@@ -1,0 +1,13 @@
+plugins { id 'application' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+repositories { maven { url = uri('../../build/maven') } }
+def versions = new Properties()
+file('../../gradle.properties').withInputStream { versions.load(it) }
+def mode = providers.gradleProperty('consume').getOrElse('lib')
+if (!(mode in ['lib','core'])) throw new GradleException('Use -Pconsume=lib or -Pconsume=core')
+dependencies {
+    if (mode == 'lib') implementation "dev.xpotato.mc:materials:${versions.lib_version}"
+    else implementation "dev.xpotato.mc:core-neoforge-${versions.minecraft_version}:${versions.core_version}"
+}
+application { mainClass = 'example.Consumer' }
+run { args mode }

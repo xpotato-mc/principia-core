@@ -1,7 +1,7 @@
 subprojects {
     apply plugin: 'java-library'
     group = 'dev.xpotato.mc'
-    version = '0.1.0-dev'
+    version = providers.gradleProperty('core_version').get()
     java.toolchain.languageVersion = JavaLanguageVersion.of(21)
     tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
     tasks.withType(Jar).configureEach {
