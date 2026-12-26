@@ -4,10 +4,8 @@ pluginManagement {
         maven { url = uri('https://maven.neoforged.net/releases') }
     }
 }
-rootProject.name = 'xpotato-core'
-include 'materials'
-if (providers.gradleProperty('libOnly').isPresent()) return
-include 'domain', 'cultivation', 'ferment', 'lighting'
+rootProject.name = 'principia-core'
+include 'domain', 'cultivation', 'ferment'
 if (!providers.gradleProperty('pure').isPresent()) {
     include 'common', 'neoforge', 'artisans'
 }

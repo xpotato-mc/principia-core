@@ -9,7 +9,7 @@ Minecraft Java Edition 1.21.1 向けの共通基盤。設計仕様は [design](h
 | 表示名 | 分野 | 状況 |
 |---|---|---|
 | Principia | 素材規格・加工の共通基盤 | 実装済み |
-| [Principia: Insight](https://github.com/xpotato-mc/insight) | ユーティリティ | 単独導入可。検索、HUD、一括破壊、回収 |
+| [Principia: Insight](https://github.com/xpotato-mc/principia-insight) | ユーティリティ | 単独導入可。検索、HUD、一括破壊、回収 |
 | Principia: Artisans | 手工業 | 製紙槽を実装済み。筆・墨・圧搾・製糖を予定 |
 | Principia: Cultivation | 農業 | サトウキビ栽培の拡張・稲作を予定 |
 | Principia: Ferment | 発酵・醸造 | 日本酒などを予定 |
@@ -29,31 +29,31 @@ Minecraft Java Edition 1.21.1 向けの共通基盤。設計仕様は [design](h
 
 JDK 21 を使い、リポジトリ直下で実行する。Windows では ./gradlew を .\gradlew.bat に読み替える。
 
-- `./gradlew -Ppure clean check` で materials、domain、cultivation、ferment、lighting の契約テストを実行する。Gradle 本体の取得後はオフラインでも実行できる。
+- `./gradlew -Ppure clean check` で domain、cultivation、ferment の契約テストを実行する。Gradle 本体の取得後はオフラインでも実行できる。
 - `./gradlew :neoforge:build :artisans:build` で neoforge/build/libs と artisans/build/libs にそれぞれ JAR を生成する。
-- `./gradlew :neoforge:runClient` で Core と Artisans を起動する。Insight の併用試験は [Insight の手順](https://github.com/xpotato-mc/insight#readme) を参照。Core と Artisans はともに 0.1.2-dev、Insight は 0.1.1-dev を使用する。
+- `./gradlew :neoforge:runClient` で Core と Artisans を起動する。Insight の併用試験は [Insight の手順](https://github.com/xpotato-mc/principia-insight#readme) を参照。Core と Artisans はともに 0.1.2-dev、Insight は 0.1.1-dev を使用する。
 
 ### 他のプロジェクトから利用する
 
-- Java 21 だけで物性を扱う場合は `./gradlew -PlibOnly :materials:publish` を実行し、`dev.xpotato.mc:materials:0.1.1-dev` を参照する。Minecraft は不要。Lib を mods に入れる必要はない。
+- Java 21 だけで物性を扱う場合は [Material Lib](https://github.com/xpotato-mc/material-lib) で `./gradlew publish` を実行し、`dev.xpotato.mc:materials:0.1.1-dev` を参照する。Minecraft は不要。Lib を mods に入れる必要はない。
 - NeoForge 21.1.268 で加工や保存も使う場合は `./gradlew :neoforge:publish` を実行し、`dev.xpotato.mc:core-neoforge-1.21.1:0.1.2-dev` を参照する。利用側で NeoForge を設定し、実行時には Core を導入する。Artisans と Insight は任意。Core は Lib を含むので、Lib の重複同梱を避ける。
 - 出力先は build/maven。CI の xpotato-maven も同じ構造で、展開先を Maven リポジトリに指定できる。常設レジストリへの公開は行わない。
-- `./gradlew -p examples/consumer run -Pconsume=lib` または `-Pconsume=core` で、発行したものを別プロジェクトから検証する。
+- `./gradlew -p examples/consumer run` で、発行したものを別プロジェクトから検証する。
 
-クラウドではセットアップ時に JDK と依存を用意し、編集後に上記のテストを実行する。CI は Java と NeoForge を別々に検証する。
+Lib の更新は [固定版の更新手順](vendor/README.md) を参照。クラウドではセットアップ時に JDK と依存を用意し、編集後に上記のテストを実行する。CI は Java と NeoForge を別々に検証する。
 
 ## 並行開発中の機能
 
-- [実測資料に基づく参照値](materials/README.md) は Lib と Core から利用できる。試験用の合成値とは別に管理する。
+- [実測資料に基づく参照値](https://github.com/xpotato-mc/material-lib#readme) は Lib と Core から利用できる。試験用の合成値とは別に管理する。
 - [栽培・製糖・醸造](docs/cultivation-ferment.md) の生育、収穫、加工、途中保存を Java で検証中。現時点では実際のワールドに作物・設備は追加しない。
-- [照明と天体](docs/lighting.md) は別配布とする。[LightProbe](shaderpacks/Principia-LightProbe/README.md) は Iris 向けの診断専用パック。[瞬間光源](docs/transient-light.md) は Java 試作段階。
+- [Vesper](https://github.com/xpotato-mc/vesper-shaders) が照明・天体の設計、動的光源の試作、診断パック LightProbe を管理する。サーバーの遮光試験のみ Core に残す。
 - アイテムとブロックのベース画像は16×16 px。CI で `python3 tools/check_textures.py` を実行する。
 
 ## 実装範囲
 
 | モジュール | 現在の責務 |
 |---|---|
-| materials | 不変の素材カタログ、物性値と単位、試験用 TSV の読込 |
+| [Material Lib](https://github.com/xpotato-mc/material-lib) | 不変の素材カタログ、物性値と単位、試験用 TSV の読込 |
 | domain | 1入力の品質判定、入力や定義の変更による計画の無効化 |
 | common | ゲーム側と加工判定をつなぐインターフェース |
 | artisans | 製紙槽、操作ガイド、製紙レシピ |

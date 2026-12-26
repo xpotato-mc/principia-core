@@ -1,5 +1,5 @@
 plugins { id 'net.neoforged.moddev' version '2.0.151' }
-def shared = [project(':materials'), project(':domain'), project(':common')]
+def shared = [project(':domain'), project(':common')]
 dependencies { implementation project(':common') }
 def artisans = project(':artisans').sourceSets.main
 sourceSets {
