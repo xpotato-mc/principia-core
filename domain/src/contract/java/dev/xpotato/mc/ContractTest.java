@@ -38,7 +38,7 @@ public final class ContractTest {
             Catalog.readFixture(new StringReader(data + data.lines().skip(1).findFirst().orElseThrow()));
             throw new AssertionError("accepted duplicate");
         } catch (IOException expected) { expect(expected.getMessage().contains("duplicate")); }
-        System.out.println("6 specs, 11 checks passed");
+        System.out.println("Catalog and planner checks passed");
         BindingTest.run(c);
     }
 }
