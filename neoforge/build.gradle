@@ -1,0 +1,21 @@
+plugins { id 'net.neoforged.moddev' version '2.0.151' }
+def shared = [project(':materials'), project(':domain'), project(':common')]
+dependencies { implementation project(':common') }
+neoForge {
+    version = '21.1.268'
+    runs {
+        client { client() }
+        server { server(); programArgument '--nogui' }
+    }
+    mods {
+        xpotato_core {
+            sourceSet sourceSets.main
+            shared.each { part -> sourceSet part.sourceSets.main }
+        }
+    }
+}
+jar {
+    archiveBaseName = 'xpotato-core-neoforge-1.21.1'
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    shared.each { part -> from part.sourceSets.main.output }
+}

@@ -1,0 +1,9 @@
+test-v1	1
+mat:cu_refined	mat:copper	mat:resistivity	1.8e-08	ohm_m	test:wire	test:synthetic
+mat:cu_standard	mat:copper	mat:resistivity	2e-08	ohm_m	test:wire	test:synthetic
+mat:glass_annealed	mat:soda_lime_glass	mat:residual_stress_magnitude	1000000	Pa	test:stress	test:synthetic
+mat:glass_annealed	mat:soda_lime_glass	mat:transmittance	0.9	1	test:glass	test:synthetic
+mat:glass_raw	mat:soda_lime_glass	mat:residual_stress_magnitude	8000000	Pa	test:stress	test:synthetic
+mat:glass_raw	mat:soda_lime_glass	mat:transmittance	0.9	1	test:glass	test:synthetic
+mat:paper_plain	mat:paper	mat:ink_suitability	0	score_0_5	test:ink	test:synthetic
+mat:paper_washed	mat:paper	mat:ink_suitability	3	score_0_5	test:ink	test:synthetic

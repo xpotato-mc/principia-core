@@ -1,0 +1,13 @@
+dependencies { api project(':materials') }
+sourceSets {
+    contract {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+tasks.register('contractTest', JavaExec) {
+    dependsOn contractClasses
+    classpath = sourceSets.contract.runtimeClasspath
+    mainClass = 'dev.xpotato.mc.ContractTest'
+}
+check.dependsOn contractTest
