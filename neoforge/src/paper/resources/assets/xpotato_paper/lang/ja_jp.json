@@ -25,5 +25,7 @@
   "vat.xpotato_paper.hud.off": "製紙槽のHUD・非表示",
   "vat.xpotato_paper.instructions": "1. 水入りバケツで右クリック。\n2. サトウキビ3本を持って右クリック。\n3. 水晒し約5秒、乾燥約10秒。\n4. 素手で右クリックして晒し紙3枚を回収。\n\n加工中は素手で右クリックすると一時停止・再開。撤去すると未完成なら原料、完成後なら製品が戻ります。水は戻りません。",
   "vat.xpotato_paper.process": "製紙槽・晒し紙（%s秒）",
-  "vat.xpotato_paper.browse": "レシピ検索"
+  "vat.xpotato_paper.browse": "レシピ検索",
+  "key.categories.principia": "Principia",
+  "key.xpotato_paper.guide": "レシピ検索・設備情報"
 }

@@ -6,7 +6,14 @@ sourceSets {
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
     }
+    insight {
+        java.srcDir 'src/insightSearch/java'
+        compileClasspath += sourceSets.main.output + sourceSets.paper.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.runtimeClasspath
+    }
     gameTest {
+        compileClasspath += sourceSets.insight.output
+        runtimeClasspath += sourceSets.insight.output
         compileClasspath += sourceSets.paper.output
         runtimeClasspath += sourceSets.paper.output
         resources.srcDir project(':domain').file('src/contract/resources')
@@ -17,6 +24,7 @@ sourceSets {
 neoForge {
     version = '21.1.268'
     mods {
+        principia_insight { sourceSet sourceSets.insight }
         xpotato_paper { sourceSet sourceSets.paper }
         xpotato_core {
             sourceSet sourceSets.main
@@ -29,12 +37,17 @@ neoForge {
         }
     }
     runs {
-        client { client(); loadedMods = [neoForge.mods.xpotato_core, neoForge.mods.xpotato_paper] }
-        server { server(); programArgument '--nogui'; loadedMods = [neoForge.mods.xpotato_core, neoForge.mods.xpotato_paper] }
+        client { client(); loadedMods = [neoForge.mods.xpotato_core, neoForge.mods.xpotato_paper, neoForge.mods.principia_insight] }
+        server { server(); programArgument '--nogui'; loadedMods = [neoForge.mods.xpotato_core, neoForge.mods.xpotato_paper, neoForge.mods.principia_insight] }
+        insightClient {
+            client()
+            gameDirectory = file('build/insight-client')
+            loadedMods = [neoForge.mods.principia_insight]
+        }
         gameTestServer {
             type = 'gameTestServer'
             gameDirectory = file('build/gametest')
-            loadedMods = [neoForge.mods.core_tests, neoForge.mods.xpotato_paper]
+            loadedMods = [neoForge.mods.core_tests, neoForge.mods.xpotato_paper, neoForge.mods.principia_insight]
         }
     }
 }
@@ -47,7 +60,7 @@ tasks.named('runGameTestServer') {
         def log = testLog.getText('UTF-8')
         if (!log.contains('XP_BINDING_OK') || !log.contains('XP_PROCESSING_OK')
                 || !log.contains('XP_PERSISTENCE_OK') || !log.contains('XP_YIELD_OK')
-                || !log.contains('XP_VAT_OK') || !log.contains('required tests passed')) {
+                || !log.contains('XP_INSIGHT_OK') || !log.contains('XP_VAT_OK') || !log.contains('required tests passed')) {
             throw new GradleException('Missing GameTest results. See ' + testLog)
         }
     }
@@ -63,4 +76,8 @@ tasks.register('paperJar', Jar) {
     archiveBaseName = 'principia-artisans-neoforge-1.21.1'
     from sourceSets.paper.output
 }
-tasks.named('assemble') { dependsOn 'paperJar' }
+tasks.register('insightJar', Jar) {
+    archiveBaseName = 'principia-insight-neoforge-1.21.1'
+    from sourceSets.insight.output
+}
+tasks.named('assemble') { dependsOn 'paperJar', 'insightJar' }
