@@ -82,6 +82,13 @@ public final class InsightGameTests {
         for (var d : net.minecraft.core.Direction.Plane.HORIZONTAL) level.setBlock(top.relative(d),leaf,2);
         level.setBlock(top.above(),leaf,2);
         level.setBlock(top.east(),leaf.setValue(LeavesBlock.PERSISTENT,true),2);
+        var snapshot = net.neoforged.neoforge.common.util.BlockSnapshot.create(level.dimension(),level,pos);
+        level.setBlockAndUpdate(pos,Blocks.OAK_LOG.defaultBlockState());
+        NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent(
+                snapshot,Blocks.DIRT.defaultBlockState(),p));
+        p.gameMode.destroyBlock(pos);
+        advance.accept(25);
+        h.assertTrue(level.getBlockState(top).is(Blocks.OAK_LOG),"placed trunk with canopy");
         level.setBlockAndUpdate(pos,Blocks.OAK_LOG.defaultBlockState());
         p.gameMode.destroyBlock(pos);
         advance.accept(25);
@@ -90,6 +97,18 @@ public final class InsightGameTests {
         h.assertTrue(!level.getEntitiesOfClass(ItemEntity.class,new net.minecraft.world.phys.AABB(top).inflate(2),
                 it -> it.getItem().is(Items.OAK_LEAVES)).isEmpty(),"silk touch leaves");
         level.removeBlock(top.east(),false);
+        for (var type : new Item[]{Items.WOODEN_AXE,Items.DIAMOND_AXE}) {
+            var plain = new ItemStack(type);
+            p.setItemInHand(InteractionHand.MAIN_HAND,plain);
+            for (int i=0;i<6;i++) level.setBlock(pos.above(i),Blocks.OAK_LOG.defaultBlockState(),2);
+            var tip = pos.above(5);
+            for (var d : net.minecraft.core.Direction.Plane.HORIZONTAL) level.setBlock(tip.relative(d),leaf,2);
+            level.setBlock(tip.above(),leaf,2);
+            p.gameMode.destroyBlock(pos);
+            advance.accept(30);
+            if (type==Items.WOODEN_AXE) h.assertTrue(level.getBlockState(tip).is(Blocks.OAK_LOG),"axe height cap");
+            else h.assertTrue(level.isEmptyBlock(tip.above()) && plain.getDamageValue()==6,"decay costs no durability");
+        }
         var item = new ItemEntity(level,p.getX(),p.getY()+2.4,p.getZ(),new ItemStack(Items.APPLE));
         item.setNoPickUpDelay();
         level.addFreshEntity(item);
@@ -124,7 +143,37 @@ public final class InsightGameTests {
             h.assertTrue(level.isEmptyBlock(pos.above()) == (i==1), "data pack tag opt in");
             tick.run();
         }
+        if ("1".equals(System.getenv("INSIGHT_BENCH"))) {
+            command.accept("pickup false");
+            measure(h,p,pos,tick);
+        }
         com.mojang.logging.LogUtils.getLogger().info("XP_INSIGHT_OK");
         h.succeed();
+    }
+    // The same event path runs in both profiles. Setup, cleanup and JVM warmup are excluded.
+    private static void measure(GameTestHelper h, FakePlayer p, BlockPos pos, Runnable tick) {
+        var level = h.getLevel();
+        var bean = (com.sun.management.ThreadMXBean)java.lang.management.ManagementFactory.getThreadMXBean();
+        long id = Thread.currentThread().threadId();
+        long[] times = new long[100], alloc = new long[100];
+        for (int i=-40;i<times.length;i++) {
+            p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.DIAMOND_PICKAXE));
+            for (int n=0;n<4;n++) level.setBlock(pos.above(n),Blocks.STONE.defaultBlockState(),2);
+            Insight.hold(p,true);
+            long before = bean.getThreadAllocatedBytes(id);
+            long start = System.nanoTime();
+            p.gameMode.destroyBlock(pos);
+            for (int n=0;n<16;n++) tick.run();
+            long elapsed = System.nanoTime()-start;
+            long bytes = bean.getThreadAllocatedBytes(id)-before;
+            if (i>=0) { times[i]=elapsed; alloc[i]=bytes; }
+            h.assertTrue(level.isEmptyBlock(pos.above(3)) && p.getMainHandItem().getDamageValue()==4,"benchmark chain");
+            for (var item : level.getEntitiesOfClass(ItemEntity.class,new net.minecraft.world.phys.AABB(pos).inflate(5)))
+                if (item.getItem().is(Items.COBBLESTONE)) item.discard();
+        }
+        java.util.Arrays.sort(times);
+        java.util.Arrays.sort(alloc);
+        com.mojang.logging.LogUtils.getLogger().info("XP_PERF mods={} n=100 p50_ns={} p95_ns={} alloc50_bytes={} alloc95_bytes={}",
+                net.neoforged.fml.ModList.get().getMods().size(),times[49],times[94],alloc[49],alloc[94]);
     }
 }
