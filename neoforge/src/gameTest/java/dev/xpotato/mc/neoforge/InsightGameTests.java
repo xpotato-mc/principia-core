@@ -55,7 +55,7 @@ public final class InsightGameTests {
         tick.run();
         h.assertTrue(level.isEmptyBlock(pos.above()), "log chain");
         level.removeBlock(pos.above(2),false);
-        var item = new ItemEntity(level,p.getX(),p.getY()+1,p.getZ()+2,new ItemStack(Items.APPLE));
+        var item = new ItemEntity(level,p.getX(),p.getY()+2.4,p.getZ(),new ItemStack(Items.APPLE));
         item.setNoPickUpDelay();
         level.addFreshEntity(item);
         p.tickCount = Math.floorMod(-p.getId(),5);
@@ -66,8 +66,12 @@ public final class InsightGameTests {
         tick.run();
         h.assertTrue(item.isAlive(), "delay");
         item.setNoPickUpDelay();
+        item.setTarget(UUID.randomUUID());
         tick.run();
-        h.assertTrue(item.isRemoved() && p.getInventory().countItem(Items.APPLE)==1, "pickup");
+        h.assertTrue(item.isAlive(), "other owner");
+        item.setTarget(null);
+        tick.run();
+        h.assertTrue(item.isRemoved() && p.getInventory().countItem(Items.APPLE)==1, "pickup alive="+item.isAlive()+" count="+p.getInventory().countItem(Items.APPLE)+" loc="+level.isLoaded(pos));
         com.mojang.logging.LogUtils.getLogger().info("XP_INSIGHT_OK");
         h.succeed();
     }

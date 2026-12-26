@@ -134,7 +134,7 @@ public final class Insight {
         level.getEntities(EntityType.ITEM, p.getBoundingBox().inflate(r),
                 it -> it.isAlive() && !it.hasPickUpDelay() && it.distanceToSqr(p) <= r*r, items, 16);
         for (var it : items) {
-            if (!it.isAlive() || !level.hasChunksAt(p.blockPosition(), it.blockPosition())) continue;
+            if (!it.isAlive() || !level.hasChunksAt(BlockPos.min(p.blockPosition(),it.blockPosition()), BlockPos.max(p.blockPosition(),it.blockPosition()))) continue;
             var ray = new ClipContext(p.getEyePosition(), it.getBoundingBox().getCenter(),
                     ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p);
             if (level.clip(ray).getType() == HitResult.Type.MISS) it.playerTouch(p);

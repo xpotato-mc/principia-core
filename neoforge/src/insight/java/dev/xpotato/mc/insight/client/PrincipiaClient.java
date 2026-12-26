@@ -130,8 +130,8 @@ public final class PrincipiaClient {
                 ? "axe" : state.is(BlockTags.MINEABLE_WITH_SHOVEL) ? "shovel" : state.is(BlockTags.MINEABLE_WITH_HOE) ? "hoe" : "";
         String spec = CORE ? CoreBridge.exact(new ItemStack(block)) : "";
         detail = mc.font.plainSubstrByWidth(id.getNamespace() + (tool.isEmpty() ? "" : " · " +
-                Component.translatable("item.minecraft.iron_" + tool).getString().replace("Iron ", "").replace("鉄の", ""))
-                + (state.requiresCorrectToolForDrops() ? (mc.player.hasCorrectToolForDrops(state) ? " ✓" : " ✗") : "")
+                Component.translatable("insight." + tool).getString())
+                + (state.requiresCorrectToolForDrops() ? (mc.player.hasCorrectToolForDrops(state,mc.level,pos) ? " ✓" : " ✗") : "")
                 + (spec.isEmpty() ? "" : " · " + spec), 240);
     }
 

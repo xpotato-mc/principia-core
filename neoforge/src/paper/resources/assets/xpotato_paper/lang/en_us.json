@@ -25,5 +25,7 @@
   "vat.xpotato_paper.hud.off": "Vat HUD · Off",
   "vat.xpotato_paper.instructions": "1. Use a water bucket on the vat.\n2. Add 3 sugar canes.\n3. Soak for ~5 s and dry for ~10 s.\n4. Use an empty hand to take 3 washed sheets.\n\nUse an empty hand during work to pause or resume. Breaking returns canes before completion or paper after. Water is spent.",
   "vat.xpotato_paper.process": "Paper vat · Washed paper (%s s)",
-  "vat.xpotato_paper.browse": "Recipes"
+  "vat.xpotato_paper.browse": "Recipes",
+  "key.categories.principia": "Principia",
+  "key.xpotato_paper.guide": "Recipes and equipment"
 }
