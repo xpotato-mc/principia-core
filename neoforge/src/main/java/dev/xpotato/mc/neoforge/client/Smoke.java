@@ -16,8 +16,27 @@ import net.neoforged.neoforge.common.NeoForge;
 @Mod(value="xpotato_core", dist=Dist.CLIENT)
 public class Smoke {
     private int state;
+    private net.minecraft.world.entity.animal.Cow cow;
+    private int sample;
+    private void target(ClientTickEvent.Post e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (state!=1 || mc.screen!=null || mc.player==null) return;
+        if (cow==null) {
+            cow=new net.minecraft.world.entity.animal.Cow(net.minecraft.world.entity.EntityType.COW,mc.level);
+            cow.setCustomName(net.minecraft.network.chat.Component.literal("Sample"));
+        }
+        if (sample==1) cow.setHealth(4);
+        mc.hitResult=sample<2?new net.minecraft.world.phys.EntityHitResult(cow):null;
+    }
+    private Object read(String name) {
+        try {
+            var f=PrincipiaClient.class.getDeclaredField(name);
+            f.setAccessible(true);
+            return f.get(null);
+        } catch (Exception e) {throw new AssertionError(e);}
+    }
     private int ticks;
-    public Smoke() { NeoForge.EVENT_BUS.addListener(this::tick); }
+    public Smoke() { NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST,this::target); NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST,this::tick); }
     void tick(ClientTickEvent.Post e) {
         Minecraft mc = Minecraft.getInstance();
         if (++ticks % 20 != 0 || mc.getOverlay() != null) return;
@@ -27,6 +46,10 @@ public class Smoke {
             mc.createWorldOpenFlows().createFreshLevel("Test", MinecraftServer.DEMO_SETTINGS,
                     WorldOptions.DEMO_OPTIONS, WorldPresets::createNormalWorldDimensions, title);
         } else if (state == 1 && mc.player != null && mc.screen == null) {
+            System.out.println("XP_CLIENT mob "+sample+" "+read("name")+" "+read("health"));
+            if (sample<2 && (!"Sample".equals(read("label")) || !(sample==0?"10 / 10":"4 / 10").equals(read("health")))) throw new AssertionError("mob value");
+            if (sample==2 && read("name")!=null) throw new AssertionError("stale");
+            if (++sample<3) return;
             state++;
             KeyMapping.click(PrincipiaClient.guideKey().getKey());
         } else if (state == 2 && mc.screen instanceof RecipeBrowser browser) {
