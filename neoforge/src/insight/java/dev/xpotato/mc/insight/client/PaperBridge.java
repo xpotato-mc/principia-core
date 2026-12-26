@@ -11,6 +11,10 @@ import net.minecraft.world.item.crafting.*;
 import net.minecraft.network.chat.Component;
 
 final class PaperBridge {
+    static int inkScore(ItemStack stack) {
+        return dev.xpotato.mc.paper.PaperMod.inkScore(stack);
+    }
+
     static void connect(KeyMapping key) {
         ArtisansClient.connect(key, PrincipiaClient::browse);
         PrincipiaClient.register(() -> ArtisansClient.guide(true), PaperBridge::preview);

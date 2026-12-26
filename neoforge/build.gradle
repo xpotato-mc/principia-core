@@ -9,7 +9,6 @@ sourceSets {
     insight {
         java.srcDir 'src/insightSearch/java'
         compileClasspath += sourceSets.main.output + sourceSets.paper.output + sourceSets.main.compileClasspath
-        runtimeClasspath += sourceSets.main.runtimeClasspath
     }
     gameTest {
         compileClasspath += sourceSets.insight.output
@@ -23,6 +22,7 @@ sourceSets {
 }
 neoForge {
     version = '21.1.268'
+    addModdingDependenciesTo(sourceSets.insight)
     mods {
         principia_insight { sourceSet sourceSets.insight }
         xpotato_paper { sourceSet sourceSets.paper }
@@ -41,6 +41,7 @@ neoForge {
         server { server(); programArgument '--nogui'; loadedMods = [neoForge.mods.xpotato_core, neoForge.mods.xpotato_paper, neoForge.mods.principia_insight] }
         insightClient {
             client()
+            sourceSet = sourceSets.insight
             gameDirectory = file('build/insight-client')
             loadedMods = [neoForge.mods.principia_insight]
         }

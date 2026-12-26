@@ -64,6 +64,8 @@ public final class VatGameTests {
                 h.assertTrue(player.getMainHandItem().getCount() == 1, "reserve three");
             }
             void washed(ItemStack stack) {
+                h.assertTrue(PaperMod.inkScore(stack) == 3 && PaperMod.inkScore(new ItemStack(Items.PAPER)) == 0
+                        && PaperMod.inkScore(new ItemStack(Items.STICK)) == -1, "paper quality");
                 h.assertTrue(stack.getCount() == 3 && new Binding.Exact(Binding.WASHED_PAPER)
                         .equals(StackBinding.resolve(stack)), "washed output");
             }

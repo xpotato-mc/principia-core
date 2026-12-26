@@ -36,7 +36,7 @@ final class RecipeBrowser extends Screen {
 
     private void remember() {
         String value = query.strip();
-        if (value.isEmpty()) return;
+        if (value.isEmpty() || value.length() > 128) return;
         var recent = new ArrayList<String>(PrincipiaClient.history.get());
         if (!recent.isEmpty() && recent.get(0).equals(value)) return;
         recent.remove(value);
@@ -144,7 +144,10 @@ final class RecipeBrowser extends Screen {
         if (recipe.isSpecial() || (pinned && !PrincipiaClient.stars.get().contains(holder.id().toString()))) return false;
         var result = recipe.getResultItem(minecraft.level.registryAccess());
         if (result.isEmpty()) return false;
-        if (needle.startsWith("#")) {
+        if (needle.startsWith("#ink>=")) {
+            if (!PrincipiaClient.PAPER || needle.length() != 7 || needle.charAt(6) < '0' || needle.charAt(6) > '5'
+                    || PaperBridge.inkScore(result) < needle.charAt(6) - '0') return false;
+        } else if (needle.startsWith("#")) {
             if (!PrincipiaClient.CORE || needle.length()==1 || !CoreBridge.exact(result).equals(needle.substring(1))) return false;
         } else if (needle.startsWith("=")) {
             if (!BuiltInRegistries.ITEM.getKey(result.getItem()).toString().equals(needle.substring(1))) return false;
@@ -215,7 +218,7 @@ final class RecipeBrowser extends Screen {
     }
 
     @Override public boolean mouseClicked(double mx, double my, int button) {
-        if (button == 1 && !trail.isEmpty()) {
+        if (button == 1 && mx >= x && mx < x+300 && my >= y+25 && my < y+130 && !trail.isEmpty()) {
             box.setValue(trail.pop());
             return true;
         }
@@ -263,6 +266,8 @@ final class RecipeBrowser extends Screen {
                 var item = option(slots.get(i));
                 if (item.isEmpty()) continue;
                 g.renderItem(item, sx, sy);
+                if (process == null && batches > 1)
+                    g.renderItemDecorations(font,item,sx,sy,Integer.toString(batches));
                 if (mx >= sx && mx < sx + 16 && my >= sy && my < sy + 16) hover = item;
             }
             g.drawString(font, "→", left + 72, y + 71, 0xffffff);

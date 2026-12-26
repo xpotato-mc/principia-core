@@ -27,5 +27,6 @@
   "vat.xpotato_paper.process": "製紙槽・晒し紙（%s秒）",
   "vat.xpotato_paper.browse": "レシピ検索",
   "key.categories.principia": "Principia",
-  "key.xpotato_paper.guide": "レシピ検索・設備情報"
+  "key.xpotato_paper.guide": "レシピ検索・設備情報",
+  "vat.xpotato_paper.ink": "標準墨への適性 %s / 5"
 }

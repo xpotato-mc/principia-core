@@ -113,7 +113,7 @@ public final class Insight {
     }
 
     private void drops(BlockDropsEvent event) {
-        if (!(event.getBreaker() instanceof ServerPlayer p) || !survival(p) || !p.isShiftKeyDown()
+        if (event.isCanceled() || !(event.getBreaker() instanceof ServerPlayer p) || !survival(p) || !p.isShiftKeyDown()
                 || event.getLevel() != p.level() || work.containsKey(p) || limit.get() <= 1) return;
         var key = kind(event.getState());
         var tool = p.getMainHandItem();
