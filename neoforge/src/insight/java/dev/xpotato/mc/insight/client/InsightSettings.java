@@ -22,11 +22,11 @@ final class InsightSettings extends Screen {
     @Override public void onClose() { minecraft.setScreen(parent); }
 
     private void button(int x, int y, int w, Component label, Runnable action) {
-        addRenderableWidget(Button.builder(label, b -> action.run()).bounds(width/2+x,height/2+y,w,18).build());
+        addRenderableWidget(Button.builder(label, b -> action.run()).bounds(width/2+x,height/2+y,w,history ? 18 : 14).build());
     }
 
     private void toggle(int x, String key, ModConfigSpec.BooleanValue setting) {
-        button(x,-53,136,text(key + (setting.get() ? ".on" : ".off")),() -> {
+        button(x,-59,136,text(key + (setting.get() ? ".on" : ".off")),() -> {
             setting.set(!setting.get());
             setting.save();
             rebuildWidgets();
@@ -54,12 +54,12 @@ final class InsightSettings extends Screen {
             toggle(3,"mob",PrincipiaClient.mobHud);
             var connection = minecraft.getConnection();
             if (connection != null && connection.getCommands().getRoot().getChild("insight") != null) {
-                int y = -33;
-                for (String key : new String[]{"ore","stone","tree","pickup"}) {
+                int y = -42;
+                for (String key : new String[]{"ore","stone","dig","tree","pickup","swap"}) {
                     button(-139,y,152,text(key),() -> send(key));
                     button(17,y,58,text("on"),() -> send(key+" true"));
                     button(80,y,59,text("off"),() -> send(key+" false"));
-                    y += 19;
+                    y += 14;
                 }
             }
         }
@@ -77,7 +77,7 @@ final class InsightSettings extends Screen {
         if (!history) {
             if (minecraft.getConnection()==null || minecraft.getConnection().getCommands().getRoot().getChild("insight")==null)
                 g.drawCenteredString(font,text("no_server"),x,y,0xffffff);
-            else g.drawCenteredString(font,Component.translatable("insight.hold",PrincipiaClient.chain.getTranslatedKeyMessage()),x,y+44,0xb2dedb);
+            else g.drawCenteredString(font,Component.translatable("insight.select",PrincipiaClient.chain.getTranslatedKeyMessage()),x,y+44,0xb2dedb);
         } else if (PrincipiaClient.history.get().isEmpty())
             g.drawCenteredString(font,text("empty"),x,y,0xffffff);
     }

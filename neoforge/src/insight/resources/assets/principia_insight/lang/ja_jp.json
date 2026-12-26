@@ -28,9 +28,8 @@
   "insight.pickup": "広域回収",
   "insight.on": "有効",
   "insight.off": "無効",
-  "key.principia_insight.chain": "一括破壊（長押し）",
+  "key.principia_insight.chain": "一括破壊のプレビュー／中止",
   "insight.stone": "石材の連鎖採掘",
-  "insight.hold": "%s 長押しで一括・しゃがみで中止",
   "insight.no_server": "サーバー側のInsightが必要です",
   "insight.empty": "履歴はありません",
   "insight.pins": "お気に入りだけを表示",
@@ -39,5 +38,13 @@
   "insight.shovel": "シャベル",
   "insight.hoe": "クワ",
   "insight.plan": "%s T%s | %s ×%s → %s ×%s + %s ×%s | 損失 %s MU・製品/端材の残り %s/%s MU",
-  "insight.no_path": "探索範囲内に条件を満たす経路がありません"
+  "insight.no_path": "探索範囲内に条件を満たす経路がありません",
+  "insight.select": "%s で範囲確認・しゃがみで中止",
+  "insight.dig": "シャベル整地",
+  "insight.none": "一括対象なし（設定・道具・範囲を確認）",
+  "insight.preview": "候補 %s個 ｜ 金枠を掘る ｜ 残り%s秒",
+  "insight.working": "一括作業中 ｜ %s で中止",
+  "insight.swap": "予備道具に自動交換",
+  "insight.swapped": "同等の予備道具に交換しました",
+  "insight.worn": "残り耐久1のため一括作業を停止しました"
 }

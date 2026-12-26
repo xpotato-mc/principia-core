@@ -9,6 +9,7 @@ import net.minecraft.gametest.framework.*;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -24,6 +25,7 @@ public final class InsightGameTests {
         var pos = h.absolutePos(new BlockPos(0, 1, 0));
         var p = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "InsightTest"));
         p.setPos(pos.getX()+0.5,pos.getY(),pos.getZ()+0.5);
+        p.setOnGround(true);
         p.setShiftKeyDown(true);
         var pick = new ItemStack(Items.DIAMOND_PICKAXE);
         p.setItemInHand(InteractionHand.MAIN_HAND,pick);
@@ -32,52 +34,88 @@ public final class InsightGameTests {
                 .performPrefixedCommand(p.createCommandSourceStack(), "insight " + option);
         level.setBlockAndUpdate(pos,Blocks.IRON_ORE.defaultBlockState());
         level.setBlockAndUpdate(pos.above(),Blocks.IRON_ORE.defaultBlockState());
-        p.gameMode.destroyBlock(pos);
+        chain(p,pos);
         tick.run();
         h.assertTrue(level.getBlockState(pos.above()).is(Blocks.IRON_ORE), "default opt-out");
         command.accept("ore true");
         java.util.function.IntConsumer advance = n -> { for (int i=0;i<n;i++) tick.run(); };
-        Insight.hold(p,true);
         level.setBlockAndUpdate(pos,Blocks.IRON_ORE.defaultBlockState());
-        p.gameMode.destroyBlock(pos);
-        advance.accept(6);
+        chain(p,pos);
+        advance.accept(40);
         h.assertTrue(level.getBlockState(pos.above()).is(Blocks.IRON_ORE),"sneaking veto");
         p.setShiftKeyDown(false);
         level.setBlockAndUpdate(pos,Blocks.IRON_ORE.defaultBlockState());
-        p.gameMode.destroyBlock(pos);
+        chain(p,pos);
         advance.accept(2);
-        Insight.hold(p,false);
-        advance.accept(5);
+        Insight.cancel(p);
+        advance.accept(40);
         h.assertTrue(level.getBlockState(pos.above()).is(Blocks.IRON_ORE),"release cancels cracking");
-        Insight.hold(p,true);
         level.setBlockAndUpdate(pos,Blocks.IRON_ORE.defaultBlockState());
         level.setBlockAndUpdate(pos.above(2),Blocks.GOLD_ORE.defaultBlockState());
-        p.gameMode.destroyBlock(pos);
+        chain(p,pos);
         tick.run();
         h.assertTrue(!level.isEmptyBlock(pos.above()),"delayed crack");
-        advance.accept(4);
+        advance.accept(40);
         h.assertTrue(level.isEmptyBlock(pos.above()) && pick.getDamageValue()==5, "chain and normal durability");
         h.assertTrue(level.getBlockState(pos.above(2)).is(Blocks.GOLD_ORE), "mixed ore");
         tick.run();
         command.accept("stone true");
         level.setBlockAndUpdate(pos,Blocks.STONE.defaultBlockState());
         level.setBlockAndUpdate(pos.below(),Blocks.STONE.defaultBlockState());
-        p.gameMode.destroyBlock(pos);
+        chain(p,pos);
         advance.accept(8);
         h.assertTrue(level.getBlockState(pos.below()).is(Blocks.STONE),"never chain into footing");
-        p.tickCount += 12;
         level.setBlockAndUpdate(pos,Blocks.STONE.defaultBlockState());
         level.setBlockAndUpdate(pos.above(),Blocks.STONE.defaultBlockState());
+        var expiry = Insight.select(p,41,pos);
+        h.assertTrue(expiry.targets().size()==2,"preview excludes footing");
+        p.tickCount += 100;
+        Insight.confirm(p,41,pos);
         p.gameMode.destroyBlock(pos);
-        advance.accept(8);
-        h.assertTrue(level.getBlockState(pos.above()).is(Blocks.STONE),"expired hold cannot start batch");
-        Insight.hold(p,true);
+        advance.accept(40);
+        h.assertTrue(level.getBlockState(pos.above()).is(Blocks.STONE),"expired preview");
+        level.setBlockAndUpdate(pos,Blocks.STONE.defaultBlockState());
+        Insight.select(p,42,pos);
+        p.gameMode.destroyBlock(pos);
+        advance.accept(40);
+        h.assertTrue(level.getBlockState(pos.above()).is(Blocks.STONE),"no confirmation");
+        level.setBlockAndUpdate(pos,Blocks.STONE.defaultBlockState());
+        Insight.select(p,43,pos);
+        Insight.confirm(p,43,pos);
+        p.tickCount+=105; // A slow first block may finish after preview expiry.
+        level.setBlockAndUpdate(pos.above(2),Blocks.STONE.defaultBlockState());
+        p.gameMode.destroyBlock(pos);
+        advance.accept(40);
+        h.assertTrue(level.isEmptyBlock(pos.above()) && !level.isEmptyBlock(pos.above(2)),"fixed selection");
         for (var material : new Item[]{Items.WOODEN_PICKAXE,Items.DIAMOND_PICKAXE}) {
             p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(material));
             for (int i=0;i<4;i++) level.setBlockAndUpdate(pos.above(i),Blocks.STONE.defaultBlockState());
-            p.gameMode.destroyBlock(pos);
-            advance.accept(20);
+            chain(p,pos);
+            advance.accept(100);
             h.assertTrue(level.isEmptyBlock(pos.above(3))==(material==Items.DIAMOND_PICKAXE),"pick range");
+        }
+        command.accept("dig true");
+        var shovel = new ItemStack(Items.IRON_SHOVEL);
+        p.setItemInHand(InteractionHand.MAIN_HAND,shovel);
+        var ground = new net.minecraft.world.level.block.Block[]{Blocks.SAND,Blocks.GRAVEL,Blocks.GRASS_BLOCK,Blocks.DIRT};
+        int soilIndex=0;
+        for (var column : BlockPos.betweenClosed(pos.offset(-1,0,-1),pos.offset(1,0,1))) {
+            level.setBlock(column.below(),Blocks.DIRT.defaultBlockState(),2);
+            level.setBlock(column,ground[soilIndex++%4].defaultBlockState(),2);
+            level.setBlock(column.above(),Blocks.AIR.defaultBlockState(),2);
+        }
+        level.setBlock(pos.north().above(),Blocks.STONE.defaultBlockState(),2);
+        var dig = Insight.select(p,55,pos);
+        h.assertTrue(dig.targets().size()==5 && !dig.targets().contains(pos.north()),"iron shovel and cover");
+        Insight.confirm(p,55,pos);
+        p.gameMode.destroyBlock(pos);
+        advance.accept(80);
+        h.assertTrue(shovel.getDamageValue()==5 && !level.isEmptyBlock(pos.north()),"dig durability");
+        for (var column : BlockPos.betweenClosed(pos.offset(-1,0,-1),pos.offset(1,0,1))) {
+            h.assertTrue(level.isEmptyBlock(column)==dig.targets().contains(column)
+                    && level.getBlockState(column.below()).is(Blocks.DIRT),"surface selection");
+            level.removeBlock(column,false);
+            level.removeBlock(column.above(),false);
         }
         var axe = new ItemStack(Items.DIAMOND_AXE);
         axe.enchant(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
@@ -86,8 +124,8 @@ public final class InsightGameTests {
         command.accept("tree true");
         level.setBlockAndUpdate(pos.below(),Blocks.DIRT.defaultBlockState());
         for (int i=0;i<3;i++) level.setBlockAndUpdate(pos.above(i),Blocks.OAK_LOG.defaultBlockState());
-        p.gameMode.destroyBlock(pos);
-        advance.accept(6);
+        chain(p,pos);
+        advance.accept(40);
         h.assertTrue(level.getBlockState(pos.above()).is(Blocks.OAK_LOG), "bare post");
         var top = pos.above(2);
         var leaf = Blocks.OAK_LEAVES.defaultBlockState();
@@ -98,12 +136,12 @@ public final class InsightGameTests {
         level.setBlockAndUpdate(pos,Blocks.OAK_LOG.defaultBlockState());
         NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent(
                 snapshot,Blocks.DIRT.defaultBlockState(),p));
-        p.gameMode.destroyBlock(pos);
+        chain(p,pos);
         advance.accept(25);
         h.assertTrue(level.getBlockState(top).is(Blocks.OAK_LOG),"placed trunk with canopy");
         int beforeSilk = axe.getDamageValue();
         level.setBlockAndUpdate(pos,Blocks.OAK_LOG.defaultBlockState());
-        p.gameMode.destroyBlock(pos);
+        chain(p,pos);
         advance.accept(25);
         h.assertTrue(level.isEmptyBlock(pos.above()) && level.isEmptyBlock(top.above()),"natural trunk and crown");
         h.assertTrue(axe.getDamageValue()-beforeSilk==7,"silk touch pays for three logs and four leaves");
@@ -118,11 +156,83 @@ public final class InsightGameTests {
             var tip = pos.above(5);
             for (var d : net.minecraft.core.Direction.Plane.HORIZONTAL) level.setBlock(tip.relative(d),leaf,2);
             level.setBlock(tip.above(),leaf,2);
-            p.gameMode.destroyBlock(pos);
+            chain(p,pos);
             advance.accept(30);
             if (type==Items.WOODEN_AXE) h.assertTrue(level.getBlockState(tip).is(Blocks.OAK_LOG),"axe height cap");
             else h.assertTrue(level.isEmptyBlock(tip.above()) && plain.getDamageValue()==6,"decay costs no durability");
         }
+        var worn = new ItemStack(Items.DIAMOND_PICKAXE);
+        var spare = new ItemStack(Items.DIAMOND_PICKAXE);
+        var special = spare.copy();
+        special.enchant(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH),1);
+        p.setItemInHand(InteractionHand.MAIN_HAND,worn);
+        p.getInventory().setItem(2,special);
+        p.getInventory().setItem(12,spare);
+        Runnable vein = () -> {
+            level.setBlockAndUpdate(pos,Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(pos.above(),Blocks.STONE.defaultBlockState());
+            chain(p,pos);
+            advance.accept(40);
+        };
+        worn.setDamageValue(worn.getMaxDamage()-2);
+        vein.run();
+        h.assertTrue(!level.isEmptyBlock(pos.above()) && worn.getDamageValue()==worn.getMaxDamage()-1
+                && p.getMainHandItem()==worn && p.getInventory().getItem(12)==spare,"default stop at one");
+        vein.run();
+        h.assertTrue(!level.isEmptyBlock(pos) && !worn.isEmpty(),"protect first when confirmed");
+        command.accept("swap true");
+        worn.setDamageValue(worn.getMaxDamage()-2);
+        vein.run();
+        h.assertTrue(level.isEmptyBlock(pos.above()) && p.getMainHandItem()==spare
+                && spare.getDamageValue()==1 && p.getInventory().getItem(12)==worn
+                && p.getInventory().getItem(2)==special && special.getDamageValue()==0,"mid-chain equivalent swap");
+        spare.setDamageValue(spare.getMaxDamage()-1);
+        vein.run();
+        h.assertTrue(!level.isEmptyBlock(pos) && p.getMainHandItem()==spare,"reject mismatched enchantment");
+        worn.setDamageValue(10);
+        vein.run();
+        h.assertTrue(level.isEmptyBlock(pos.above()) && p.getMainHandItem()==worn && worn.getDamageValue()==12
+                && p.getInventory().getItem(12)==spare,"swap before first");
+        var registry = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        var fortune = registry.getHolderOrThrow(Enchantments.FORTUNE);
+        var efficiency = registry.getHolderOrThrow(Enchantments.EFFICIENCY);
+        var unbreaking = registry.getHolderOrThrow(Enchantments.UNBREAKING);
+        var lucky = new ItemStack(Items.DIAMOND_PICKAXE);
+        lucky.enchant(fortune,2);
+        lucky.enchant(unbreaking,3);
+        lucky.setDamageValue(lucky.getMaxDamage()-1);
+        p.setItemInHand(InteractionHand.MAIN_HAND,lucky);
+        var plain = new ItemStack(Items.DIAMOND_PICKAXE);
+        p.getInventory().setItem(3,plain);
+        var wrongItem = new ItemStack(Items.IRON_PICKAXE);
+        wrongItem.enchant(fortune,3);
+        p.getInventory().setItem(4,wrongItem);
+        vein.run();
+        h.assertTrue(!level.isEmptyBlock(pos) && p.getMainHandItem()==lucky,"fortune must match and item ID must match");
+        var lesser = new ItemStack(Items.DIAMOND_PICKAXE);
+        lesser.enchant(fortune,1);
+        p.getInventory().setItem(5,lesser);
+        var greater = new ItemStack(Items.DIAMOND_PICKAXE);
+        greater.enchant(fortune,3);
+        greater.enchant(efficiency,4);
+        greater.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,net.minecraft.network.chat.Component.literal("spare"));
+        p.getInventory().setItem(18,greater);
+        vein.run();
+        h.assertTrue(level.isEmptyBlock(pos.above()) && p.getMainHandItem()==greater && p.getInventory().getItem(18)==lucky
+                && greater.getEnchantmentLevel(efficiency)==4 && lucky.getEnchantmentLevel(unbreaking)==3,
+                "prefer high fortune regardless of name, efficiency or unbreaking");
+        greater.setDamageValue(greater.getMaxDamage()-1);
+        vein.run();
+        h.assertTrue(level.isEmptyBlock(pos.above()) && p.getMainHandItem()==lesser,"fortune level fallback");
+        var silkOnly = new ItemStack(Items.DIAMOND_PICKAXE);
+        silkOnly.enchant(registry.getHolderOrThrow(Enchantments.SILK_TOUCH),1);
+        silkOnly.enchant(unbreaking,2);
+        silkOnly.setDamageValue(silkOnly.getMaxDamage()-1);
+        p.setItemInHand(InteractionHand.MAIN_HAND,silkOnly);
+        vein.run();
+        h.assertTrue(level.isEmptyBlock(pos.above()) && p.getMainHandItem()==special,"silk to silk");
+        command.accept("swap false");
         var item = new ItemEntity(level,p.getX(),p.getY()+2.4,p.getZ(),new ItemStack(Items.APPLE));
         item.setNoPickUpDelay();
         level.addFreshEntity(item);
@@ -147,13 +257,12 @@ public final class InsightGameTests {
         command.accept("ore false");
         p.setItemInHand(InteractionHand.MAIN_HAND,pick);
         p.setShiftKeyDown(false);
-        Insight.hold(p,true);
         for (int i=0;i<2;i++) {
             level.setBlockAndUpdate(pos,Blocks.BRICKS.defaultBlockState());
             level.setBlockAndUpdate(pos.above(),Blocks.BRICKS.defaultBlockState());
             if (i==1) command.accept("ore true");
-            p.gameMode.destroyBlock(pos);
-            advance.accept(6);
+            chain(p,pos);
+            advance.accept(40);
             h.assertTrue(level.isEmptyBlock(pos.above()) == (i==1), "data pack tag opt in");
             tick.run();
         }
@@ -164,6 +273,12 @@ public final class InsightGameTests {
         com.mojang.logging.LogUtils.getLogger().info("XP_INSIGHT_OK");
         h.succeed();
     }
+    private static void chain(FakePlayer p, BlockPos root) {
+        Insight.select(p,1,root);
+        Insight.confirm(p,1,root);
+        p.gameMode.destroyBlock(root);
+    }
+
     // The same event path runs in both profiles. Setup, cleanup and JVM warmup are excluded.
     private static void measure(GameTestHelper h, FakePlayer p, BlockPos pos, Runnable tick) {
         var level = h.getLevel();
@@ -173,11 +288,10 @@ public final class InsightGameTests {
         for (int i=-40;i<times.length;i++) {
             p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.DIAMOND_PICKAXE));
             for (int n=0;n<4;n++) level.setBlock(pos.above(n),Blocks.STONE.defaultBlockState(),2);
-            Insight.hold(p,true);
             long before = bean.getThreadAllocatedBytes(id);
             long start = System.nanoTime();
-            p.gameMode.destroyBlock(pos);
-            for (int n=0;n<16;n++) tick.run();
+            chain(p,pos);
+            for (int n=0;n<24;n++) tick.run();
             long elapsed = System.nanoTime()-start;
             long bytes = bean.getThreadAllocatedBytes(id)-before;
             if (i>=0) { times[i]=elapsed; alloc[i]=bytes; }
