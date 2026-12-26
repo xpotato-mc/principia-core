@@ -16,6 +16,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - run: python3 tools/check_textures.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Principia-LightProbe
+          path: shaderpacks/Principia-LightProbe/
+          if-no-files-found: error
+          retention-days: 7
       - run: ./gradlew --no-daemon -Ppure clean check
       - run: ./gradlew --no-daemon -PlibOnly :materials:publish && ./gradlew --no-daemon -p examples/consumer run -Pconsume=lib
   neoforge:
@@ -36,7 +43,7 @@ jobs:
           for part in materials/Catalog domain/TimedJob domain/Planner domain/Binding common/Port neoforge/XpotatoCore neoforge/StackBinding neoforge/SingleBlockPort neoforge/MaterialComponents neoforge/MetalPort neoforge/MetalRecipes domain/MetalRecipe; do
             grep -Fx "dev/xpotato/mc/$part.class" entries.txt
           done
-          if grep -E '/insight/|/neoforge/client/|PageScan.class' entries.txt; then exit 1; fi
+          if grep -E '/(lighting|cultivation|ferment)/|/insight/|/neoforge/client/|PageScan.class' entries.txt; then exit 1; fi
           grep -Fx META-INF/neoforge.mods.toml entries.txt
           if grep -E '^dev/xpotato/mc/paper/|materials[.]tsv|GameTests|^data/test/|^data/c/tags/' entries.txt; then exit 1; fi
           jar tf artisans/build/libs/principia-artisans-*.jar > paper.txt
@@ -60,6 +67,7 @@ jobs:
           grep -F 'XP_PERSISTENCE_OK' gametest.log
           grep -F 'XP_YIELD_OK' gametest.log
           grep -F 'XP_VAT_OK' gametest.log
+          grep -F 'XP_LIGHT_OK' gametest.log
       - uses: actions/upload-artifact@v4
         if: github.ref == 'refs/heads/main'
         with:

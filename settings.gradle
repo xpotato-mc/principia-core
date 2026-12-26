@@ -7,7 +7,7 @@ pluginManagement {
 rootProject.name = 'xpotato-core'
 include 'materials'
 if (providers.gradleProperty('libOnly').isPresent()) return
-include 'domain'
+include 'domain', 'cultivation', 'ferment', 'lighting'
 if (!providers.gradleProperty('pure').isPresent()) {
     include 'common', 'neoforge', 'artisans'
 }

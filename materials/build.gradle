@@ -8,3 +8,16 @@ publishing {
     }
     repositories { maven { name = 'staging'; url = rootProject.layout.buildDirectory.dir('maven') } }
 }
+
+sourceSets {
+    contract {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+tasks.register('contractTest', JavaExec) {
+    dependsOn contractClasses
+    classpath = sourceSets.contract.runtimeClasspath
+    mainClass = 'dev.xpotato.mc.materials.ReferenceCatalogTest'
+}
+check.dependsOn contractTest
