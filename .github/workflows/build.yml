@@ -31,5 +31,5 @@ jobs:
       - name: Benchmark
         run: |
           set -o pipefail
-          INSIGHT_BENCH=1 ./gradlew --no-daemon :neoforge:runGameTestServer | tee bench.log
+          JAVA_TOOL_OPTIONS=-Dneoforge.enabledGameTestNamespaces=minecraft INSIGHT_BENCH=1 ./gradlew --no-daemon :neoforge:runGameTestServer | tee bench.log
           grep XP_PERF bench.log

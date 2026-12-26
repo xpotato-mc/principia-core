@@ -341,7 +341,7 @@ public final class Insight {
                     .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH);
             if (tool.getEnchantmentLevel(silk)>0) return p.gameMode.destroyBlock(pos);
             // Ordinary decay uses empty-tool loot, only after NeoForge and area protection agree.
-            return !CommonHooks.fireBlockBreak(l,GameType.SURVIVAL,p,pos,state).isCanceled()
+            return !CommonHooks.fireBlockBreak(l,p.gameMode.getGameModeForPlayer(),p,pos,state).isCanceled()
                     && valid(p) && l.getBlockState(pos)==state && l.destroyBlock(pos,true,p);
         }
 
