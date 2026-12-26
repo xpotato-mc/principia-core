@@ -86,7 +86,7 @@ public class Smoke {
             }
             state=12;
         } else if (state==12) {
-            if (!mc.level.isEmptyBlock(root) || !mc.level.isEmptyBlock(root.east())) throw new AssertionError("XP_PREVIEW dig failed");
+            if (!mc.level.isEmptyBlock(root) || !mc.level.isEmptyBlock(root.east())) throw new AssertionError("XP_PREVIEW dig failed "+mc.level.getBlockState(root)+" "+mc.level.getBlockState(root.east()));
             System.out.println("XP_PREVIEW dig OK");
             state=1;
             state++;
