@@ -60,6 +60,18 @@ public final class InsightGameTests {
         h.assertTrue(level.getBlockState(pos.above(2)).is(Blocks.GOLD_ORE), "mixed ore");
         tick.run();
         command.accept("stone true");
+        level.setBlockAndUpdate(pos,Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(pos.below(),Blocks.STONE.defaultBlockState());
+        p.gameMode.destroyBlock(pos);
+        advance.accept(8);
+        h.assertTrue(level.getBlockState(pos.below()).is(Blocks.STONE),"never chain into footing");
+        p.tickCount += 12;
+        level.setBlockAndUpdate(pos,Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(pos.above(),Blocks.STONE.defaultBlockState());
+        p.gameMode.destroyBlock(pos);
+        advance.accept(8);
+        h.assertTrue(level.getBlockState(pos.above()).is(Blocks.STONE),"expired hold cannot start batch");
+        Insight.hold(p,true);
         for (var material : new Item[]{Items.WOODEN_PICKAXE,Items.DIAMOND_PICKAXE}) {
             p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(material));
             for (int i=0;i<4;i++) level.setBlockAndUpdate(pos.above(i),Blocks.STONE.defaultBlockState());
