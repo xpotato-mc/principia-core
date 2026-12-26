@@ -34,6 +34,7 @@ import org.lwjgl.glfw.GLFW;
 public final class PrincipiaClient {
     // Keep the original translation key so existing options.txt mappings still work.
     private static KeyMapping guide;
+    static KeyMapping chain;
     static ModConfigSpec.BooleanValue mobHud, blockHud;
     static ModConfigSpec.ConfigValue<List<? extends String>> stars, history;
     static final boolean CORE = ModList.get().isLoaded("xpotato_core");
@@ -65,11 +66,18 @@ public final class PrincipiaClient {
             guide = new KeyMapping("key.xpotato_paper.guide", KeyConflictContext.IN_GAME,
                     InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.principia");
             e.register(guide);
+            chain = new KeyMapping("key.principia_insight.chain", KeyConflictContext.IN_GAME,
+                    InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_GRAVE_ACCENT, "key.categories.principia");
+            e.register(chain);
             if (PAPER) PaperBridge.connect(guide);
         });
         bus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(
                 ResourceLocation.fromNamespaceAndPath("principia_insight", "mob"), (g, dt) -> render(g)));
         NeoForge.EVENT_BUS.addListener(PrincipiaClient::tick);
+        dev.xpotato.mc.insight.Action.Fall.display = Felling::show;
+        NeoForge.EVENT_BUS.addListener(Felling::render);
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> Felling.clear());
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.Clone e) -> Felling.clear());
         NeoForge.EVENT_BUS.addListener((RecipesUpdatedEvent e) -> revision++);
     }
 
@@ -82,6 +90,7 @@ public final class PrincipiaClient {
     private static void tick(ClientTickEvent.Post event) {
         var mc = Minecraft.getInstance();
         if (guide == null) return;
+        Felling.input(mc,chain.isDown());
         while (guide.consumeClick()) {
             if (mc.screen != null || mc.player == null) continue;
             for (var provider : targets) {
