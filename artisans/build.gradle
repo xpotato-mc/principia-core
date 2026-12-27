@@ -8,3 +8,18 @@ processResources {
     filesMatching('META-INF/neoforge.mods.toml') { expand(modVersion: project.version, coreVersion: core_version) }
 }
 jar { archiveBaseName = "principia-artisans-neoforge-${minecraft_version}" }
+
+// Compare the shipped press with the design model without bundling Ferment.
+sourceSets {
+    contract {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+dependencies { contractImplementation project(':ferment') }
+tasks.register('contractTest', JavaExec) {
+    dependsOn contractClasses
+    classpath = sourceSets.contract.runtimeClasspath
+    mainClass = 'dev.xpotato.mc.paper.PressTest'
+}
+check.dependsOn contractTest

@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "bagasse": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xpotato_paper:bagasse"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "xpotato_paper:pulp"
+    ]
+  }
+}

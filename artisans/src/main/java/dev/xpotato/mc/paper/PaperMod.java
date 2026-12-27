@@ -2,6 +2,7 @@ package dev.xpotato.mc.paper;
 
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.chat.Component;
@@ -23,6 +24,11 @@ public final class PaperMod {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
     private static final DeferredRegister<BlockEntityType<?>> TYPES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
+    public static final Supplier<PressBlock> PRESS = BLOCKS.register("press", () -> new PressBlock(
+            BlockBehaviour.Properties.of().strength(2f).sound(SoundType.WOOD).pushReaction(PushReaction.BLOCK)));
+    public static final Supplier<Item> CANE_JUICE = ITEMS.register("cane_juice", () -> new Item(new Item.Properties()));
+    public static final Supplier<Item> BAGASSE = ITEMS.register("bagasse", () -> new Item(new Item.Properties()));
+    public static final Supplier<Item> MOLASSES = ITEMS.register("molasses", () -> new Item(new Item.Properties()));
     public static final Supplier<VatBlock> VAT = BLOCKS.register("vat", () -> new VatBlock(
             BlockBehaviour.Properties.of().strength(2f).sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.BLOCK)));
     public static final Supplier<BlockEntityType<Vat>> TYPE = TYPES.register("vat",
@@ -32,6 +38,7 @@ public final class PaperMod {
         NeoForge.EVENT_BUS.addListener(PaperMod::tooltip);
         NeoForge.EVENT_BUS.addListener(PaperMod::protectBatch);
         ITEMS.registerSimpleBlockItem("vat", VAT);
+        ITEMS.registerSimpleBlockItem("press", PRESS);
         BLOCKS.register(bus);
         ITEMS.register(bus);
         TYPES.register(bus);
@@ -59,6 +66,10 @@ public final class PaperMod {
         var stack = event.getItemStack();
         if (stack.is(VAT.get().asItem()))
             event.getToolTip().add(Component.translatable("vat.xpotato_paper.help"));
+        if (stack.is(PRESS.get().asItem()) || stack.is(CANE_JUICE.get()))
+            event.getToolTip().add(Component.translatable("press.xpotato_paper.help"));
+        if (stack.is(BAGASSE.get()))
+            event.getToolTip().add(Component.translatable("press.xpotato_paper.pulp"));
         int score = inkScore(stack);
         if (score >= 0) {
             if (score == 3) event.getToolTip().add(Component.translatable("vat.xpotato_paper.washed"));

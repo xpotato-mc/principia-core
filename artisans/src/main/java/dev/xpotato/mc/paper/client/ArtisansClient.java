@@ -6,6 +6,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
 import org.lwjgl.glfw.GLFW;
+import dev.xpotato.mc.paper.PressBlock;
 import dev.xpotato.mc.paper.Vat;
 import dev.xpotato.mc.paper.VatView;
 import net.minecraft.client.Minecraft;
@@ -93,7 +94,19 @@ public final class ArtisansClient {
     private static void renderHud(GuiGraphics g) {
         var mc = Minecraft.getInstance();
         var guide = key;
-        if (guide == null || mc.screen != null || mc.options.hideGui || !HUD.get()) return;
+        if (mc.screen != null || mc.options.hideGui || !HUD.get()) return;
+        if (mc.level != null && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
+                && mc.level.isLoaded(hit.getBlockPos())) {
+            var state = mc.level.getBlockState(hit.getBlockPos());
+            if (state.getBlock() instanceof PressBlock) {
+                var line = PressBlock.status(state);
+                int x = g.guiWidth() / 2, half = mc.font.width(line) / 2 + 6;
+                g.fill(x - half, 6, x + half, 23, 0xc0101419);
+                g.drawCenteredString(mc.font, line, x, 10, 0xffffff);
+                return;
+            }
+        }
+        if (guide == null) return;
         var vat = target(mc);
         if (vat == null) return;
         var v = vat.display();

@@ -1,0 +1,5 @@
+{
+  "multipart": [
+    { "apply": { "model": "xpotato_paper:block/press" } }
+  ]
+}

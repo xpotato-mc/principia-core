@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "xpotato_paper:block/press_side",
+    "top": "xpotato_paper:block/press_top",
+    "bottom": "xpotato_paper:block/press_bottom"
+  }
+}
