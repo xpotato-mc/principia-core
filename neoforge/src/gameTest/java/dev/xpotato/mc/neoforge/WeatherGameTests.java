@@ -11,6 +11,16 @@ public final class WeatherGameTests {
     public static void regionalAtmosphere(GameTestHelper h) {
         var level=h.getLevel();
         var pos=h.absolutePos(new net.minecraft.core.BlockPos(0,1,0));
+        for (String id : java.util.List.of("thermo_hygrometer","anemometer","calendar")) {
+            var key=net.minecraft.resources.ResourceLocation.parse("principia_weather:"+id);
+            var item=net.minecraft.core.registries.BuiltInRegistries.ITEM.get(key);
+            h.assertTrue(item!=net.minecraft.world.item.Items.AIR && level.getRecipeManager().byKey(key).isPresent(),id);
+            var tester=new net.neoforged.neoforge.common.util.FakePlayer(level,new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"WeatherTest"));
+            tester.setPos(pos.getX()+.5,pos.getY(),pos.getZ()+.5);
+            var hand=net.minecraft.world.InteractionHand.MAIN_HAND;
+            tester.setItemInHand(hand,item.getDefaultInstance());
+            h.assertTrue(item.use(level,tester,hand).getResult().consumesAction() && tester.getCooldowns().isOnCooldown(item),"use "+id);
+        }
         var date=WeatherMod.calendar(level).orElseThrow();
         h.assertTrue(date.gameTime()==level.getGameTime() && date.dayOfSeason()>=1 && date.dayOfSeason()<=24, "calendar");
         var low=WeatherMod.sample(level,pos).orElseThrow();

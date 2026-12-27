@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "composted=false": {
       "model": "principia_cultivation:block/paddy_soil"
+    },
+    "composted=true": {
+      "model": "principia_cultivation:block/composted_paddy_soil"
     }
   }
 }

@@ -24,20 +24,20 @@ Minecraft Java Edition 1.21.1 向けの共通基盤。設計仕様は [design](h
 | `xpotato-core-*.jar` | `principia-core-*.jar` | `xpotato_core` |
 | `xpotato-paper-*.jar` | `principia-artisans-*.jar` | `xpotato_paper` |
 
-Artisans 0.1.6-dev には同じ配布セットの Weather と Core が必要。旧 JAR は対応する新 JAR に置き換える。同じ MOD ID の新旧ファイルを同時に置かない。製紙槽の登録名 `xpotato_paper:vat` と晒し紙の規格 `mat:paper_washed` は変わらない。
+Artisans 0.1.7-dev には同じ配布セットの Weather と Core が必要。旧 JAR は対応する新 JAR に置き換える。同じ MOD ID の新旧ファイルを同時に置かない。製紙槽の登録名 `xpotato_paper:vat` と晒し紙の規格 `mat:paper_washed` は変わらない。
 
 ## 開発と検証
 
 JDK 21 を使い、リポジトリ直下で実行する。Windows では ./gradlew を .\gradlew.bat に読み替える。
 
-- `./gradlew -Ppure clean check` で domain、cultivation、ferment の契約テストを実行する。Gradle 本体の取得後はオフラインでも実行できる。
+- `./gradlew -Ppure clean check` で domain、cultivation、ferment、vitalis の契約テストを実行する。Gradle 本体の取得後はオフラインでも実行できる。
 - `./gradlew :neoforge:build :weather:build :artisans:build :cultivation:build` で neoforge/build/libs、weather/build/libs、artisans/build/libs、cultivation/build/libs にそれぞれ JAR を生成する。
-- `./gradlew :neoforge:runClient` で Core、Weather、Artisans、Cultivation を起動する。Insight の併用試験は [Insight の手順](https://github.com/xpotato-mc/principia-insight#readme) を参照。Core は 0.1.4-dev、Weather は 0.1.1-dev、Artisans は 0.1.6-dev、Cultivation は 0.1.3-dev。Insight は対応するベータ版を使用する。
+- `./gradlew :neoforge:runClient` で Core、Weather、Artisans、Cultivation を起動する。Insight の併用試験は [Insight の手順](https://github.com/xpotato-mc/principia-insight#readme) を参照。Core は 0.1.5-dev、Weather は 0.1.2-dev、Artisans は 0.1.7-dev、Cultivation は 0.1.4-dev。Insight は対応するベータ版を使用する。
 
 ### 他のプロジェクトから利用する
 
-- Java 21 だけで物性を扱う場合は [Material Lib](https://github.com/xpotato-mc/material-lib) で `./gradlew publish` を実行し、`dev.xpotato.mc:materials:0.1.4-dev` を参照する。Minecraft は不要。Lib を mods に入れる必要はない。
-- NeoForge 21.1.268 で加工や保存も使う場合は `./gradlew :neoforge:publish` を実行し、`dev.xpotato.mc:core-neoforge-1.21.1:0.1.4-dev` を参照する。利用側で NeoForge を設定し、実行時には Core を導入する。Artisans と Insight は任意。Core は Lib を含むので、Lib の重複同梱を避ける。
+- Java 21 だけで物性を扱う場合は [Material Lib](https://github.com/xpotato-mc/material-lib) で `./gradlew publish` を実行し、`dev.xpotato.mc:materials:0.1.5-dev` を参照する。Minecraft は不要。Lib を mods に入れる必要はない。
+- NeoForge 21.1.268 で加工や保存も使う場合は `./gradlew :neoforge:publish` を実行し、`dev.xpotato.mc:core-neoforge-1.21.1:0.1.5-dev` を参照する。利用側で NeoForge を設定し、実行時には Core を導入する。Artisans と Insight は任意。Core は Lib を含むので、Lib の重複同梱を避ける。
 - 出力先は build/maven。CI の xpotato-maven も同じ構造で、展開先を Maven リポジトリに指定できる。常設レジストリへの公開は行わない。
 - `./gradlew -p examples/consumer run` で、発行したものを別プロジェクトから検証する。
 
@@ -68,7 +68,7 @@ Minecraft 1.21.1、NeoForge 21.1.268 で遊ぶ場合、クライアントとサ�
 
 1. 作業台の左右の列を板材で埋め、中央に棒、下段中央に銅インゴットを置く。
 2. 設置した製紙槽を水入りバケツで右クリックする。空バケツが戻る。
-3. 通常のサトウキビを3本以上持って右クリックする。3本を使い、水晒し100 tick、乾燥200 tick の順に進む。20 TPS なら合計15秒。所要時間と必要数は調整用の初期値。
+3. 通常のサトウキビを3本以上持って右クリックする。3本を使い、水晒し100 tick、乾燥160〜200 tick の順に進む。20 TPS なら合計13〜15秒。温暖で乾燥した外気で短縮し、旧仕込みは合計15秒を維持する。所要時間と必要数は調整用の初期値。
 4. 白い紙が見えたら素手で右クリックして晒し紙3枚を受け取る。通常の紙を使うレシピにも消費されるので注意。
 
 途中で素手を使うと一時停止、もう一度で再開。稼働中の tick だけを数え、強制ロードや経過時間の加算は行わない。通常の撤去時は加工途中ならサトウキビ、完成後なら晒し紙を落とす。水は戻らない。保存形式が未知の場合は操作とプレイヤーによる採掘を拒否する。爆発やコマンドによる撤去では保護できないため、対応版で開く。異常終了時の巻き戻りは保証しない。
@@ -163,7 +163,7 @@ MetalPort はサーバー側で設備専用の3枠を即時更新する。端数
 
 ## 地下資源の先行登録
 
-[設計版 3e5790e の資源表](https://github.com/xpotato-mc/design/blob/3e5790e/resources/catalog.csv)の新規天然資源35候補のうち、スズとリン鉱石の通常岩、深層岩、原鉱を登録した。クリエイティブの天然ブロックと材料で確認できる。石のツルハシ以上で原鉱、シルクタッチなら鉱石ブロックを取得する。幸運は原鉱のみに適用する。天然生成と既存チャンクの変更は行わない。
+[設計版 3e5790e の資源表](https://github.com/xpotato-mc/design/blob/3e5790e/resources/catalog.csv)の新規天然資源35候補のうち、スズとリン鉱石の通常岩、深層岩、原鉱を登録した。クリエイティブの天然ブロックと材料で確認できる。石のツルハシ以上で原鉱、シルクタッチなら鉱石ブロックを取得する。幸運は原鉱のみに適用する。新規チャンクで自然生成する。生成済みチャンクの再生成は行わない。
 
 設計上の `phosphate_rock` はゲーム内で `xpotato_core:phosphate_ore`、`xpotato_core:deepslate_phosphate_ore`、`xpotato_core:raw_phosphate` を使う。両鉱種とも `c:ores` と `c:raw_materials` の対応するタグを提供する。
 
@@ -187,6 +187,16 @@ MetalPort はサーバー側で設備専用の3枠を即時更新する。端数
 
 Node.js 22 以降で `node tools/ore_textures.mjs --check` を実行すると、35種の配置マスクの重複と画像の一致を検査する。`--export` は既存6組を資産ディレクトリ、残り29組を build/ore-candidates に書き出す。未採用の29組は配布JARに含めない。
 
-Material Lib 0.1.4-dev は14素材の比熱・熱伝導率、湿り空気の密度計算、単体16元素の密度と融点を提供する。含有元素から鉱石そのものの物性を推定する処理は含まない。
+Material Lib 0.1.5-dev は14素材の比熱・熱伝導率、湿り空気の密度計算、単体16元素の密度と融点を提供する。含有元素から鉱石そのものの物性を推定する処理は含まない。
 
 熱交換は `HeatExchange.tick` で有限の二物体を1 tick ずつ扱う。熱容量は質量と比熱の積。熱コンダクタンスと温度差から移動量を求め、平衡温度で止める。どちらかが停止中なら移動量はゼロ。接触順と両側の一括更新は呼び出す設備が担当する。相変化やワールド全体の熱拡散は扱わない。
+
+### 鉱石の生成と他MODとの調整
+
+スズは Y −16〜96 で山岳と吹きさらしの丘、リン鉱石は Y 24〜80 で海岸・海洋・河川に多く分布する。地上バイオームで各1回、対象地域でさらに2回配置を試す。試行数は試作値。鉱脈は通常岩と深層岩の置換対象タグに限定する。除外するバイオームは xpotato_core:no_geology に追加する。
+
+Core の生成が既定で有効。他MODの設定は変更しない。外部の供給元を優先する場合は CI の optional-geology-overrides から disable-core-tin.zip または disable-core-phosphate.zip を取り出し、ワールドのデータパックとして有効化してから新しい地域を生成する。外部MOD未導入の場合は対象鉱種が生成されなくなる。
+
+### 計器と生活モデル
+
+Weather の温湿度計・風向風速計・暦は手に持って使用する。地域の外気を示し、室温や炉の温度は測定しない。Vitalis は独立した計算試作のみ。ニンジンの可食部の水分、食後の産熱、濡れや発汗を検証する。各種係数はゲーム用の仮値で、プレイヤーへの適用や追加の JAR はない。

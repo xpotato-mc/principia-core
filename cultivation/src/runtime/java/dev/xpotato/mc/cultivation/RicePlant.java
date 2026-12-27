@@ -81,10 +81,17 @@ public final class RicePlant extends Block {
                 || level.getRawBrightness(pos,0)<9 || !CommonHooks.canCropGrow(level,pos,state,true)
                 || level.getBlockState(pos)!=state) return;
         var crop=Crop.restore(STAGES[age/4],age%4);
-        crop.apply(Crop.Site.WET_PADDY,Crop.Event.GROWTH_SUCCESS);
+        // Read the soil again only on establishment. A vetoed, stale or dry tick uses no dose.
+        var bed=pos.below();
+        var soil=age==0 ? level.getBlockState(bed) : null;
+        boolean fed=soil!=null && soil.is(CultivationMod.FIELD.get()) && soil.getValue(PaddySoil.COMPOSTED);
+        int steps=crop.growIrrigatedRice(fed);
         boolean transition=crop.stage()!=STAGES[age/4];
         int flags=transition ? Block.UPDATE_ALL : Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_NONE;
-        if (level.setBlock(pos,state.setValue(AGE,age+1),flags)) CommonHooks.fireCropGrowPost(level,pos,state);
+        if (!level.setBlock(pos,state.setValue(AGE,age+steps),flags)) return;
+        if (fed && level.getBlockState(bed)==soil)
+            level.setBlock(bed,soil.setValue(PaddySoil.COMPOSTED,false),Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        CommonHooks.fireCropGrowPost(level,pos,state);
     }
 
     @Override protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,

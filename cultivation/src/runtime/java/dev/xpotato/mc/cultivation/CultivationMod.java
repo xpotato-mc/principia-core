@@ -23,8 +23,9 @@ public final class CultivationMod {
             BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().noOcclusion()
                     .sound(SoundType.GRASS).instabreak().randomTicks().pushReaction(PushReaction.DESTROY)));
 
-    public static final Supplier<net.minecraft.world.level.block.Block> FIELD = BLOCKS.registerSimpleBlock("paddy_soil",
-            BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).sound(SoundType.MUD).strength(.6f));
+    public static final Supplier<net.minecraft.world.item.Item> COMPOST = ITEMS.registerSimpleItem("compost");
+    public static final Supplier<PaddySoil> FIELD = BLOCKS.register("paddy_soil", () -> new PaddySoil(
+            BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).sound(SoundType.MUD).strength(.6f)));
     public static final Supplier<RicePlant> PADDY = BLOCKS.register("paddy", () -> new RicePlant(
             BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().noOcclusion()
                     .sound(SoundType.CROP).instabreak().randomTicks().pushReaction(PushReaction.DESTROY)));
@@ -39,6 +40,7 @@ public final class CultivationMod {
             if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
                 event.accept(CUTTING.get().asItem());
                 event.accept(FIELD.get().asItem());
+                event.accept(COMPOST.get());
                 event.accept(PADDY.get().asItem());
             }
         });
@@ -51,6 +53,8 @@ public final class CultivationMod {
         NeoForge.EVENT_BUS.addListener((ItemTooltipEvent event) -> {
             if (event.getItemStack().is(PADDY.get().asItem()) || event.getItemStack().is(FIELD.get().asItem()))
                 event.getToolTip().add(Component.translatable("cultivation.rice.plant"));
+            if (event.getItemStack().is(COMPOST.get()) || event.getItemStack().is(FIELD.get().asItem()))
+                event.getToolTip().add(Component.translatable("cultivation.compost.help"));
             if (event.getItemStack().is(CUTTING.get().asItem()))
                 event.getToolTip().add(Component.translatable("cultivation.cane.plant"));
         });

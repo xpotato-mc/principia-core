@@ -77,6 +77,15 @@ public final class Crop {
         return Effect.NONE;
     }
 
+    /** Called once after irrigation, light and growth hooks pass. Only the first success can use compost. */
+    int growIrrigatedRice(boolean composted) {
+        if (stage!=Stage.SEEDLING && stage!=Stage.TILLERING && stage!=Stage.HEADING)
+            throw new IllegalStateException("Expected a growing rice plant");
+        int steps=composted && stage==Stage.SEEDLING && progress==0 ? 3 : 1;
+        for (int i=0;i<steps;i++) apply(Site.WET_PADDY,Event.GROWTH_SUCCESS);
+        return steps;
+    }
+
     private Effect remove(Effect effect) {
         stage = Stage.REMOVED;
         progress = 0;

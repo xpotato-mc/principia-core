@@ -14,5 +14,10 @@
   "cultivation.rice.ripe": "Ripe. Break to harvest three grains.",
   "cultivation.rice.wait": "Waiting for the adjacent area",
   "cultivation.rice.dry": "Restore water beside the soil to resume growth.",
-  "cultivation.rice.dark": "Growth requires light level 9 or higher."
+  "cultivation.rice.dark": "Growth requires light level 9 or higher.",
+  "item.principia_cultivation.compost": "Compost",
+  "cultivation.compost.help": "Apply once to bare paddy soil before planting for faster seedling growth.",
+  "cultivation.compost.already": "This soil already has compost.",
+  "cultivation.compost.before": "Apply compost before planting.",
+  "cultivation.compost.applied": "Compost applied. Irrigate the soil and plant unhusked rice."
 }

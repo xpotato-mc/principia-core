@@ -21,6 +21,11 @@ jobs:
           node-version: 24
       - run: node tools/ore_textures.mjs --check
       - run: python3 tools/check_textures.py
+      - run: python3 tools/ore_generation.py --check --packs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: optional-geology-overrides
+          path: build/geology/*.zip
       - run: ./gradlew --no-daemon -Ppure clean check
   neoforge:
     runs-on: ubuntu-latest

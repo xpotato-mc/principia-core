@@ -2,6 +2,9 @@ package dev.xpotato.mc.neoforge;
 
 import com.mojang.authlib.GameProfile;
 import dev.xpotato.mc.domain.Binding;
+import dev.xpotato.mc.domain.Atmosphere;
+import dev.xpotato.mc.domain.TimedJob;
+import java.util.Optional;
 import dev.xpotato.mc.paper.*;
 import java.util.UUID;
 import net.minecraft.core.*;
@@ -18,8 +21,39 @@ import net.neoforged.neoforge.gametest.*;
 @GameTestHolder("xpotato_core")
 @PrefixGameTestTemplate(false)
 public final class VatGameTests {
+    private static void drying(GameTestHelper h) {
+        var warm = Optional.of(new Atmosphere(0, 303.15, 101325, .3, 0, 0, 0));
+        var humid = Optional.of(new Atmosphere(0, 303.15, 101325, .85, 0, 0, 0));
+        var cold = Optional.of(new Atmosphere(0, 278.15, 101325, .3, 0, 0, 0));
+        for (var recipe : java.util.List.of(Vat.V1, Vat.V2)) {
+            for (var air : java.util.List.of(warm, humid, cold, Optional.<Atmosphere>empty())) {
+                var run = new TimedJob(recipe);
+                int ticks = 0, probes = 0;
+                while (run.phase() != TimedJob.Phase.READY && ticks < 301) {
+                    if (VatDrying.due(run)) probes++;
+                    if (ticks == 100) {
+                        h.assertTrue(run.elapsed() == 100, "soaking time");
+                        run.togglePause();
+                        h.assertTrue(!VatDrying.advance(run, true, air), "paused drying");
+                        run.togglePause();
+                        h.assertTrue(!VatDrying.advance(run, false, air) && run.elapsed() == 100, "inactive drying");
+                    }
+                    VatDrying.advance(run, true, air);
+                    ticks++;
+                    if (ticks == 101) {
+                        run = new TimedJob(recipe, run.id(), run.elapsed(), run.paused());
+                        h.assertTrue(!VatDrying.due(run), "no bonus after checkpoint reload");
+                    }
+                }
+                h.assertTrue(probes == (recipe == Vat.V2 ? 8 : 0), "bounded weather reads");
+                h.assertTrue(ticks == (recipe == Vat.V2 && air.equals(warm) ? 260 : 300), "drying duration");
+            }
+        }
+    }
+
     @GameTest(templateNamespace="minecraft", template="bastion/mobs/empty", timeoutTicks=420)
     public static void vatLifecycle(GameTestHelper h) {
+        drying(h);
         var level = h.getLevel();
         var rel = new BlockPos(0, 1, 0);
         var pos = h.absolutePos(rel);
@@ -92,6 +126,7 @@ public final class VatGameTests {
             var old = level.getBlockEntity(pos);
             var saved = old.saveWithFullMetadata(level.registryAccess());
             var data = saved.getCompound("vat");
+            h.assertTrue(data.getInt("revision") == 2, "new drying recipe");
             h.assertTrue(data.getBoolean("paused") && data.getInt("elapsed") > 0, "paused in progress");
             level.setBlockEntity(BlockEntity.loadStatic(pos, level.getBlockState(pos), saved, level.registryAccess()));
             h.assertTrue(!SingleBlockPort.active(level, old), "old owner");
@@ -112,6 +147,7 @@ public final class VatGameTests {
             f.remove(0, 0);
             f.start();
             var tag = level.getBlockEntity(pos).saveWithFullMetadata(level.registryAccess());
+            tag.getCompound("vat").putInt("revision", 1);
             tag.getCompound("vat").putInt("elapsed", 299);
             level.setBlockEntity(BlockEntity.loadStatic(pos, level.getBlockState(pos), tag, level.registryAccess()));
         });
@@ -120,7 +156,7 @@ public final class VatGameTests {
             f.remove(0, 3);
             f.start();
             var future = level.getBlockEntity(pos).saveWithFullMetadata(level.registryAccess());
-            future.getCompound("vat").putInt("revision", 2);
+            future.getCompound("vat").putInt("revision", 3);
             level.setBlockEntity(BlockEntity.loadStatic(pos, level.getBlockState(pos), future, level.registryAccess()));
             f.use(new ItemStack(Items.WATER_BUCKET));
             h.assertTrue(player.getMainHandItem().is(Items.WATER_BUCKET), "unknown revision consumed input");

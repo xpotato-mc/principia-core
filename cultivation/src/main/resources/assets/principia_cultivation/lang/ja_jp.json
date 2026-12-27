@@ -14,5 +14,10 @@
   "cultivation.rice.ripe": "収穫できます。株を壊すと籾が3個取れます",
   "cultivation.rice.wait": "隣の区画の読み込み待ちです",
   "cultivation.rice.dry": "水田土の横に水を戻すと生育を再開します",
-  "cultivation.rice.dark": "生育には明るさ9以上が必要です"
+  "cultivation.rice.dark": "生育には明るさ9以上が必要です",
+  "item.principia_cultivation.compost": "堆肥",
+  "cultivation.compost.help": "田植え前に水田土へ1個施すと、苗の生育が少し早まります。",
+  "cultivation.compost.already": "この水田土にはすでに堆肥を施しています。",
+  "cultivation.compost.before": "田植え前の水田土に施してください。",
+  "cultivation.compost.applied": "堆肥を施しました。水を引いて籾を植えましょう。"
 }

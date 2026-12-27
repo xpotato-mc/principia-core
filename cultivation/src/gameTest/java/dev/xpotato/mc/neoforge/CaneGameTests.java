@@ -2,6 +2,7 @@ package dev.xpotato.mc.neoforge;
 
 import dev.xpotato.mc.cultivation.Crop;
 import dev.xpotato.mc.cultivation.RicePlant;
+import dev.xpotato.mc.cultivation.PaddySoil;
 import dev.xpotato.mc.paper.PaperMod;
 import dev.xpotato.mc.cultivation.CultivationMod;
 import net.minecraft.core.BlockPos;
@@ -115,6 +116,38 @@ public final class CaneGameTests {
             var inventory=player.getInventory();
             h.assertTrue(inventory.countItem(PaperMod.WHITE_RICE.get())==2
                     && inventory.countItem(PaperMod.BRAN.get())==1 && inventory.countItem(grain)==0,"milling balance");
+            // Use the already lit and irrigated fixture for a second planting.
+            level.setBlockAndUpdate(pos,Blocks.AIR.defaultBlockState());
+            var compost=new ItemStack(CultivationMod.COMPOST.get(),3);
+            player.setItemInHand(hand,compost);
+            var soil=level.getBlockState(bed);
+            var bedHit=new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(bed),
+                    net.minecraft.core.Direction.UP,bed,false);
+            h.assertTrue(!soil.getValue(PaddySoil.COMPOSTED) && !(soil.getBlock() instanceof BonemealableBlock),
+                    "ordinary soil");
+            soil.useItemOn(compost,level,player,hand,bedHit);
+            var enriched=level.getBlockState(bed);
+            h.assertTrue(enriched.getValue(PaddySoil.COMPOSTED) && compost.getCount()==2,"one dose");
+            enriched.useItemOn(compost,level,player,hand,bedHit);
+            soil.useItemOn(compost,level,player,hand,bedHit);
+            h.assertTrue(compost.getCount()==2,"no stacking or stale application");
+            level.setBlockAndUpdate(pos,plant);
+            level.setBlockAndUpdate(water,Blocks.STONE.defaultBlockState());
+            plant.randomTick(level,pos,level.getRandom());
+            h.assertTrue(level.getBlockState(bed)==enriched && level.getBlockState(pos)==plant,"dry retains compost");
+            level.setBlockAndUpdate(water,Blocks.WATER.defaultBlockState());
+            plant.randomTick(level,pos,level.getRandom());
+            h.assertTrue(level.getBlockState(bed)==soil && level.getBlockState(pos).getValue(RicePlant.AGE)==3,
+                    "one seedling boost on first natural growth");
+            soil.useItemOn(compost,level,player,hand,bedHit);
+            h.assertTrue(compost.getCount()==2 && level.getBlockState(bed)==soil,"no dose during growth");
+            for (int i=0;i<9;i++) level.getBlockState(pos).randomTick(level,pos,level.getRandom());
+            var harvest=Block.getDrops(level.getBlockState(pos),level,pos,null);
+            h.assertTrue(harvest.size()==1 && harvest.getFirst().is(grain) && harvest.getFirst().getCount()==3,
+                    "compost does not change yield");
+            var recipe=level.getRecipeManager().byKey(ResourceLocation.parse("principia_cultivation:compost"))
+                    .orElseThrow().value().getResultItem(level.registryAccess());
+            h.assertTrue(recipe.is(CultivationMod.COMPOST.get()) && recipe.getCount()==4,"compost recipe");
             for (String id:java.util.List.of("principia_cultivation:paddy_soil","xpotato_paper:hand_mill","xpotato_paper:toasted_rice"))
                 h.assertTrue(level.getRecipeManager().byKey(ResourceLocation.parse(id)).isPresent(),id);
             com.mojang.logging.LogUtils.getLogger().info("XP_RICE_OK");

@@ -1,6 +1,8 @@
 package dev.xpotato.mc.paper;
 
 import dev.xpotato.mc.domain.Binding;
+import dev.xpotato.mc.weather.WeatherMod;
+import java.util.Optional;
 import dev.xpotato.mc.domain.TimedJob;
 import dev.xpotato.mc.neoforge.MaterialComponents;
 import dev.xpotato.mc.neoforge.SingleBlockPort;
@@ -21,6 +23,9 @@ public final class Vat extends BlockEntity {
     // Frozen definition. Future revisions must keep this definition for existing batches.
     public static final TimedJob.Recipe V1 = new TimedJob.Recipe("xpotato_paper:wash", 1,
             "minecraft:sugar_cane", 3, Binding.WASHED_PAPER, 3, 100, 200);
+    // Same work units and output as V1. Only new batches use weather-assisted drying.
+    public static final TimedJob.Recipe V2 = new TimedJob.Recipe(V1.id(), 2,
+            V1.input(), V1.consume(), V1.output(), V1.produce(), V1.firstTicks(), V1.secondTicks());
     private boolean water;
     private TimedJob job;
     private CompoundTag unsupported;
@@ -63,8 +68,12 @@ public final class Vat extends BlockEntity {
     }
 
     static void tick(Level level, BlockPos pos, BlockState state, Vat vat) {
-        if (vat.job != null && !vat.job.paused() && level instanceof ServerLevel server
-                && vat.job.advance(SingleBlockPort.active(server, vat))) vat.sync(false);
+        var job = vat.job;
+        if (job == null || job.paused() || !(level instanceof ServerLevel server)
+                || !SingleBlockPort.active(server, vat)) return;
+        int before = job.elapsed();
+        if (VatDrying.advance(job, true, VatDrying.due(job) ? WeatherMod.sample(server, pos) : Optional.empty()))
+            vat.sync(before / 20 != job.elapsed() / 20);
     }
 
     boolean unreadable() { return unsupported != null; }
@@ -82,10 +91,10 @@ public final class Vat extends BlockEntity {
             water = true;
             if (!player.isCreative()) player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BUCKET));
         } else if (stage() == 1 && held.is(Items.SUGAR_CANE) && held.getComponentsPatch().isEmpty()
-                && held.getCount() >= V1.consume()) {
-            job = new TimedJob(V1);
+                && held.getCount() >= V2.consume()) {
+            job = new TimedJob(V2);
             water = false;
-            if (!player.isCreative()) held.shrink(V1.consume());
+            if (!player.isCreative()) held.shrink(V2.consume());
         } else if (held.isEmpty() && job != null) {
             if (job.phase() == TimedJob.Phase.READY) player.setItemInHand(InteractionHand.MAIN_HAND, release());
             else job.togglePause();
@@ -95,9 +104,11 @@ public final class Vat extends BlockEntity {
         String key = job != null && job.paused() ? "paused" : Integer.toString(stage());
         var message = Component.translatable("vat.xpotato_paper." + key, seconds);
         if (stage() == 3) {
-            dev.xpotato.mc.weather.WeatherMod.sample(server, worldPosition).ifPresent(air -> {
+            WeatherMod.sample(server, worldPosition).ifPresent(air -> {
                 String band = air.relativeHumidity() >= .8 ? "wet" : air.relativeHumidity() < .4 ? "dry" : "normal";
                 message.append(Component.translatable("vat.xpotato_paper.air." + band));
+                if (job.recipe() == V2 && !job.paused() && VatDrying.bonus(air) > 0)
+                    message.append(Component.translatable("vat.xpotato_paper.air.favorable"));
             });
         }
         player.displayClientMessage(message, true);
@@ -147,10 +158,16 @@ public final class Vat extends BlockEntity {
         else {
             if (data.size() != 7 || data.getBoolean("water") || !data.hasUUID("job")
                     || !V1.id().equals(data.getString("recipe")) || !data.contains("revision", Tag.TAG_INT)
-                    || data.getInt("revision") != V1.revision() || !data.contains("elapsed", Tag.TAG_INT)
+                    || !data.contains("elapsed", Tag.TAG_INT)
                     || !flag(data, "paused")) return;
+            var recipe = switch (data.getInt("revision")) {
+                case 1 -> V1;
+                case 2 -> V2;
+                default -> null;
+            };
+            if (recipe == null) return;
             try {
-                job = new TimedJob(V1, data.getUUID("job"), data.getInt("elapsed"), data.getBoolean("paused"));
+                job = new TimedJob(recipe, data.getUUID("job"), data.getInt("elapsed"), data.getBoolean("paused"));
             } catch (IllegalArgumentException invalid) { return; }
         }
         unsupported = null;

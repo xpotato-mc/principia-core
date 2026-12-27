@@ -84,6 +84,17 @@ public final class CropTest {
         }
         cycle(BUD_CUTTING, CANE_GROUND, new Stage[]{PLANTED, ROOTED}, 8);
         cycle(PADDY, WET_PADDY, new Stage[]{SEEDLING, TILLERING, HEADING}, 4);
-        System.out.println("Cultivation contract OK: cane 16, rice 12, single terminal effect");
+        for (boolean fertilized : new boolean[]{false,true}) {
+            Crop rice=plant(PADDY,WET_PADDY,true).orElseThrow();
+            int ticks=fertilized ? 10 : 12;
+            for (int t=0;t<ticks;t++) {
+                paused(rice, DRY_PADDY, GROWTH_SUCCESS);
+                rice=copy(rice);
+                check(rice.growIrrigatedRice(fertilized)==(t==0 && fertilized ? 3 : 1));
+            }
+            check(rice.stage()==RIPE);
+            terminal(rice,WET_PADDY,BREAK,DROP_THREE_PADDY);
+        }
+        System.out.println("Cultivation contract OK: cane 16, rice 12 or 10 with compost, single terminal effect");
     }
 }

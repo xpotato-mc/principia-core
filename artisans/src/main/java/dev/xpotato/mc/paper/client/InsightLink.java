@@ -22,12 +22,12 @@ final class InsightLink {
         InterModComms.sendTo("principia_insight","guide_v1", () -> (Function<Boolean,Screen>) ArtisansClient::guide);
         InterModComms.sendTo("principia_insight","recipe_v1", () -> (Supplier<RecipeHolder<?>>) InsightLink::preview);
         InterModComms.sendTo("principia_insight","label_v1", () -> (Supplier<Component>) () ->
-                Component.translatable("vat.xpotato_paper.process",Vat.V1.duration()/20));
+                Component.translatable("vat.xpotato_paper.process",Vat.V2.duration()/20));
     }
 
     // Display only. Never registered with the crafting manager.
     private static RecipeHolder<?> preview() {
-        var recipe = Vat.V1;
+        var recipe = Vat.V2;
         var paper = new ItemStack(Items.PAPER, recipe.produce());
         paper.set(MaterialComponents.SPEC.get(), recipe.output());
         var inputs = NonNullList.<Ingredient>create();

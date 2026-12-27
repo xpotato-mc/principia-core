@@ -19,6 +19,17 @@ public final class OreGameTests {
     @GameTest(templateNamespace="minecraft",template="bastion/mobs/empty")
     public static void pilotOres(GameTestHelper h) {
         var world=h.getLevel();
+        var registry=world.registryAccess().registryOrThrow(Registries.PLACED_FEATURE);
+        for (String id : java.util.List.of("tin_base","tin_regional","phosphate_base","phosphate_regional")) {
+            var key=ResourceLocation.parse("xpotato_core:"+id);
+            var feature=registry.get(key);
+            h.assertTrue(feature!=null,"placed feature "+id);
+            var biomes=world.registryAccess().registryOrThrow(Registries.BIOME);
+            var hills=biomes.get(net.minecraft.world.level.biome.Biomes.WINDSWEPT_HILLS);
+            var coast=biomes.get(net.minecraft.world.level.biome.Biomes.BEACH);
+            h.assertTrue(hills.getGenerationSettings().hasFeature(feature)!=id.equals("phosphate_regional"),"hill "+id);
+            h.assertTrue(coast.getGenerationSettings().hasFeature(feature)!=id.equals("tin_regional"),"coast "+id);
+        }
         var pos=h.absolutePos(new BlockPos(0,1,0));
         var tool=new ItemStack(Items.STONE_PICKAXE);
         var silk=new ItemStack(Items.DIAMOND_PICKAXE);

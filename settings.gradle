@@ -5,7 +5,7 @@ pluginManagement {
     }
 }
 rootProject.name = 'principia-core'
-include 'domain', 'cultivation', 'ferment'
+include 'domain', 'cultivation', 'ferment', 'vitalis'
 if (!providers.gradleProperty('pure').isPresent()) {
     include 'common', 'neoforge', 'weather', 'artisans'
 }
