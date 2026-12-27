@@ -83,8 +83,8 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p neoforge/build/gametest/config
-          printf '[lead]\nattemptPercent = 200\n' > neoforge/build/gametest/config/principia-ores.toml
-          export PRINCIPIA_TEST_LEAD_PERCENT=200
+          printf '[lead]\nattemptPercent = 200\n[phosphate]\nattemptPercent = 0\n' > neoforge/build/gametest/config/principia-ores.toml
+          export PRINCIPIA_TEST_LEAD_PERCENT=200 PRINCIPIA_TEST_ZERO=1
           ./gradlew --no-daemon :neoforge:runGameTestServer | tee gametest.log
           grep -F 'XP_WEATHER_OK' gametest.log
           grep -F 'XP_WIND_OK' gametest.log
@@ -95,6 +95,7 @@ jobs:
           grep -F 'XP_VAT_OK' gametest.log
           grep -F 'XP_LIGHT_OK' gametest.log
           grep -F 'XP_OVERLAP_OK' gametest.log
+          grep -F 'phosphate set to 0%' gametest.log
           grep -F 'XP_VITALIS_OK' gametest.log
           grep -F 'XP_FERMENT_OK' gametest.log
           grep -F 'XP_ORCHARD_OK' gametest.log

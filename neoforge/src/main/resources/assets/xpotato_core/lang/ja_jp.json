@@ -7,5 +7,7 @@
   "block.xpotato_core.deepslate_phosphate_ore": "深層リン鉱石",
   "item.xpotato_core.raw_lead": "鉛の原鉱",
   "block.xpotato_core.lead_ore": "鉛鉱石",
-  "block.xpotato_core.deepslate_lead_ore": "深層鉛鉱石"
+  "block.xpotato_core.deepslate_lead_ore": "深層鉛鉱石",
+  "ore.xpotato_core.zero": "[Core] %s は生成量0%%です。他MODで使用する可能性があります。探索前に principia-ores.toml を確認してください。登録 %s／生成 %s",
+  "ore.xpotato_core.audit": "%s の設定値 %s%%　登録 %s／生成 %s"
 }

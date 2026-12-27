@@ -27,6 +27,12 @@ public final class OreGameTests {
             var biomes=world.registryAccess().registryOrThrow(Registries.BIOME);
             var hills=biomes.get(net.minecraft.world.level.biome.Biomes.WINDSWEPT_HILLS);
             var coast=biomes.get(net.minecraft.world.level.biome.Biomes.BEACH);
+            if (id.startsWith("phosphate_") && System.getenv("PRINCIPIA_TEST_ZERO")!=null) {
+                h.assertTrue(OreOverlap.percent("phosphate").getAsInt()==0
+                        && !hills.getGenerationSettings().hasFeature(feature)
+                        && !coast.getGenerationSettings().hasFeature(feature),"disabled "+id);
+                continue;
+            }
             h.assertTrue(hills.getGenerationSettings().hasFeature(feature)!=id.equals("phosphate_regional"),"hill "+id);
             h.assertTrue(coast.getGenerationSettings().hasFeature(feature)!=java.util.Set.of("tin_regional","lead_regional").contains(id),"coast "+id);
         }

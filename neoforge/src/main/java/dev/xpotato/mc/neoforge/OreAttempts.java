@@ -26,6 +26,7 @@ final class OreAttempts extends RepeatingPlacement {
     final String resource;
     final int base;
     private final java.util.function.IntSupplier percent;
+    private volatile int activePercent=100;
 
     OreAttempts(String resource,int base) {
         this.resource=resource;
@@ -33,7 +34,8 @@ final class OreAttempts extends RepeatingPlacement {
         this.percent=OreOverlap.percent(resource);
     }
 
-    int percent() { return percent.getAsInt(); }
+    void freeze() { activePercent=percent.getAsInt(); }
+    int percent() { return activePercent; }
 
     static void register(IEventBus bus) { TYPES.register(bus); }
 
@@ -44,7 +46,7 @@ final class OreAttempts extends RepeatingPlacement {
     }
 
     @Override protected int count(RandomSource random,BlockPos pos) {
-        return scaled(base,percent.getAsInt(),random);
+        return scaled(base,activePercent,random);
     }
     @Override public PlacementModifierType<?> type() { return TYPE.get(); }
 }

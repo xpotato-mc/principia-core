@@ -1,6 +1,5 @@
 package dev.xpotato.mc.neoforge;
 
-import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.MapCodec;
 import java.util.*;
 import java.util.function.Supplier;
@@ -32,7 +31,7 @@ public final class OreOverlap implements BiomeModifier {
             TYPES.register("ore_overlap",()->MapCodec.unit(OreOverlap::new));
     private static final ModConfigSpec.Builder CONFIG=new ModConfigSpec.Builder();
     enum Mode { CORE_FIRST, EXTERNAL_FIRST, COEXIST, DISABLE_CORE }
-    private record Rule(String name,TagKey<Block> tag,ModConfigSpec.EnumValue<Mode> mode,
+    record Rule(String name,TagKey<Block> tag,ModConfigSpec.EnumValue<Mode> mode,
                         ModConfigSpec.ConfigValue<String> disable, ModConfigSpec.ConfigValue<String> keep,
                         ModConfigSpec.ConfigValue<String> aliases, ModConfigSpec.IntValue percent) {}
 
@@ -45,11 +44,11 @@ public final class OreOverlap implements BiomeModifier {
                 .define("keepFeatures","");
         var aliases=CONFIG.comment("Extra external ore block IDs when the common ore tag is missing.")
                 .define("extraBlocks","");
-        var percent=CONFIG.comment("Core placement attempts in percent. 100 = standard, 200 = double. Use DISABLE_CORE for zero.").defineInRange("attemptPercent",100,10,400);
+        var percent=CONFIG.comment("Core placement attempts in percent. 100 = standard, 200 = double. Zero also disables recognized external placements.").defineInRange("attemptPercent",100,0,400);
         CONFIG.pop();
         return new Rule(name,TagKey.create(Registries.BLOCK,ResourceLocation.parse("c:ores/"+name)),mode,disable,keep,aliases,percent);
     }
-    private static final List<Rule> RULES=List.of(rule("tin"),rule("phosphate"),rule("lead"));
+    static final List<Rule> RULES=List.of(rule("tin"),rule("phosphate"),rule("lead"));
 
     static java.util.function.IntSupplier percent(String id) {
         var rule=RULES.stream().filter(r->r.name.equals(id)).findFirst().orElseThrow();
@@ -59,43 +58,26 @@ public final class OreOverlap implements BiomeModifier {
     static void register(IEventBus bus, ModContainer container) {
         TYPES.register(bus);
         OreAttempts.register(bus);
+        OreWarnings.register(bus);
         container.registerConfig(ModConfig.Type.COMMON,CONFIG.build(),"principia-ores.toml");
     }
 
     @Override public MapCodec<? extends BiomeModifier> codec() { return CODEC.get(); }
 
-    record Target(String id, Set<Block> blocks, String height, int attempts100, int size) {}
+    record Target(String id, Set<Block> blocks) {}
     private final Map<PlacedFeature,Optional<Target>> cache=new IdentityHashMap<>();
     private final Set<String> reported=new HashSet<>();
 
     private static Optional<Target> inspect(String id, PlacedFeature placed) {
         var feature=placed.feature().value();
-        if (feature.feature()!=Feature.ORE || !(feature.config() instanceof OreConfiguration ore)
+        if ((feature.feature()!=Feature.ORE && feature.feature()!=Feature.SCATTERED_ORE) || !(feature.config() instanceof OreConfiguration ore)
                 || ore.targetStates.isEmpty()) return Optional.empty();
         Set<Block> blocks=new HashSet<>();
         for (var target:ore.targetStates) blocks.add(target.state.getBlock());
-        String height="";
-        int attempts100=-1;
-        boolean simple=true;
-        for (var m:placed.placement()) {
-            if (m instanceof OreAttempts own) {
-                if (attempts100!=-1) simple=false;
-                attempts100=own.base*own.percent();
-            } else if (m instanceof CountPlacement) {
-                if (attempts100!=-1) simple=false;
-                var count=PlacementModifier.CODEC.encodeStart(JsonOps.INSTANCE,m).result()
-                        .map(v->v.getAsJsonObject().get("count")).orElse(null);
-                if (count!=null && count.isJsonPrimitive()) attempts100=100*count.getAsInt();
-                else simple=false;
-            } else if (m instanceof HeightRangePlacement) {
-                if (!height.isEmpty()) return Optional.empty();
-                height=PlacementModifier.CODEC.encodeStart(JsonOps.INSTANCE,m).result().map(Object::toString).orElse("");
-            } else if (!(m instanceof InSquarePlacement || m instanceof BiomeFilter)) simple=false;
-        }
-        return Optional.of(new Target(id,Set.copyOf(blocks),height,simple ? attempts100 : -1,ore.size));
+        return Optional.of(new Target(id,Set.copyOf(blocks)));
     }
 
-    private static Set<String> ids(String csv) {
+    static Set<String> ids(String csv) {
         Set<String> result=new HashSet<>();
         if (!csv.isBlank()) for (String value:csv.split(",",-1)) {
             String id=value.trim();
@@ -114,10 +96,17 @@ public final class OreOverlap implements BiomeModifier {
             var key=holder.unwrapKey().orElse(null);
             if (key==null || key.location().getNamespace().equals("minecraft")) continue;
             String id=key.location().toString();
+            for (var modifier:holder.value().placement()) if (modifier instanceof OreAttempts attempts) attempts.freeze();
             cache.computeIfAbsent(holder.value(),p->inspect(id,p)).ifPresent(t->placed.put(id,t));
         }
         for (var rule:RULES) {
-            var remove=resolve(rule.name,placed,rule.mode.get(),ids(rule.disable.get()),ids(rule.keep.get()),ids(rule.aliases.get()));
+            var extra=ids(rule.aliases.get());
+            for (var target:placed.values()) {
+                if (!target.id.startsWith(NS+":") && target.blocks.stream().anyMatch(b->b.defaultBlockState().is(rule.tag)
+                        || extra.contains(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b).toString())))
+                    OreWarnings.placement(rule.name,target.id);
+            }
+            var remove=resolve(rule.name,placed,rule.percent.get(),rule.mode.get(),ids(rule.disable.get()),ids(rule.keep.get()),extra);
             if (!remove.isEmpty()) features.removeIf(h->h.unwrapKey().map(k->remove.contains(k.location().toString())).orElse(false));
         }
     }
@@ -127,16 +116,17 @@ public final class OreOverlap implements BiomeModifier {
         if (reported.add(message)) com.mojang.logging.LogUtils.getLogger().info(message);
     }
 
-    Set<String> resolve(String resource,Map<String,Target> placed,Mode mode,Set<String> disable,
+    Set<String> resolve(String resource,Map<String,Target> placed,int percent,Mode mode,Set<String> disable,
                                 Set<String> keep,Set<String> aliases) {
         var rule=RULES.stream().filter(r->r.name.equals(resource)).findFirst().orElseThrow();
         if (!Collections.disjoint(disable,keep))
             throw new IllegalArgumentException("Conflicting feature lists for "+rule.name+" in principia-ores.toml");
         String base=NS+":"+rule.name+"_base", regional=NS+":"+rule.name+"_regional";
         Target own=placed.getOrDefault(base,placed.get(regional));
-        if (own==null || mode==Mode.COEXIST) return Set.of();
+        boolean off=percent==0;
+        if (!off && (own==null || mode==Mode.COEXIST)) return Set.of();
         Set<String> core=Set.of(base,regional);
-        if (mode==Mode.DISABLE_CORE) return core;
+        if (!off && mode==Mode.DISABLE_CORE) return core;
         Set<String> remove=new HashSet<>();
         boolean external=false;
         for (Target candidate:placed.values()) {
@@ -144,7 +134,7 @@ public final class OreOverlap implements BiomeModifier {
             if (id.startsWith(NS+":")) continue;
             boolean any=false, all=true;
             for (Block b:candidate.blocks) {
-                boolean matches=own.blocks.contains(b) || b.defaultBlockState().is(rule.tag)
+                boolean matches=(own!=null && own.blocks.contains(b)) || b.defaultBlockState().is(rule.tag)
                         || aliases.contains(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b).toString());
                 any|=matches;
                 all&=matches;
@@ -153,23 +143,17 @@ public final class OreOverlap implements BiomeModifier {
                 if (any || disable.contains(id)) report("preserved-mixed-or-unknown",rule.name,id);
                 continue;
             }
-            if (disable.contains(id)) {
+            // Frequency, elevation and native block IDs belong to the selected provider.
+            // A higher attempt count from another mod must not create a second source.
+            if (off || disable.contains(id) || (mode==Mode.CORE_FIRST && !keep.contains(id))) {
                 remove.add(id);
-                report("manual-disable",rule.name,id);
-                continue;
-            }
-            boolean comparable=!own.height.isEmpty() && own.height.equals(candidate.height);
-            if (comparable && mode==Mode.EXTERNAL_FIRST) {
+                report(off ? "zero" : disable.contains(id) ? "manual-disable" : "auto-disable",rule.name,id);
+            } else {
                 external=true;
-                report("prefer-external",rule.name,id);
-            } else if (comparable && own.blocks.equals(candidate.blocks) && !keep.contains(id)
-                    && candidate.attempts100>0 && candidate.attempts100<=own.attempts100
-                    && candidate.size<=own.size) {
-                remove.add(id);
-                report("auto-disable",rule.name,id);
-            } else report("review",rule.name,id+" attempts*100="+candidate.attempts100+" size="+candidate.size);
+                report(mode==Mode.EXTERNAL_FIRST ? "prefer-external" : "protected",rule.name,id);
+            }
         }
-        if (external) remove.addAll(core);
+        if (off || (external && mode==Mode.EXTERNAL_FIRST)) remove.addAll(core);
         return remove;
     }
 }

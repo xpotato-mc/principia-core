@@ -7,5 +7,7 @@
   "block.xpotato_core.deepslate_phosphate_ore": "Deepslate Phosphate Ore",
   "item.xpotato_core.raw_lead": "Raw Lead",
   "block.xpotato_core.lead_ore": "Lead Ore",
-  "block.xpotato_core.deepslate_lead_ore": "Deepslate Lead Ore"
+  "block.xpotato_core.deepslate_lead_ore": "Deepslate Lead Ore",
+  "ore.xpotato_core.zero": "[Core] %s is set to 0%% but other sources exist. Check principia-ores.toml before exploring. Registered: %s / Generation: %s",
+  "ore.xpotato_core.audit": "%s configured at %s%%. Registered: %s / Generation: %s"
 }

@@ -114,9 +114,10 @@ public final class VitalisMod {
     private static boolean rain(ServerLevel level, BlockPos pos) {
         if (!level.isRaining()) return false;
         // Keep the weather query in the loaded column even on a chunk boundary.
+        // Level height is the first free Y. Check availability before the lookup.
         int x = pos.getX(), z = pos.getZ();
         var chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
-        return chunk != null && chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15) < pos.getY()
+        return chunk != null && level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) <= pos.getY()
                 && chunk.getNoiseBiome(x >> 2, pos.getY() >> 2, z >> 2).value()
                         .getPrecipitationAt(pos) == Biome.Precipitation.RAIN;
     }
