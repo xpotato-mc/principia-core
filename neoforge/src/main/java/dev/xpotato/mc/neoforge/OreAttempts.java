@@ -1,0 +1,50 @@
+package dev.xpotato.mc.neoforge;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
+import net.minecraft.world.level.levelgen.placement.RepeatingPlacement;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Scale a placement count, never ore size, fortune, or another provider's features. */
+final class OreAttempts extends RepeatingPlacement {
+    static final MapCodec<OreAttempts> CODEC=RecordCodecBuilder.mapCodec(i->i.group(
+            Codec.STRING.fieldOf("resource").forGetter((OreAttempts a)->a.resource),
+            Codec.intRange(1,16).fieldOf("count").forGetter((OreAttempts a)->a.base)
+    ).apply(i,OreAttempts::new));
+    private static final DeferredRegister<PlacementModifierType<?>> TYPES =
+            DeferredRegister.create(Registries.PLACEMENT_MODIFIER_TYPE,"xpotato_core");
+    private static final Supplier<PlacementModifierType<OreAttempts>> TYPE =
+            TYPES.register("ore_attempts",()->()->CODEC);
+
+    final String resource;
+    final int base;
+    private final java.util.function.IntSupplier percent;
+
+    OreAttempts(String resource,int base) {
+        this.resource=resource;
+        this.base=base;
+        this.percent=OreOverlap.percent(resource);
+    }
+
+    int percent() { return percent.getAsInt(); }
+
+    static void register(IEventBus bus) { TYPES.register(bus); }
+
+    static int scaled(int base,int percent,RandomSource random) {
+        int value=base*percent, fraction=value%100;
+        // Keep the original RNG sequence for every whole count, including the default.
+        return value/100+(fraction!=0 && random.nextInt(100)<fraction ? 1 : 0);
+    }
+
+    @Override protected int count(RandomSource random,BlockPos pos) {
+        return scaled(base,percent.getAsInt(),random);
+    }
+    @Override public PlacementModifierType<?> type() { return TYPE.get(); }
+}

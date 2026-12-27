@@ -34,7 +34,7 @@ public final class OreOverlap implements BiomeModifier {
     enum Mode { CORE_FIRST, EXTERNAL_FIRST, COEXIST, DISABLE_CORE }
     private record Rule(String name,TagKey<Block> tag,ModConfigSpec.EnumValue<Mode> mode,
                         ModConfigSpec.ConfigValue<String> disable, ModConfigSpec.ConfigValue<String> keep,
-                        ModConfigSpec.ConfigValue<String> aliases) {}
+                        ModConfigSpec.ConfigValue<String> aliases, ModConfigSpec.IntValue percent) {}
 
     private static Rule rule(String name) {
         CONFIG.push(name);
@@ -45,19 +45,26 @@ public final class OreOverlap implements BiomeModifier {
                 .define("keepFeatures","");
         var aliases=CONFIG.comment("Extra external ore block IDs when the common ore tag is missing.")
                 .define("extraBlocks","");
+        var percent=CONFIG.comment("Core placement attempts in percent. 100 = standard, 200 = double. Use DISABLE_CORE for zero.").defineInRange("attemptPercent",100,10,400);
         CONFIG.pop();
-        return new Rule(name,TagKey.create(Registries.BLOCK,ResourceLocation.parse("c:ores/"+name)),mode,disable,keep,aliases);
+        return new Rule(name,TagKey.create(Registries.BLOCK,ResourceLocation.parse("c:ores/"+name)),mode,disable,keep,aliases,percent);
     }
-    private static final List<Rule> RULES=List.of(rule("tin"),rule("phosphate"));
+    private static final List<Rule> RULES=List.of(rule("tin"),rule("phosphate"),rule("lead"));
+
+    static java.util.function.IntSupplier percent(String id) {
+        var rule=RULES.stream().filter(r->r.name.equals(id)).findFirst().orElseThrow();
+        return ()->rule.percent.get();
+    }
 
     static void register(IEventBus bus, ModContainer container) {
         TYPES.register(bus);
+        OreAttempts.register(bus);
         container.registerConfig(ModConfig.Type.COMMON,CONFIG.build(),"principia-ores.toml");
     }
 
     @Override public MapCodec<? extends BiomeModifier> codec() { return CODEC.get(); }
 
-    record Target(String id, Set<Block> blocks, String height) {}
+    record Target(String id, Set<Block> blocks, String height, int attempts100, int size) {}
     private final Map<PlacedFeature,Optional<Target>> cache=new IdentityHashMap<>();
     private final Set<String> reported=new HashSet<>();
 
@@ -68,13 +75,24 @@ public final class OreOverlap implements BiomeModifier {
         Set<Block> blocks=new HashSet<>();
         for (var target:ore.targetStates) blocks.add(target.state.getBlock());
         String height="";
+        int attempts100=-1;
+        boolean simple=true;
         for (var m:placed.placement()) {
-            if (m instanceof HeightRangePlacement) {
+            if (m instanceof OreAttempts own) {
+                if (attempts100!=-1) simple=false;
+                attempts100=own.base*own.percent();
+            } else if (m instanceof CountPlacement) {
+                if (attempts100!=-1) simple=false;
+                var count=PlacementModifier.CODEC.encodeStart(JsonOps.INSTANCE,m).result()
+                        .map(v->v.getAsJsonObject().get("count")).orElse(null);
+                if (count!=null && count.isJsonPrimitive()) attempts100=100*count.getAsInt();
+                else simple=false;
+            } else if (m instanceof HeightRangePlacement) {
                 if (!height.isEmpty()) return Optional.empty();
                 height=PlacementModifier.CODEC.encodeStart(JsonOps.INSTANCE,m).result().map(Object::toString).orElse("");
-            }
+            } else if (!(m instanceof InSquarePlacement || m instanceof BiomeFilter)) simple=false;
         }
-        return Optional.of(new Target(id,Set.copyOf(blocks),height));
+        return Optional.of(new Target(id,Set.copyOf(blocks),height,simple ? attempts100 : -1,ore.size));
     }
 
     private static Set<String> ids(String csv) {
@@ -144,10 +162,12 @@ public final class OreOverlap implements BiomeModifier {
             if (comparable && mode==Mode.EXTERNAL_FIRST) {
                 external=true;
                 report("prefer-external",rule.name,id);
-            } else if (comparable && own.blocks.equals(candidate.blocks) && !keep.contains(id)) {
+            } else if (comparable && own.blocks.equals(candidate.blocks) && !keep.contains(id)
+                    && candidate.attempts100>0 && candidate.attempts100<=own.attempts100
+                    && candidate.size<=own.size) {
                 remove.add(id);
                 report("auto-disable",rule.name,id);
-            } else report("review",rule.name,id);
+            } else report("review",rule.name,id+" attempts*100="+candidate.attempts100+" size="+candidate.size);
         }
         if (external) remove.addAll(core);
         return remove;

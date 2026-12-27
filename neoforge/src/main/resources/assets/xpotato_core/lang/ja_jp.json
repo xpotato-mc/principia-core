@@ -4,5 +4,8 @@
   "block.xpotato_core.deepslate_tin_ore": "深層スズ鉱石",
   "item.xpotato_core.raw_phosphate": "リンの原鉱",
   "block.xpotato_core.phosphate_ore": "リン鉱石",
-  "block.xpotato_core.deepslate_phosphate_ore": "深層リン鉱石"
+  "block.xpotato_core.deepslate_phosphate_ore": "深層リン鉱石",
+  "item.xpotato_core.raw_lead": "鉛の原鉱",
+  "block.xpotato_core.lead_ore": "鉛鉱石",
+  "block.xpotato_core.deepslate_lead_ore": "深層鉛鉱石"
 }

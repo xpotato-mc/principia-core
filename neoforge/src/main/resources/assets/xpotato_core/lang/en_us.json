@@ -4,5 +4,8 @@
   "block.xpotato_core.deepslate_tin_ore": "Deepslate Tin Ore",
   "item.xpotato_core.raw_phosphate": "Raw Phosphate",
   "block.xpotato_core.phosphate_ore": "Phosphate Ore",
-  "block.xpotato_core.deepslate_phosphate_ore": "Deepslate Phosphate Ore"
+  "block.xpotato_core.deepslate_phosphate_ore": "Deepslate Phosphate Ore",
+  "item.xpotato_core.raw_lead": "Raw Lead",
+  "block.xpotato_core.lead_ore": "Lead Ore",
+  "block.xpotato_core.deepslate_lead_ore": "Deepslate Lead Ore"
 }

@@ -164,9 +164,9 @@ MetalPort はサーバー側で設備専用の3枠を即時更新する。端数
 
 ## 地下資源の先行登録
 
-[設計版 3e5790e の資源表](https://github.com/xpotato-mc/design/blob/3e5790e/resources/catalog.csv)の新規天然資源35候補のうち、スズとリン鉱石の通常岩、深層岩、原鉱を登録した。クリエイティブの天然ブロックと材料で確認できる。石のツルハシ以上で原鉱、シルクタッチなら鉱石ブロックを取得する。幸運は原鉱のみに適用する。新規チャンクで自然生成する。生成済みチャンクの再生成は行わない。
+[設計版 3e5790e の資源表](https://github.com/xpotato-mc/design/blob/3e5790e/resources/catalog.csv)の新規天然資源35候補のうち、スズ・鉛・リン鉱石の通常岩、深層岩、原鉱を登録した。クリエイティブの天然ブロックと材料で確認できる。石のツルハシ以上で原鉱、シルクタッチなら鉱石ブロックを取得する。幸運は原鉱のみに適用する。新規チャンクで自然生成する。生成済みチャンクの再生成は行わない。
 
-設計上の `phosphate_rock` はゲーム内で `xpotato_core:phosphate_ore`、`xpotato_core:deepslate_phosphate_ore`、`xpotato_core:raw_phosphate` を使う。両鉱種とも `c:ores` と `c:raw_materials` の対応するタグを提供する。
+設計上の `phosphate_rock` はゲーム内で `xpotato_core:phosphate_ore`、`xpotato_core:deepslate_phosphate_ore`、`xpotato_core:raw_phosphate` を使う。3鉱種とも `c:ores` と `c:raw_materials` の対応するタグを提供する。
 
 ### テクスチャ候補
 
@@ -194,9 +194,9 @@ Material Lib 0.1.5-dev は14素材の比熱・熱伝導率、湿り空気の密�
 
 ### 鉱石の生成と他MODとの調整
 
-スズは Y −16〜96 で山岳と吹きさらしの丘、リン鉱石は Y 24〜80 で海岸・海洋・河川に多く分布する。地上バイオームで各1回、対象地域でさらに2回配置を試す。試行数は試作値。鉱脈は通常岩と深層岩の置換対象タグに限定する。除外するバイオームは xpotato_core:no_geology に追加する。
+スズは Y −16〜96、鉛は Y −48〜48 で山岳と吹きさらしの丘、リン鉱石は Y 24〜80 で海岸・海洋・河川に多く分布する。地上バイオームで各1回、対象地域でさらに2回配置を試す。試行数は試作値。鉱脈は通常岩と深層岩の置換対象タグに限定する。除外するバイオームは xpotato_core:no_geology に追加する。
 
-[重複の自動検出と個別設定](docs/ore-policy.md)は Core 優先が既定。他MODの設定は変更しない。外部の供給元を優先する場合は CI の optional-geology-overrides から disable-core-tin.zip または disable-core-phosphate.zip を取り出し、ワールドのデータパックとして有効化してから新しい地域を生成する。外部MOD未導入の場合は対象鉱種が生成されなくなる。
+[重複の自動検出と個別設定](docs/ore-policy.md)は Core 優先が既定。他MODの設定は変更しない。外部の供給元を優先する場合は CI の optional-geology-overrides から disable-core-tin.zip、disable-core-lead.zip または disable-core-phosphate.zip を取り出し、ワールドのデータパックとして有効化してから新しい地域を生成する。外部MOD未導入の場合は対象鉱種が生成されなくなる。
 
 ### 計器と生活モデル
 

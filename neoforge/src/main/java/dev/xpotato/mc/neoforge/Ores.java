@@ -17,7 +17,7 @@ final class Ores {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks("xpotato_core");
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems("xpotato_core");
     record Resource(Supplier<Block> stone, Supplier<Block> deep, Supplier<Item> raw) {}
-    static final List<Resource> PILOT = List.of(resource("tin"), resource("phosphate"));
+    static final List<Resource> PILOT = List.of(resource("tin"), resource("phosphate"), resource("lead"));
 
     private static Supplier<Block> ore(String id, Block base) {
         var ore = BLOCKS.register(id, () -> new Block(BlockBehaviour.Properties.ofFullCopy(base)));

@@ -14,7 +14,8 @@ def write(path, obj):
         path.write_text(content)
 
 write('tags/worldgen/biome/no_geology', {'values': []})
-profiles = {'tin':(-16,96,6,['#minecraft:is_mountain','minecraft:windswept_hills']),
+profiles = {'lead':(-48,48,5,['#minecraft:is_mountain','minecraft:windswept_hills']),
+            'tin':(-16,96,6,['#minecraft:is_mountain','minecraft:windswept_hills']),
             'phosphate':(24,80,7,['#minecraft:is_beach','#minecraft:is_ocean','#minecraft:is_river'])}
 for ore,(lo,hi,size,biomes) in profiles.items():
     targets = [{'target':{'predicate_type':'minecraft:tag_match','tag':'minecraft:'+rock+'_ore_replaceables'},
@@ -27,7 +28,7 @@ for ore,(lo,hi,size,biomes) in profiles.items():
         write('tags/worldgen/biome/'+key,{'values':['#minecraft:is_overworld'] if zone=='base' else biomes,
               'remove':['#xpotato_core:no_geology']})
         write('worldgen/placed_feature/'+key,{'feature':'xpotato_core:'+ore,'placement':[
-              {'type':'minecraft:count','count':count},{'type':'minecraft:in_square'},
+              {'type':'xpotato_core:ore_attempts','resource':ore,'count':count},{'type':'minecraft:in_square'},
               {'type':'minecraft:height_range','height':{'type':'minecraft:uniform',
               'min_inclusive':{'absolute':lo},'max_inclusive':{'absolute':hi}}},{'type':'minecraft:biome'}]})
         write('neoforge/biome_modifier/'+key,{'type':'neoforge:add_features','biomes':'#xpotato_core:'+key,

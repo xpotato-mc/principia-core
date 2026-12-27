@@ -82,6 +82,9 @@ jobs:
       - name: Run server GameTests
         run: |
           set -o pipefail
+          mkdir -p neoforge/build/gametest/config
+          printf '[lead]\nattemptPercent = 200\n' > neoforge/build/gametest/config/principia-ores.toml
+          export PRINCIPIA_TEST_LEAD_PERCENT=200
           ./gradlew --no-daemon :neoforge:runGameTestServer | tee gametest.log
           grep -F 'XP_WEATHER_OK' gametest.log
           grep -F 'XP_WIND_OK' gametest.log

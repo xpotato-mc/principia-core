@@ -2,7 +2,8 @@
   "feature": "xpotato_core:phosphate",
   "placement": [
     {
-      "type": "minecraft:count",
+      "type": "xpotato_core:ore_attempts",
+      "resource": "phosphate",
       "count": 1
     },
     {

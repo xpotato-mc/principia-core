@@ -2,7 +2,8 @@
   "feature": "xpotato_core:tin",
   "placement": [
     {
-      "type": "minecraft:count",
+      "type": "xpotato_core:ore_attempts",
+      "resource": "tin",
       "count": 2
     },
     {
