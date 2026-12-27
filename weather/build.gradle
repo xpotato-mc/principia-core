@@ -1,0 +1,35 @@
+import java.security.MessageDigest
+
+evaluationDependsOn(':neoforge')
+version = weather_version
+def overrideDir = providers.gradleProperty('weatherDir')
+def dest = layout.buildDirectory.dir('generated/weather')
+def sources = tasks.register('weatherSources', Sync) {
+    into dest
+    if (overrideDir.isPresent()) {
+        def src = rootProject.file(overrideDir.get())
+        from(new File(src,'src/main/java')) { into 'java' }
+        from(new File(src,'src/runtime/java')) { into 'java' }
+        from(new File(src,'src/runtime/resources')) { into 'resources' }
+    } else {
+        def zip = rootProject.file("vendor/weather-${weather_version}-sources.zip")
+        def expected = weather_sha256
+        inputs.file(zip)
+        inputs.property('sha256',expected)
+        from(zipTree(zip))
+        doFirst {
+            if (MessageDigest.getInstance('SHA-256').digest(zip.bytes).encodeHex().toString() != expected)
+                throw new GradleException('Weather source checksum mismatch')
+        }
+    }
+}
+sourceSets.main.java.srcDir(dest.map { it.dir('java') })
+sourceSets.main.resources.srcDir(dest.map { it.dir('resources') })
+sourceSets.main.compileClasspath += project(':neoforge').sourceSets.main.compileClasspath + project(':domain').sourceSets.main.output
+compileJava.dependsOn sources
+processResources {
+    dependsOn sources
+    inputs.properties(modVersion: version, coreVersion: core_version)
+    filesMatching('META-INF/neoforge.mods.toml') { expand(modVersion: project.version, coreVersion: core_version) }
+}
+jar { archiveBaseName = "principia-weather-neoforge-${minecraft_version}" }

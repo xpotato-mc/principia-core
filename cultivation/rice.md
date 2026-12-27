@@ -1,6 +1,6 @@
 # 稲を育てて精米する
 
-Minecraft Java 1.21.1、NeoForge 21.1.268 向け。Cultivation 0.1.3-dev 単体で田植えから収穫まで遊べる。精米には Artisans 0.1.4-dev と Core 0.1.2-dev を追加する。
+Minecraft Java 1.21.1、NeoForge 21.1.268 向け。Cultivation 0.1.3-dev 単体で田植えから収穫まで遊べる。精米には Weather 0.1.0-dev、Artisans 0.1.5-dev と Core 0.1.3-dev を追加する。
 
 ## 最初の水田
 

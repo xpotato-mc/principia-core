@@ -93,7 +93,14 @@ public final class Vat extends BlockEntity {
         if (changed || getBlockState().getValue(VatBlock.STAGE) != stage()) sync(true);
         int seconds = job == null ? 0 : (job.recipe().duration() - job.elapsed() + 19) / 20;
         String key = job != null && job.paused() ? "paused" : Integer.toString(stage());
-        player.displayClientMessage(Component.translatable("vat.xpotato_paper." + key, seconds), true);
+        var message = Component.translatable("vat.xpotato_paper." + key, seconds);
+        if (stage() == 3) {
+            dev.xpotato.mc.weather.WeatherMod.sample(server, worldPosition).ifPresent(air -> {
+                String band = air.relativeHumidity() >= .8 ? "wet" : air.relativeHumidity() < .4 ? "dry" : "normal";
+                message.append(Component.translatable("vat.xpotato_paper.air." + band));
+            });
+        }
+        player.displayClientMessage(message, true);
     }
 
     // Drain before spawning an item or transferring it to a player. Outputs and refunds are exclusive.

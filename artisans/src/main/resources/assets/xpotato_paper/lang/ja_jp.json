@@ -1,4 +1,7 @@
 {
+  "vat.xpotato_paper.air.wet": " / 外気は多湿",
+  "vat.xpotato_paper.air.dry": " / 外気は乾燥",
+  "vat.xpotato_paper.air.normal": " / 外気は適湿",
   "block.xpotato_paper.vat": "製紙槽",
   "vat.xpotato_paper.0": "水入りバケツで水を入れる",
   "vat.xpotato_paper.1": "サトウキビを3本入れる",

@@ -32,7 +32,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew --no-daemon :neoforge:build :artisans:build :cultivation:build :neoforge:publish
+      - run: ./gradlew --no-daemon :neoforge:build :weather:build :artisans:build :cultivation:build :neoforge:publish
       - run: ./gradlew --no-daemon -p examples/consumer run
       - name: Check bundled classes and metadata
         run: |
@@ -40,9 +40,12 @@ jobs:
           for part in materials/Catalog domain/TimedJob domain/Planner domain/Binding common/Port neoforge/XpotatoCore neoforge/StackBinding neoforge/SingleBlockPort neoforge/MaterialComponents neoforge/MetalPort neoforge/MetalRecipes domain/MetalRecipe; do
             grep -Fx "dev/xpotato/mc/$part.class" entries.txt
           done
-          if grep -E '/(lighting|cultivation|ferment)/|/insight/|/neoforge/client/|PageScan.class' entries.txt; then exit 1; fi
+          if grep -E '/(weather|lighting|cultivation|ferment)/|/insight/|/neoforge/client/|PageScan.class' entries.txt; then exit 1; fi
           grep -Fx META-INF/neoforge.mods.toml entries.txt
           if grep -E '^dev/xpotato/mc/paper/|materials[.]tsv|GameTests|^data/test/|^data/c/tags/item/(ingots|glass_blocks)/' entries.txt; then exit 1; fi
+          jar tf weather/build/libs/principia-weather-*.jar > weather.txt
+          grep -Fx dev/xpotato/mc/weather/WeatherMod.class weather.txt
+          if grep -E '/(domain|materials|paper|cultivation)/' weather.txt; then exit 1; fi
           jar tf artisans/build/libs/principia-artisans-*.jar > paper.txt
           for entry in META-INF/neoforge.mods.toml dev/xpotato/mc/paper/Vat.class data/xpotato_paper/recipe/vat.json data/xpotato_paper/loot_table/blocks/vat.json assets/xpotato_paper/blockstates/vat.json assets/xpotato_paper/lang/ja_jp.json; do
             grep -Fx "$entry" paper.txt
@@ -73,6 +76,7 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew --no-daemon :neoforge:runGameTestServer | tee gametest.log
+          grep -F 'XP_WEATHER_OK' gametest.log
           grep -F 'XP_BINDING_OK' gametest.log
           grep -F 'XP_PROCESSING_OK' gametest.log
           grep -F 'XP_PERSISTENCE_OK' gametest.log
@@ -90,6 +94,7 @@ jobs:
           name: principia-neoforge-1.21.1
           path: |
             neoforge/build/libs/principia-*.jar
+            weather/build/libs/principia-*.jar
             artisans/build/libs/principia-*.jar
             cultivation/build/libs/principia-*.jar
           retention-days: 7
