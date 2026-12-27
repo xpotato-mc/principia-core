@@ -54,5 +54,12 @@
   "item.xpotato_paper.white_rice": "白米",
   "item.xpotato_paper.toasted_rice": "炒り米",
   "item.xpotato_paper.bran_and_husks": "ぬかと籾殻",
-  "mill.xpotato_paper.help": "通常の籾3個を手に持って右クリック。白米2個とぬか・籾殻1束が取れます"
+  "mill.xpotato_paper.help": "通常の籾3個を手に持って右クリック。白米2個とぬか・籾殻1束が取れます",
+  "block.xpotato_paper.water_wheel": "小型水車",
+  "mill.xpotato_paper.working": "水車で精米中 %s/%s ｜ しゃがみ＋空手で中断・回収",
+  "mill.xpotato_paper.stopped": "水車停止 %s/%s ｜ 軸と直交する流水を確認",
+  "mill.xpotato_paper.unknown": "隣の区画を待っています %s/%s",
+  "mill.xpotato_paper.ready": "精米完了 %s/%s ｜ 空の手で回収",
+  "mill.xpotato_paper.missing": "未加工の籾の回収には Cultivation が必要です",
+  "mill.xpotato_paper.wheel": "精米機の側面に設置。真下の水路は軸と直交させます"
 }

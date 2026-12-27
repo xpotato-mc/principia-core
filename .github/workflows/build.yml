@@ -79,6 +79,7 @@ jobs:
           grep -F 'XP_ORE_OK' gametest.log
           grep -F 'XP_CANE_OK' gametest.log
           grep -F 'XP_RICE_OK' gametest.log
+          grep -F 'XP_MILL_OK' gametest.log
       - uses: actions/upload-artifact@v4
         if: github.ref == 'refs/heads/main'
         with:

@@ -54,5 +54,12 @@
   "item.xpotato_paper.white_rice": "White Rice",
   "item.xpotato_paper.toasted_rice": "Toasted Rice",
   "item.xpotato_paper.bran_and_husks": "Bran and Husks",
-  "mill.xpotato_paper.help": "Use 3 plain grains of unhusked rice for 2 white rice and 1 bundle of bran and husks."
+  "mill.xpotato_paper.help": "Use 3 plain grains of unhusked rice for 2 white rice and 1 bundle of bran and husks.",
+  "block.xpotato_paper.water_wheel": "Small Water Wheel",
+  "mill.xpotato_paper.working": "Milling %s/%s | Sneak with empty hands to unload",
+  "mill.xpotato_paper.stopped": "Wheel stopped %s/%s | Check flow across the axle",
+  "mill.xpotato_paper.unknown": "Waiting for adjacent area %s/%s",
+  "mill.xpotato_paper.ready": "Finished %s/%s | Collect with an empty hand",
+  "mill.xpotato_paper.missing": "Restore Cultivation to recover unmilled rice",
+  "mill.xpotato_paper.wheel": "Mount on the side of a mill above a channel perpendicular to its axle."
 }

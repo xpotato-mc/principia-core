@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "xpotato_paper:block/water_wheel",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "xpotato_paper:block/water_wheel",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "xpotato_paper:block/water_wheel",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "xpotato_paper:block/water_wheel",
+      "y": 270
+    }
+  }
+}

@@ -39,7 +39,9 @@ public final class PaperMod {
             () -> BlockEntityType.Builder.of(Vat::new, VAT.get()).build(null));
 
     public static final Supplier<HandMill> MILL=BLOCKS.register("hand_mill",()->new HandMill(
-            BlockBehaviour.Properties.of().strength(2f).sound(SoundType.STONE)));
+            BlockBehaviour.Properties.of().strength(2f).sound(SoundType.STONE).pushReaction(PushReaction.BLOCK)));
+    public static final Supplier<WaterWheel> WHEEL=BLOCKS.register("water_wheel",()->new WaterWheel(
+            BlockBehaviour.Properties.of().strength(2f).sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.BLOCK)));
     public static final Supplier<Item> WHITE_RICE=ITEMS.registerSimpleItem("white_rice");
     public static final Supplier<Item> BRAN=ITEMS.registerSimpleItem("bran_and_husks");
     public static final Supplier<Item> TOASTED_RICE=ITEMS.register("toasted_rice",()->new Item(
@@ -52,6 +54,7 @@ public final class PaperMod {
         ITEMS.registerSimpleBlockItem("vat", VAT);
         ITEMS.registerSimpleBlockItem("press", PRESS);
         ITEMS.registerSimpleBlockItem("hand_mill",MILL);
+        ITEMS.registerSimpleBlockItem("water_wheel",WHEEL);
         BLOCKS.register(bus);
         ITEMS.register(bus);
         TYPES.register(bus);
@@ -77,6 +80,8 @@ public final class PaperMod {
 
     private static void tooltip(ItemTooltipEvent event) {
         var stack = event.getItemStack();
+        if (stack.is(WHEEL.get().asItem()))
+            event.getToolTip().add(Component.translatable("mill.xpotato_paper.wheel"));
         if (stack.is(VAT.get().asItem()))
             event.getToolTip().add(Component.translatable("vat.xpotato_paper.help"));
         if (stack.is(PRESS.get().asItem()) || stack.is(CANE_JUICE.get()))

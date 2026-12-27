@@ -32,6 +32,21 @@ public final class PressTest {
 
     public static void main(String[] args) {
         WritingTest.check();
+        for (int n=0;n<=64;n++) {
+            var run=MillRun.load(n);
+            int total=Math.min(4,n/3);
+            require(run.loads()==total);
+            for(int i=0;i<=total*5;i++) {
+                run=new MillRun(run.loads(),run.strokes());
+                require(run.advance(false)==run);
+                require(run.paddy()==3*(total-i/5) && run.rice()==2*(i/5) && run.bran()==i/5);
+                require(run.pending()==(i<total*5));
+                run=run.advance(true);
+            }
+            require(run.advance(true)==run);
+        }
+        require(Recipe.MILL.inputs().equals(Map.of(Item.PADDY,3)));
+        require(Recipe.MILL.outputs().equals(Map.of(Item.WHITE_RICE,2,Item.BRAN_AND_HUSKS,1)));
         for (var batch : PressBatch.values()) require(read(batch.id) == batch);
         require(EMPTY.id == 0 && EMPTY.start(null, 64) == EMPTY);
         verify(Input.CANE, Item.CANE, Recipe.PRESS, 1, 2);
