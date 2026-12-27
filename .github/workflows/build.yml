@@ -55,6 +55,9 @@ jobs:
             grep -Fx "assets/xpotato_paper/models/block/vat_$stage.json" paper.txt
           done
           if grep -E '^dev/xpotato/mc/(materials|domain|common|neoforge)/|GameTests' paper.txt; then exit 1; fi
+          for entry in dev/xpotato/mc/paper/WaterWheel.class assets/xpotato_paper/models/block/water_wheel.json assets/xpotato_paper/blockstates/water_wheel.json data/xpotato_paper/recipe/water_wheel.json data/xpotato_paper/loot_table/blocks/water_wheel.json; do
+            grep -Fx "$entry" paper.txt
+          done
           jar tf cultivation/build/libs/principia-cultivation-*.jar > crops.txt
           for entry in dev/xpotato/mc/cultivation/RicePlant.class data/principia_cultivation/recipe/paddy_soil.json data/principia_cultivation/loot_table/blocks/paddy.json assets/principia_cultivation/models/item/paddy.json assets/principia_cultivation/textures/item/paddy.png; do
             grep -Fx "$entry" crops.txt
@@ -80,6 +83,7 @@ jobs:
           grep -F 'XP_CANE_OK' gametest.log
           grep -F 'XP_RICE_OK' gametest.log
           grep -F 'XP_MILL_OK' gametest.log
+          grep -F 'XP_CANAL_OK' gametest.log
       - uses: actions/upload-artifact@v4
         if: github.ref == 'refs/heads/main'
         with:

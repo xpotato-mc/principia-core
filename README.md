@@ -10,7 +10,7 @@ Minecraft Java Edition 1.21.1 向けの共通基盤。設計仕様は [design](h
 |---|---|---|
 | Principia | 素材規格・加工の共通基盤 | 実装済み |
 | [Principia: Insight](https://github.com/xpotato-mc/principia-insight) | ユーティリティ | 単独導入可。検索、HUD、一括破壊、回収 |
-| Principia: Artisans | 手工業 | [手回し精米機](cultivation/rice.md)、製紙槽と[手動圧搾機](artisans/press.md)を実装済み。[筆と墨で地点を記録](artisans/writing.md) |
+| Principia: Artisans | 蒸気機関以前の手工業 | [小型水車でまとめて精米](docs/workshop-power.md)。 [手回し精米機](cultivation/rice.md)、製紙槽と[手動圧搾機](artisans/press.md)を実装済み。[筆と墨で地点を記録](artisans/writing.md) |
 | Principia: Cultivation | 農業 | [節からの増殖](cultivation/cane.md)と[水田での稲作](cultivation/rice.md) |
 | Principia: Ferment | 発酵・醸造 | 日本酒などを予定 |
 
@@ -31,7 +31,7 @@ JDK 21 を使い、リポジトリ直下で実行する。Windows では ./gradl
 
 - `./gradlew -Ppure clean check` で domain、cultivation、ferment の契約テストを実行する。Gradle 本体の取得後はオフラインでも実行できる。
 - `./gradlew :neoforge:build :artisans:build :cultivation:build` で neoforge/build/libs、artisans/build/libs、cultivation/build/libs にそれぞれ JAR を生成する。
-- `./gradlew :neoforge:runClient` で Core、Artisans、Cultivation を起動する。Insight の併用試験は [Insight の手順](https://github.com/xpotato-mc/principia-insight#readme) を参照。Core は 0.1.2-dev、Artisans と Cultivation は 0.1.3-dev。Insight は対応するベータ版を使用する。
+- `./gradlew :neoforge:runClient` で Core、Artisans、Cultivation を起動する。Insight の併用試験は [Insight の手順](https://github.com/xpotato-mc/principia-insight#readme) を参照。Core は 0.1.2-dev、Artisans は 0.1.4-dev、Cultivation は 0.1.3-dev。Insight は対応するベータ版を使用する。
 
 ### 他のプロジェクトから利用する
 
