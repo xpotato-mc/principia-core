@@ -22,7 +22,7 @@ public class DepositTest {
         return points;
     }
     public static void main(String[] args) {
-        if(ALL.size()!=41) throw new AssertionError();
+        if(ALL.size()!=42) throw new AssertionError();
         for (var e:ALL) {
             Set<P> body=new HashSet<>();
             for(int cx=-1;cx<=0;cx++) for(int cz=-1;cz<=0;cz++)

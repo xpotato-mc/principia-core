@@ -123,6 +123,9 @@
     "xpotato_core:raw_sphalerite_block",
     "xpotato_core:galena_ore",
     "xpotato_core:deepslate_galena_ore",
-    "xpotato_core:raw_galena_block"
+    "xpotato_core:raw_galena_block",
+    "xpotato_core:saltpeter_ore",
+    "xpotato_core:deepslate_saltpeter_ore",
+    "xpotato_core:raw_saltpeter_block"
   ]
 }

@@ -51,7 +51,7 @@ forms = dict(granite='VEIN',hydrothermal='VEIN',metamorphic='LENS',mafic='LENS',
              placer='BAR',weathered='CAP',polymetal='RIM',sulfide='RIM')
 names = dict(VEIN='脈状',LENS='レンズ状',POCKET='結晶塊',BED='層状',BAR='砂鉱帯',
              CAP='風化帯',RIM='周縁',STOCK='鉱染状')
-rows = ['# 地下資源41種', '', '高度は鉱体中心の範囲。規模は鉱体ごとの候補点数で、採取数は地形と母岩によって変わる。広域欄は設定100%で100チャンクあたりの平均試行数。適地では広域のほかに同じ基準の2倍を試行する。', '',
+rows = ['# 地下資源42種', '', '高度は鉱体中心の範囲（砂鉱帯・風化帯は配置点の範囲）。規模は標準配置の size または独自鉱体の候補点数で、採取数は地形と母岩によって変わる。広域欄は設定100%で100チャンクあたりの平均試行数。適地では広域のほかに同じ基準の2倍を試行する。', '',
         '山地は山岳と吹きさらしの丘、火山は追加用タグ xpotato_core:volcanic、水辺は海岸・海洋・河川を指す。広域はオーバーワールドのバイオームが対象。', '',
         '|資源|設定キー|系統|形状|Y|規模|広域|適地|','|---|---|---|---|---:|---:|---:|---|']
 for line in (root/'tools/minerals.txt').read_text().splitlines():
@@ -73,7 +73,7 @@ for line in (root/'tools/minerals.txt').read_text().splitlines():
     entries.append(f'        new Entry("{ore}", "{family}", {offset}, {weight}, {lo}, {hi}, {size}, Form.{form})')
     area = {id(mountains):'山地', id(coast):'水辺', id(igneous):'山地・火山'}.get(id(biomes),
             dict(carbonate='海岸・砂漠・平原',evaporite='荒野・砂漠',weathered='ジャングル').get(family))
-    rows.append(f'|{jp}|{ore}|{family}|{names[form] if not regular else '標準'}|{lo}〜{hi}|{size}|{weight}|{area}|')
+    rows.append(f'|{jp}|{ore}|{family}|{names[form] if not regular else "標準"}|{lo}〜{hi}|{size}|{weight}|{area}|')
     stone,deep,raw,storage = ore+'_ore','deepslate_'+ore+'_ore','raw_'+ore,'raw_'+ore+'_block'
     en = ore.replace('_',' ').title()
     name = jp.removesuffix('鉱石')
@@ -135,8 +135,8 @@ for line in (root/'tools/minerals.txt').read_text().splitlines():
                 pack.writestr('data/xpotato_core/neoforge/biome_modifier/'+ore+'_'+zone+'.json',
                               '{"type":"neoforge:none"}')
 
-assert len(entries)==41 and set(weights)==set(regions)
-assert sum(weights.values())<=910 and max(weights.values())<=200, weights
+assert len(entries)==42 and set(weights)==set(regions)
+assert sum(weights.values())<=918 and max(weights.values())<=200, weights
 for k,v in tags.items():
     assert len(v)==len(set(v))
     write(res/'data'/k,dict(replace=False,values=v))

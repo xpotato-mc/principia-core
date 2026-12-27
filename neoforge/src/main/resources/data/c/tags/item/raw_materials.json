@@ -41,6 +41,7 @@
     "xpotato_core:raw_cinnabar",
     "xpotato_core:raw_uranium",
     "xpotato_core:raw_sphalerite",
-    "xpotato_core:raw_galena"
+    "xpotato_core:raw_galena",
+    "xpotato_core:raw_saltpeter"
   ]
 }

@@ -45,5 +45,6 @@ final class MineralIndex {
         new Entry("cinnabar", "hydrothermal", 82, 4, -18, 66, 4, Form.VEIN),
         new Entry("uranium", "sediment", 23, 3, -42, 18, 5, Form.LENS),
         new Entry("sphalerite", "polymetal", 0, 5, -32, 52, 5, Form.STOCK),
-        new Entry("galena", "polymetal", 0, 5, -32, 52, 4, Form.RIM));
+        new Entry("galena", "polymetal", 0, 5, -32, 52, 4, Form.RIM),
+        new Entry("saltpeter", "evaporite", 78, 8, 30, 80, 6, Form.BED));
 }

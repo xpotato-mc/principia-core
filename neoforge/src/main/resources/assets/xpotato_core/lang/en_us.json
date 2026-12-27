@@ -164,5 +164,9 @@
   "item.xpotato_core.raw_galena": "Raw Galena",
   "block.xpotato_core.raw_galena_block": "Block of Raw Galena",
   "block.xpotato_core.galena_ore": "Galena Ore",
-  "block.xpotato_core.deepslate_galena_ore": "Deepslate Galena Ore"
+  "block.xpotato_core.deepslate_galena_ore": "Deepslate Galena Ore",
+  "item.xpotato_core.raw_saltpeter": "Raw Saltpeter",
+  "block.xpotato_core.raw_saltpeter_block": "Block of Raw Saltpeter",
+  "block.xpotato_core.saltpeter_ore": "Saltpeter Ore",
+  "block.xpotato_core.deepslate_saltpeter_ore": "Deepslate Saltpeter Ore"
 }

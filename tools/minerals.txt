@@ -39,3 +39,4 @@ cinnabar 辰砂 blade eb3826 hydrothermal -18 66 4 4
 uranium ウラン鉱石 split 394b3e sediment -42 18 5 3
 sphalerite 閃亜鉛鉱 split 975726 polymetal -32 52 5 5
 galena 方鉛鉱 cube 7b8fa4 polymetal -32 52 4 5
+saltpeter 硝石 prism ccded1 evaporite 30 80 6 8

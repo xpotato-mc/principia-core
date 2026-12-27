@@ -1,0 +1,14 @@
+{
+  "feature": "xpotato_core:saltpeter",
+  "placement": [
+    {
+      "type": "xpotato_core:ore_attempts",
+      "resource": "saltpeter",
+      "count": 2,
+      "shaped": true
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

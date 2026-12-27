@@ -82,6 +82,8 @@
     "xpotato_core:sphalerite_ore",
     "xpotato_core:deepslate_sphalerite_ore",
     "xpotato_core:galena_ore",
-    "xpotato_core:deepslate_galena_ore"
+    "xpotato_core:deepslate_galena_ore",
+    "xpotato_core:saltpeter_ore",
+    "xpotato_core:deepslate_saltpeter_ore"
   ]
 }

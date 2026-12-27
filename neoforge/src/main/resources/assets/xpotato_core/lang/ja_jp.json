@@ -164,5 +164,9 @@
   "item.xpotato_core.raw_galena": "方鉛鉱の原鉱",
   "block.xpotato_core.raw_galena_block": "方鉛鉱の原鉱ブロック",
   "block.xpotato_core.galena_ore": "方鉛鉱",
-  "block.xpotato_core.deepslate_galena_ore": "深層方鉛鉱"
+  "block.xpotato_core.deepslate_galena_ore": "深層方鉛鉱",
+  "item.xpotato_core.raw_saltpeter": "硝石の原鉱",
+  "block.xpotato_core.raw_saltpeter_block": "硝石の原鉱ブロック",
+  "block.xpotato_core.saltpeter_ore": "硝石",
+  "block.xpotato_core.deepslate_saltpeter_ore": "深層硝石"
 }

@@ -35,8 +35,12 @@ with ZipFile(jar) as z:
         assert pack['pattern']==['###']*3 and pack['key']['#']==dict(item=ns+raw)
         assert pack['result']==dict(id=ns+storage) and unpack['ingredients']==[dict(item=ns+storage)]
         assert unpack['result']==dict(id=ns+raw,count=9)
+        tags = set(read("data/c/tags/block/ores/"+ore)["values"])
+        assert tags=={ns+ore+"_ore",ns+"deepslate_"+ore+"_ore"}
+        if ore in ("zinc","lead","potash","saltpeter","sphalerite","galena"):
+            assert read("data/c/tags/item/raw_materials/"+ore)["values"]==[ns+raw]
         for zone in ['_base','_regional']:
             cfg = read(data+'worldgen/placed_feature/'+ore+zone)
             assert cfg['feature']==ns+ore and cfg['placement'][0]['resource']==ore
-    assert len(images)==164
-print('Checked 164 distinct mineral sprites and models, 82 recipes and 82 placements')
+    assert len(images)==168
+print('Checked 168 distinct mineral sprites and models, 84 recipes and 84 placements')
