@@ -19,5 +19,11 @@
   "cultivation.compost.help": "田植え前に水田土へ1個施すと、苗の生育が少し早まります。",
   "cultivation.compost.already": "この水田土にはすでに堆肥を施しています。",
   "cultivation.compost.before": "田植え前の水田土に施してください。",
-  "cultivation.compost.applied": "堆肥を施しました。水を引いて籾を植えましょう。"
+  "cultivation.compost.applied": "堆肥を施しました。水を引いて籾を植えましょう。",
+  "block.principia_cultivation.dwarf_apple_tree": "矮性リンゴの苗木",
+  "cultivation.apple.plant": "土に植えて上を1マス空けます。赤い実を素手で右クリックして収穫します。",
+  "cultivation.apple.space": "木の上を1マス空けると生育を再開します。",
+  "cultivation.apple.dark": "リンゴの生育には明るさ9以上が必要です。",
+  "cultivation.apple.growing": "枝葉が育っています。",
+  "cultivation.apple.bloom": "開花しました。実が赤くなるまで待ちましょう。"
 }

@@ -1,0 +1,43 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "principia_cultivation:block/dwarf_apple_sapling"
+    },
+    "age=1": {
+      "model": "principia_cultivation:block/dwarf_apple_sapling"
+    },
+    "age=2": {
+      "model": "principia_cultivation:block/dwarf_apple_sapling"
+    },
+    "age=3": {
+      "model": "principia_cultivation:block/dwarf_apple_sapling"
+    },
+    "age=4": {
+      "model": "principia_cultivation:block/dwarf_apple_tree"
+    },
+    "age=5": {
+      "model": "principia_cultivation:block/dwarf_apple_tree"
+    },
+    "age=6": {
+      "model": "principia_cultivation:block/dwarf_apple_tree"
+    },
+    "age=7": {
+      "model": "principia_cultivation:block/dwarf_apple_tree"
+    },
+    "age=8": {
+      "model": "principia_cultivation:block/dwarf_apple_bloom"
+    },
+    "age=9": {
+      "model": "principia_cultivation:block/dwarf_apple_bloom"
+    },
+    "age=10": {
+      "model": "principia_cultivation:block/dwarf_apple_bloom"
+    },
+    "age=11": {
+      "model": "principia_cultivation:block/dwarf_apple_bloom"
+    },
+    "age=12": {
+      "model": "principia_cultivation:block/dwarf_apple_ripe"
+    }
+  }
+}

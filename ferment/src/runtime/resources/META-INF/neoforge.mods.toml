@@ -1,0 +1,38 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="principia_ferment"
+version="${modVersion}"
+displayName="Principia: Ferment"
+description="Turn molasses from the Artisans press into a fermented base."
+[[dependencies.principia_ferment]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.268,21.2)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.principia_ferment]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+[[dependencies.principia_ferment]]
+modId="xpotato_core"
+type="required"
+versionRange="[${coreVersion}]"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.principia_ferment]]
+modId="principia_weather"
+type="required"
+versionRange="[${weatherVersion}]"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.principia_ferment]]
+modId="xpotato_paper"
+type="required"
+versionRange="[${artisansVersion}]"
+ordering="AFTER"
+side="BOTH"

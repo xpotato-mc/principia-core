@@ -1,3 +1,4 @@
+version = ferment_version
 sourceSets {
     contract {
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
@@ -10,3 +11,17 @@ tasks.register('contractTest', JavaExec) {
     mainClass = 'dev.xpotato.mc.ferment.BatchTest'
 }
 check.dependsOn contractTest
+
+if (!providers.gradleProperty('pure').isPresent()) {
+    evaluationDependsOn(':neoforge')
+    evaluationDependsOn(':weather')
+    sourceSets.main.java.srcDir 'src/runtime/java'
+    sourceSets.main.resources.srcDir 'src/runtime/resources'
+    sourceSets.main.compileClasspath += project(':neoforge').sourceSets.main.compileClasspath + project(':weather').sourceSets.main.output
+    def versions = [modVersion: project.version, coreVersion: core_version, weatherVersion: weather_version, artisansVersion: artisans_version]
+    processResources {
+        inputs.properties(versions)
+        filesMatching('META-INF/neoforge.mods.toml') { expand(versions) }
+    }
+    jar { archiveBaseName = "principia-${project.name}-neoforge-${minecraft_version}" }
+}

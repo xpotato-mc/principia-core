@@ -1,0 +1,10 @@
+{
+  "block.principia_ferment.cask": "Fermentation Cask",
+  "item.principia_ferment.yeast": "Yeast",
+  "item.principia_ferment.molasses_mash": "Molasses Mash",
+  "item.principia_ferment.fermented_base": "Fermented Molasses Base",
+  "cask.principia_ferment.empty": "Use molasses mash to start a batch",
+  "cask.principia_ferment.working": "Fermenting · about %s s left",
+  "cask.principia_ferment.ready": "Ready · collect with an empty hand",
+  "cask.principia_ferment.wait": "Wait a moment before loading the replacement cask"
+}

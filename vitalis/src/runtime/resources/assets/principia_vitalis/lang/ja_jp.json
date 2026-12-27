@@ -1,0 +1,10 @@
+{
+  "preview.principia_vitalis.help": "体感の試算はオフです。/vitalis on で開始します。",
+  "preview.principia_vitalis.on": "体感の試算を表示します。体力や空腹度には影響しません。/vitalis off で終了します。",
+  "preview.principia_vitalis.off": "体感の試算を終了し、記録を消去しました。",
+  "preview.principia_vitalis.paused": "現在地では体感の試算を一時停止しています。",
+  "preview.principia_vitalis.status": "試算　%s ｜ 水分 %s%% ｜ 濡れ %s%%",
+  "preview.principia_vitalis.warm": "暑い",
+  "preview.principia_vitalis.cold": "寒い",
+  "preview.principia_vitalis.neutral": "快適"
+}

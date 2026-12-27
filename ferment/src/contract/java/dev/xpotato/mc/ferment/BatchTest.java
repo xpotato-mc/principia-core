@@ -78,7 +78,25 @@ public final class BatchTest {
         check(machine.dismantle().isEmpty() && !machine.tick(true));
     }
 
+    private static void cask() {
+        check(FERMENT_MOLASSES.inputs().equals(Map.of(MOLASSES,1,WATER,1,YEAST,1)));
+        var b = new Batch();
+        FERMENT_MOLASSES.inputs().forEach(b::deposit);
+        check(b.reserve(FERMENT_MOLASSES));
+        check(CaskCycle.step(0,true)==0);
+        int stage=1;
+        for (; stage < CaskCycle.READY; stage=CaskCycle.step(stage,true)) {
+            check(CaskCycle.step(stage,false)==stage);
+            check(b.phase()==PROCESSING);
+            check(Batch.restore(b.snapshot()).dismantle().equals(FERMENT_MOLASSES.inputs()));
+            for (int i=0; i<CaskCycle.INTERVAL; i++) check(b.tick(true));
+        }
+        check(b.phase()==READY && CaskCycle.step(stage,true)==stage);
+        check(b.dismantle().equals(Map.of(BASE,1)));
+    }
+
     public static void main(String[] args) {
+        cask();
         var b = new Batch();
         FERMENT_MOLASSES.inputs().forEach(b::deposit);
         check(b.reserve(FERMENT_MOLASSES) && b.tick(true));

@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "ingredient": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "xpotato_paper:molasses"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "principia_ferment:molasses_mash"
+    ]
+  }
+}

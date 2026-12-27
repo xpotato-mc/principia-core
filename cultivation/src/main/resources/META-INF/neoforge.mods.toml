@@ -5,7 +5,7 @@ license="All Rights Reserved"
 modId="principia_cultivation"
 version="${modVersion}"
 displayName="Principia: Cultivation"
-description="Grow rice on irrigated paddy soil and propagate sugar cane from cuttings."
+description="Grow rice on irrigated paddy soil, propagate sugar cane from cuttings and harvest dwarf apple trees."
 [[dependencies.principia_cultivation]]
 modId="neoforge"
 type="required"

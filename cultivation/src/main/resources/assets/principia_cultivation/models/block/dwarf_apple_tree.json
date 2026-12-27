@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "#canopy",
+    "wood": "minecraft:block/oak_log",
+    "canopy": "minecraft:block/azalea_leaves",
+    "fruit": "minecraft:block/red_wool"
+  },
+  "elements": [
+    {"from": [6, 0, 6], "to": [10, 11, 10], "faces": {"north": {"texture": "#wood"}, "east": {"texture": "#wood"}, "west": {"texture": "#wood"}, "south": {"texture": "#wood"}, "up": {"texture": "#wood"}, "down": {"texture": "#wood"}}},
+    {"from": [2, 6, 2], "to": [14, 13, 14], "faces": {"north": {"texture": "#canopy"}, "east": {"texture": "#canopy"}, "west": {"texture": "#canopy"}, "south": {"texture": "#canopy"}, "up": {"texture": "#canopy"}, "down": {"texture": "#canopy"}}},
+    {"from": [4, 13, 4], "to": [12, 16, 12], "faces": {"north": {"texture": "#canopy"}, "east": {"texture": "#canopy"}, "west": {"texture": "#canopy"}, "south": {"texture": "#canopy"}, "up": {"texture": "#canopy"}, "down": {"texture": "#canopy"}}}
+  ]
+}

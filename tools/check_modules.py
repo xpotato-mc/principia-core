@@ -7,6 +7,8 @@ modules = {
     "neoforge": ("xpotato_core", set()),
     "weather": ("principia_weather", {"xpotato_core"}),
     "artisans": ("xpotato_paper", {"xpotato_core", "principia_weather"}),
+    "vitalis": ("principia_vitalis", {"xpotato_core", "principia_weather"}),
+    "ferment": ("principia_ferment", {"xpotato_core", "principia_weather", "xpotato_paper"}),
     "cultivation": ("principia_cultivation", set()),
 }
 versions = {}

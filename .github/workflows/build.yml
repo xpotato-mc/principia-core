@@ -37,7 +37,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew --no-daemon :neoforge:build :weather:build :artisans:build :cultivation:build :neoforge:publish
+      - run: ./gradlew --no-daemon :neoforge:build :weather:build :artisans:build :cultivation:build :ferment:build :vitalis:build :neoforge:publish
       - run: ./gradlew --no-daemon -p examples/consumer run
       - name: Check bundled classes and metadata
         run: |
@@ -91,6 +91,10 @@ jobs:
           grep -F 'XP_YIELD_OK' gametest.log
           grep -F 'XP_VAT_OK' gametest.log
           grep -F 'XP_LIGHT_OK' gametest.log
+          grep -F 'XP_OVERLAP_OK' gametest.log
+          grep -F 'XP_VITALIS_OK' gametest.log
+          grep -F 'XP_FERMENT_OK' gametest.log
+          grep -F 'XP_ORCHARD_OK' gametest.log
           grep -F 'XP_ORE_OK' gametest.log
           grep -F 'XP_CANE_OK' gametest.log
           grep -F 'XP_RICE_OK' gametest.log
@@ -105,6 +109,8 @@ jobs:
             weather/build/libs/principia-*.jar
             artisans/build/libs/principia-*.jar
             cultivation/build/libs/principia-*.jar
+            ferment/build/libs/principia-*.jar
+            vitalis/build/libs/principia-*.jar
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:

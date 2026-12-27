@@ -19,5 +19,11 @@
   "cultivation.compost.help": "Apply once to bare paddy soil before planting for faster seedling growth.",
   "cultivation.compost.already": "This soil already has compost.",
   "cultivation.compost.before": "Apply compost before planting.",
-  "cultivation.compost.applied": "Compost applied. Irrigate the soil and plant unhusked rice."
+  "cultivation.compost.applied": "Compost applied. Irrigate the soil and plant unhusked rice.",
+  "block.principia_cultivation.dwarf_apple_tree": "Dwarf Apple Sapling",
+  "cultivation.apple.plant": "Plant on dirt with one block free above. Use an empty hand to pick red apples.",
+  "cultivation.apple.space": "Clear one block above the tree to resume growth.",
+  "cultivation.apple.dark": "The tree needs light level 9 or higher.",
+  "cultivation.apple.growing": "Branches and leaves are growing.",
+  "cultivation.apple.bloom": "In bloom. Wait for the fruit to turn red."
 }

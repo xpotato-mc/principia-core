@@ -1,0 +1,10 @@
+{
+  "block.principia_ferment.cask": "発酵樽",
+  "item.principia_ferment.yeast": "酵母",
+  "item.principia_ferment.molasses_mash": "糖蜜の仕込み液",
+  "item.principia_ferment.fermented_base": "糖蜜の発酵液",
+  "cask.principia_ferment.empty": "糖蜜の仕込み液を手に持って使用",
+  "cask.principia_ferment.working": "発酵中・完成まで約%s秒",
+  "cask.principia_ferment.ready": "発酵完了・素手で回収",
+  "cask.principia_ferment.wait": "樽の設置直後です。少し待って再度使用してください"
+}

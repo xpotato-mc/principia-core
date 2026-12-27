@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "xpotato_paper:molasses"
+    },
+    {
+      "item": "minecraft:water_bucket"
+    },
+    {
+      "item": "principia_ferment:yeast"
+    }
+  ],
+  "result": {
+    "id": "principia_ferment:molasses_mash",
+    "count": 1
+  }
+}

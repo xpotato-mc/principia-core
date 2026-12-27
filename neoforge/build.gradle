@@ -3,9 +3,15 @@ def shared = [project(':domain'), project(':common')]
 dependencies { implementation project(':common') }
 def artisans = project(':artisans').sourceSets.main
 def climate = project(':weather').sourceSets.main
+def life = project(':vitalis').sourceSets.main
+def brew = project(':ferment').sourceSets.main
 def crops = project(':cultivation').sourceSets.main
 sourceSets {
     gameTest {
+        java.srcDir project(':vitalis').file('src/gameTest/java')
+        java.srcDir project(':ferment').file('src/gameTest/java')
+        compileClasspath += life.output + brew.output
+        runtimeClasspath += life.output + brew.output
         java.srcDir project(':cultivation').file('src/gameTest/java')
         compileClasspath += crops.output + climate.output
         runtimeClasspath += crops.output + climate.output
@@ -19,6 +25,8 @@ sourceSets {
 neoForge {
     version = neoforge_version
     mods {
+        principia_vitalis { sourceSet life }
+        principia_ferment { sourceSet brew }
         principia_weather { sourceSet climate }
         principia_cultivation { sourceSet crops }
         xpotato_paper { sourceSet artisans }
@@ -33,12 +41,12 @@ neoForge {
         }
     }
     runs {
-        client { client(); loadedMods = [neoForge.mods.xpotato_core, neoForge.mods.xpotato_paper, neoForge.mods.principia_cultivation, neoForge.mods.principia_weather] }
-        server { server(); programArgument '--nogui'; loadedMods = [neoForge.mods.xpotato_core, neoForge.mods.xpotato_paper, neoForge.mods.principia_cultivation, neoForge.mods.principia_weather] }
+        client { client(); loadedMods = [neoForge.mods.xpotato_core, neoForge.mods.xpotato_paper, neoForge.mods.principia_cultivation, neoForge.mods.principia_weather, neoForge.mods.principia_vitalis, neoForge.mods.principia_ferment] }
+        server { server(); programArgument '--nogui'; loadedMods = [neoForge.mods.xpotato_core, neoForge.mods.xpotato_paper, neoForge.mods.principia_cultivation, neoForge.mods.principia_weather, neoForge.mods.principia_vitalis, neoForge.mods.principia_ferment] }
         gameTestServer {
             type = 'gameTestServer'
             gameDirectory = file('build/gametest')
-            loadedMods = [neoForge.mods.core_tests, neoForge.mods.xpotato_paper, neoForge.mods.principia_cultivation, neoForge.mods.principia_weather]
+            loadedMods = [neoForge.mods.core_tests, neoForge.mods.xpotato_paper, neoForge.mods.principia_cultivation, neoForge.mods.principia_weather, neoForge.mods.principia_vitalis, neoForge.mods.principia_ferment]
         }
     }
 }
@@ -49,7 +57,8 @@ tasks.named('runGameTestServer') {
     doFirst { java.nio.file.Files.deleteIfExists(testLog.toPath()) }
     doLast {
         def log = testLog.getText('UTF-8')
-        if (!log.contains('XP_WIND_OK') || !log.contains('XP_WEATHER_OK') || !log.contains('XP_BINDING_OK') || !log.contains('XP_PROCESSING_OK')
+        if (!log.contains('XP_VITALIS_OK') || !log.contains('XP_FERMENT_OK') || !log.contains('XP_ORCHARD_OK')
+                || !log.contains('XP_OVERLAP_OK') || !log.contains('XP_WIND_OK') || !log.contains('XP_WEATHER_OK') || !log.contains('XP_BINDING_OK') || !log.contains('XP_PROCESSING_OK')
                 || !log.contains('XP_PERSISTENCE_OK') || !log.contains('XP_YIELD_OK')
                 || !log.contains('XP_ORE_OK') || !log.contains('XP_CANE_OK') || !log.contains('XP_RICE_OK') || !log.contains('XP_MILL_OK') || !log.contains('XP_CANAL_OK') || !log.contains('XP_LIGHT_OK') || !log.contains('XP_VAT_OK') || !log.contains('required tests passed')) {
             throw new GradleException('Missing GameTest results. See ' + testLog)

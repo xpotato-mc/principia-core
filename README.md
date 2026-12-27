@@ -12,10 +12,11 @@ Minecraft Java Edition 1.21.1 向けの共通基盤。設計仕様は [design](h
 | [Principia: Insight](https://github.com/xpotato-mc/principia-insight) | ユーティリティ | 単独導入可。検索、HUD、一括破壊、回収 |
 | [Principia: Weather](https://github.com/xpotato-mc/principia-weather) | 地域の気象と暦 | Core が必須。Artisans は Weather を必要とする。Cultivation は単独で利用可 |
 | Principia: Artisans | 蒸気機関以前の手工業 | [水車と風車でまとめて精米](docs/workshop-power.md)。 [手回し精米機](cultivation/rice.md)、製紙槽と[手動圧搾機](artisans/press.md)を実装済み。[筆と墨で地点を記録](artisans/writing.md) |
-| Principia: Cultivation | 農業 | [節からの増殖](cultivation/cane.md)と[水田での稲作](cultivation/rice.md) |
-| Principia: Ferment | 発酵・醸造 | 日本酒などを予定 |
+| Principia: Cultivation | 農業 | [節からの増殖](cultivation/cane.md)、[水田での稲作](cultivation/rice.md)、矮性リンゴ |
+| Principia: Ferment | 発酵・醸造 | [糖蜜の発酵](ferment/README.md) |
+| Principia: Vitalis | 生活 | [任意の体感表示](vitalis/README.md) |
 
-今後の分野名は Hearth（調理）、Foundry（工業）、Dynamics（機械・電気）、Arcana（魔術）、Onmyō（呪術）、Mastery（戦闘技能）、Vitalis（医学）、Celestia（天文学）とする。各分野の表示名には共通の「Principia: 」を付ける。
+今後の分野名は Hearth（調理）、Foundry（工業）、Dynamics（機械・電気）、Arcana（魔術）、Onmyō（呪術）、Mastery（戦闘技能）、Celestia（天文学）とする。各分野の表示名には共通の「Principia: 」を付ける。
 
 ### 旧ビルドからの更新
 
@@ -31,13 +32,13 @@ Artisans 0.1.7-dev には同じ配布セットの Weather と Core が必要。�
 JDK 21 を使い、リポジトリ直下で実行する。Windows では ./gradlew を .\gradlew.bat に読み替える。
 
 - `./gradlew -Ppure clean check` で domain、cultivation、ferment、vitalis の契約テストを実行する。Gradle 本体の取得後はオフラインでも実行できる。
-- `./gradlew :neoforge:build :weather:build :artisans:build :cultivation:build` で neoforge/build/libs、weather/build/libs、artisans/build/libs、cultivation/build/libs にそれぞれ JAR を生成する。
-- `./gradlew :neoforge:runClient` で Core、Weather、Artisans、Cultivation を起動する。Insight の併用試験は [Insight の手順](https://github.com/xpotato-mc/principia-insight#readme) を参照。Core は 0.1.5-dev、Weather は 0.1.2-dev、Artisans は 0.1.7-dev、Cultivation は 0.1.4-dev。Insight は対応するベータ版を使用する。
+- `./gradlew :neoforge:build :weather:build :artisans:build :cultivation:build :ferment:build :vitalis:build` で neoforge/build/libs、weather/build/libs、artisans/build/libs、cultivation/build/libs、ferment/build/libs、vitalis/build/libs にそれぞれ JAR を生成する。
+- `./gradlew :neoforge:runClient` で Core、Weather、Artisans、Cultivation、Ferment、Vitalis を起動する。Insight の併用試験は [Insight の手順](https://github.com/xpotato-mc/principia-insight#readme) を参照。Core は 0.1.6-dev、Weather は 0.1.2-dev、Artisans は 0.1.7-dev、Cultivation は 0.1.5-dev、Ferment と Vitalis は 0.1.0-dev。Insight は対応するベータ版を使用する。
 
 ### 他のプロジェクトから利用する
 
 - Java 21 だけで物性を扱う場合は [Material Lib](https://github.com/xpotato-mc/material-lib) で `./gradlew publish` を実行し、`dev.xpotato.mc:materials:0.1.5-dev` を参照する。Minecraft は不要。Lib を mods に入れる必要はない。
-- NeoForge 21.1.268 で加工や保存も使う場合は `./gradlew :neoforge:publish` を実行し、`dev.xpotato.mc:core-neoforge-1.21.1:0.1.5-dev` を参照する。利用側で NeoForge を設定し、実行時には Core を導入する。Artisans と Insight は任意。Core は Lib を含むので、Lib の重複同梱を避ける。
+- NeoForge 21.1.268 で加工や保存も使う場合は `./gradlew :neoforge:publish` を実行し、`dev.xpotato.mc:core-neoforge-1.21.1:0.1.6-dev` を参照する。利用側で NeoForge を設定し、実行時には Core を導入する。Artisans と Insight は任意。Core は Lib を含むので、Lib の重複同梱を避ける。
 - 出力先は build/maven。CI の xpotato-maven も同じ構造で、展開先を Maven リポジトリに指定できる。常設レジストリへの公開は行わない。
 - `./gradlew -p examples/consumer run` で、発行したものを別プロジェクトから検証する。
 
@@ -195,8 +196,8 @@ Material Lib 0.1.5-dev は14素材の比熱・熱伝導率、湿り空気の密�
 
 スズは Y −16〜96 で山岳と吹きさらしの丘、リン鉱石は Y 24〜80 で海岸・海洋・河川に多く分布する。地上バイオームで各1回、対象地域でさらに2回配置を試す。試行数は試作値。鉱脈は通常岩と深層岩の置換対象タグに限定する。除外するバイオームは xpotato_core:no_geology に追加する。
 
-Core の生成が既定で有効。他MODの設定は変更しない。外部の供給元を優先する場合は CI の optional-geology-overrides から disable-core-tin.zip または disable-core-phosphate.zip を取り出し、ワールドのデータパックとして有効化してから新しい地域を生成する。外部MOD未導入の場合は対象鉱種が生成されなくなる。
+[重複の自動検出と個別設定](docs/ore-policy.md)は Core 優先が既定。他MODの設定は変更しない。外部の供給元を優先する場合は CI の optional-geology-overrides から disable-core-tin.zip または disable-core-phosphate.zip を取り出し、ワールドのデータパックとして有効化してから新しい地域を生成する。外部MOD未導入の場合は対象鉱種が生成されなくなる。
 
 ### 計器と生活モデル
 
-Weather の温湿度計・風向風速計・暦は手に持って使用する。地域の外気を示し、室温や炉の温度は測定しない。Vitalis は独立した計算試作のみ。ニンジンの可食部の水分、食後の産熱、濡れや発汗を検証する。各種係数はゲーム用の仮値で、プレイヤーへの適用や追加の JAR はない。
+Weather の温湿度計・風向風速計・暦は手に持って使用する。地域の外気を示し、室温や炉の温度は測定しない。Vitalis は任意導入。`/vitalis on` で試算の表示を開始する。ダメージは与えない。

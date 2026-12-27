@@ -1,0 +1,6 @@
+{
+  "parent": "principia_cultivation:block/dwarf_apple_tree",
+  "textures": {
+    "canopy": "minecraft:block/flowering_azalea_leaves"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "preview.principia_vitalis.help": "Thermal preview is off. Start with /vitalis on.",
+  "preview.principia_vitalis.on": "Thermal preview enabled. Health and hunger are unaffected. Use /vitalis off to stop.",
+  "preview.principia_vitalis.off": "Thermal preview stopped and cleared.",
+  "preview.principia_vitalis.paused": "Thermal preview paused here.",
+  "preview.principia_vitalis.status": "Preview  %s | Water %s%% | Wetness %s%%",
+  "preview.principia_vitalis.warm": "Hot",
+  "preview.principia_vitalis.cold": "Cold",
+  "preview.principia_vitalis.neutral": "Comfortable"
+}

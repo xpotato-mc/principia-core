@@ -11,7 +11,8 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 @Mod("xpotato_core")
 public final class XpotatoCore {
-    public XpotatoCore(IEventBus modBus) {
+    public XpotatoCore(IEventBus modBus, net.neoforged.fml.ModContainer container) {
+        OreOverlap.register(modBus, container);
         MaterialComponents.register(modBus);
         Ores.register(modBus);
         modBus.addListener((net.neoforged.fml.event.lifecycle.InterModEnqueueEvent event) ->

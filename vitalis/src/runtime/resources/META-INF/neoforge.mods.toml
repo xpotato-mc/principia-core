@@ -1,0 +1,32 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="principia_vitalis"
+version="${modVersion}"
+displayName="Principia: Vitalis"
+description="Opt-in personal thermal and hydration preview."
+[[dependencies.principia_vitalis]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.268,21.2)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.principia_vitalis]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+[[dependencies.principia_vitalis]]
+modId="xpotato_core"
+type="required"
+versionRange="[${coreVersion}]"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.principia_vitalis]]
+modId="principia_weather"
+type="required"
+versionRange="[${weatherVersion}]"
+ordering="AFTER"
+side="BOTH"
