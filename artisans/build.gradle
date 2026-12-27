@@ -23,3 +23,30 @@ tasks.register('contractTest', JavaExec) {
     mainClass = 'dev.xpotato.mc.paper.PressTest'
 }
 check.dependsOn contractTest
+
+tasks.register('checkWritingResources') {
+    def assets = file('src/main/resources/assets/xpotato_paper')
+    def recipes = file('src/main/resources/data/xpotato_paper/recipe')
+    inputs.dir(assets)
+    inputs.dir(recipes)
+    doLast {
+        def json = new groovy.json.JsonSlurper()
+        def locales = ['en_us', 'ja_jp'].collect { json.parse(new File(assets, "lang/${it}.json"), 'UTF-8') }
+        assert locales[0].keySet() == locales[1].keySet()
+        locales[0].each { key, text -> assert text.count('%s') == locales[1][key].count('%s') }
+        ['help','restricted','paper','bleed','ink','full','done'].each { name ->
+            locales.each { assert it["writing.xpotato_paper.${name}"] }
+        }
+        ['writing_brush','ink','field_note'].each { name ->
+            locales.each { assert it["item.xpotato_paper.${name}"] }
+            def model = json.parse(new File(assets, "models/item/${name}.json"))
+            assert model.textures.layer0 == "xpotato_paper:item/${name}"
+            assert new File(assets, "textures/item/${name}.png").isFile()
+            if (name != 'field_note') {
+                def recipe = json.parse(new File(recipes, "${name}.json"))
+                assert recipe.result.id == "xpotato_paper:${name}"
+            }
+        }
+    }
+}
+check.dependsOn checkWritingResources

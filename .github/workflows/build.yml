@@ -28,7 +28,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew --no-daemon :neoforge:build :artisans:build :neoforge:publish
+      - run: ./gradlew --no-daemon :neoforge:build :artisans:build :cultivation:build :neoforge:publish
       - run: ./gradlew --no-daemon -p examples/consumer run
       - name: Check bundled classes and metadata
         run: |
@@ -38,7 +38,7 @@ jobs:
           done
           if grep -E '/(lighting|cultivation|ferment)/|/insight/|/neoforge/client/|PageScan.class' entries.txt; then exit 1; fi
           grep -Fx META-INF/neoforge.mods.toml entries.txt
-          if grep -E '^dev/xpotato/mc/paper/|materials[.]tsv|GameTests|^data/test/|^data/c/tags/' entries.txt; then exit 1; fi
+          if grep -E '^dev/xpotato/mc/paper/|materials[.]tsv|GameTests|^data/test/|^data/c/tags/item/(ingots|glass_blocks)/' entries.txt; then exit 1; fi
           jar tf artisans/build/libs/principia-artisans-*.jar > paper.txt
           for entry in META-INF/neoforge.mods.toml dev/xpotato/mc/paper/Vat.class data/xpotato_paper/recipe/vat.json data/xpotato_paper/loot_table/blocks/vat.json assets/xpotato_paper/blockstates/vat.json assets/xpotato_paper/lang/ja_jp.json; do
             grep -Fx "$entry" paper.txt
@@ -61,6 +61,8 @@ jobs:
           grep -F 'XP_YIELD_OK' gametest.log
           grep -F 'XP_VAT_OK' gametest.log
           grep -F 'XP_LIGHT_OK' gametest.log
+          grep -F 'XP_ORE_OK' gametest.log
+          grep -F 'XP_CANE_OK' gametest.log
       - uses: actions/upload-artifact@v4
         if: github.ref == 'refs/heads/main'
         with:
@@ -68,6 +70,7 @@ jobs:
           path: |
             neoforge/build/libs/principia-*.jar
             artisans/build/libs/principia-*.jar
+            cultivation/build/libs/principia-*.jar
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:

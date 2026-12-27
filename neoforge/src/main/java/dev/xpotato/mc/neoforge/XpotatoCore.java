@@ -13,6 +13,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 public final class XpotatoCore {
     public XpotatoCore(IEventBus modBus) {
         MaterialComponents.register(modBus);
+        Ores.register(modBus);
         modBus.addListener((net.neoforged.fml.event.lifecycle.InterModEnqueueEvent event) ->
                 net.neoforged.fml.InterModComms.sendTo("principia_insight","material_v1", () ->
                         (java.util.function.Function<net.minecraft.world.item.ItemStack,String>) stack ->

@@ -39,5 +39,15 @@
   "press.xpotato_paper.3": "素手で砂糖2個を回収 → 次は糖蜜",
   "press.xpotato_paper.4": "素手で糖蜜1個を回収",
   "press.xpotato_paper.help": "圧搾機でサトウキビ3本 → 糖汁とバガス。糖汁 → 砂糖2個と糖蜜",
-  "press.xpotato_paper.pulp": "クラフトで普通紙1枚に加工できます"
+  "press.xpotato_paper.pulp": "クラフトで普通紙1枚に加工できます",
+  "item.xpotato_paper.writing_brush": "筆",
+  "item.xpotato_paper.ink": "墨",
+  "item.xpotato_paper.field_note": "地点メモ",
+  "writing.xpotato_paper.help": "利き手に筆、反対の手に晒し紙を持ち、墨を所持して空中を右クリック",
+  "writing.xpotato_paper.restricted": "このワールドでは座標の記録が制限されています",
+  "writing.xpotato_paper.paper": "反対の手に製紙槽で作った晒し紙を持ってください",
+  "writing.xpotato_paper.bleed": "この紙は墨がにじみます。製紙槽で晒し紙を作ってください",
+  "writing.xpotato_paper.ink": "所持品に墨が必要です。イカスミと木炭で作れます",
+  "writing.xpotato_paper.full": "地点メモを入れるために所持品を1枠空けてください",
+  "writing.xpotato_paper.done": "地点を記録しました（%s）"
 }

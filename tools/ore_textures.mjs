@@ -1,5 +1,5 @@
 // Node >=22. Set --check to verify the tracked sprites without writing.
-// Asset candidates only. Filenames do not register blocks, drops, or properties.
+// Only the two pilot minerals are registered. Other designs stay in the sample sheet.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { crc32, deflateSync } from "node:zlib";
 import { strict as assert } from "node:assert";
@@ -13,15 +13,29 @@ const heights = [
   ["0520", "3442", "2431", "0120"], // nodule
   ["03210", "35241", "20131", "00010"], // split
   ["052", "341", "210"], // chip
+  ["55421","53321","53321","42211","11110"], // cube
+  ["0000000035320","0345523432100","5432210000000","1000000000000"], // seam
+  ["004532","053210","031000","341000","210000","110000"], // fracture
+  ["52","21"], // grain
 ];
-const ores = [
-  ["tin", "36414a 697d86 91a8ab bfd4d3 ecfff4", [[1,2,0],[10,1,4],[6,7,0],[12,10,4],[1,11,4]]],
-  ["lead", "222033 403d58 605f83 8788a8 b5bddb", [[2,1,4],[9,2,0],[2,6,0],[8,10,0],[2,12,4]]],
-  ["zinc", "313630 5c6451 8c9776 bcc69b e9f2cc", [[2,1,3],[11,2,4],[1,8,4],[6,6,3],[9,11,3]]],
-  ["silver", "343048 736e90 aaa6ce dfdefd fffaff", [[1,2,1],[6,1,4],[11,4,1],[6,6,1],[2,10,1],[10,12,4]]],
-  ["bauxite", "482525 823d2f b05035 d37d4e f6bf81", [[1,1,2],[6,3,4],[11,2,2],[2,8,2],[7,11,2],[12,9,4]]],
-  ["phosphate", "41372c 786147 a6875c d3b87c fff0c1", [[1,3,3],[7,1,2],[11,6,2],[3,10,3],[9,12,4]]],
-];
+const shapes = {
+  prism:[[1,2,0],[10,1,4],[6,7,0],[12,10,4],[1,11,4]],
+  blade:[[1,2,1],[6,1,4],[11,4,1],[6,6,1],[2,10,1],[10,12,4]],
+  grain:[[1,1,2],[6,3,4],[11,2,2],[2,8,2],[7,11,2],[12,9,4]],
+  split:[[2,1,3],[11,2,4],[1,8,4],[6,6,3],[9,11,3]],
+  cube:[[1,1,5],[10,3,5],[5,9,5],[1,12,4]],
+  band:[[1,2,6],[3,7,6],[0,11,6]],
+  vein:[[9,0,7],[6,5,7],[2,10,7],[1,3,3],[11,10,4]],
+  sand:Array.from({length:15},(_,i)=>[(i*7+i*i)%13+1,1+Math.floor(i/3)*3,i%6===0?4:8]),
+};
+const ores=readFileSync(new URL("minerals.txt",import.meta.url),"utf8").trim().split(/\r?\n/).map(s=>s.split(" "));
+assert.equal(ores.length,35);
+assert.equal(new Set(ores.map(o=>o[0])).size,35);
+function shades(hex) {
+  const rgb=hex.match(/../g).map(x=>parseInt(x,16));
+  return [0,...[-.59,-.31,0,.32,.68].map(t=>rgb.reduce((v,c)=>v*256+
+    Math.round(t>0 ? c+(255-c)*t : c*(1+t)),0)*256+255)];
+}
 const raw = [
   "................", "......1111......", ".....15543111...", "....1544432541..",
   "..111443324431..", ".1542132213321..", ".14331421122111.", ".13322115541321.",
@@ -66,42 +80,51 @@ function chunk(tag, data = Buffer.alloc(0)) {
   const payload = Buffer.concat([Buffer.from(tag), data]);
   return Buffer.concat([uint(data.length), payload, uint(crc32(payload))]);
 }
-function emit(path, pixels) {
-  assert.equal(pixels.length, 256);
-  const rows = Buffer.alloc(16 * 65);
-  pixels.forEach((color, i) => {
+function emit(path,pixels,width=16,height=16) {
+  assert.equal(pixels.length,width*height);
+  const stride=width*4+1, rows=Buffer.alloc(height*stride);
+  pixels.forEach((color,i)=>{
     assert.ok(Number.isInteger(color));
-    if (path.startsWith("block/")) assert.equal(color & 255, 255);
-    rows.writeUInt32BE(color, 1 + i * 4 + (i >> 4));
+    if(path.startsWith("block/")) assert.equal(color&255,255);
+    rows.writeUInt32BE(color,1+i*4+Math.floor(i/width));
   });
-  const png = Buffer.concat([
-    Buffer.from("89504e470d0a1a0a", "hex"),
-    chunk("IHDR", Buffer.from([0,0,0,16, 0,0,0,16, 8,6,0,0,0])),
-    chunk("IDAT", deflateSync(rows, { level: 0 })), chunk("IEND"),
-  ]);
-  const file = new URL(path + ".png", root);
-  if (check) assert.ok(readFileSync(file).equals(png), path);
+  const png=Buffer.concat([Buffer.from("89504e470d0a1a0a","hex"),
+    chunk("IHDR",Buffer.concat([uint(width),uint(height),Buffer.from([8,6,0,0,0])])),
+    chunk("IDAT",deflateSync(rows,{level:0})),chunk("IEND")]);
+  const file=path.startsWith("../") ? new URL("../"+path.replace(/^(\.\.\/)+/,"")+".png",import.meta.url) : new URL(path+".png",root);
+  if(check) assert.ok(readFileSync(file).equals(png),path);
   else {
-    mkdirSync(new URL(".", file), { recursive: true });
-    writeFileSync(file, png);
+    mkdirSync(new URL(".",file),{recursive:true});
+    writeFileSync(file,png);
   }
 }
 
-for (const [name, hex, deposits] of ores) {
-  const colors = [0, ...palette(hex)];
-  for (const deep of [false, true]) {
-    const pixels = matrix(deep);
-    inlay(pixels, deposits, colors);
-    emit("block/" + (deep ? "deepslate_" : "") + name + "_ore", pixels);
+// Each cell contains stone, deepslate and an inventory item. Keep art options out of the game registry.
+const width=5*56,height=7*20;
+const sheet=Array(width*height).fill(0x201f28ff);
+const silhouettes=new Set();
+for (const [i,[key,label,shape,hex]] of ores.entries()) {
+  const colors=shades(hex), name=key==="phosphate_rock"?"phosphate":key;
+  const offsets=shapes[shape].map(([x,y,j],k)=>{
+    const w=heights[j][0].length,h=heights[j].length;
+    return [Math.max(0,Math.min(16-w,x+((i*7+k*3)%11%3-1))),
+      Math.max(0,Math.min(16-h,y+((i*3+k)%13%3-1))),j];
+  });
+  if(i%2) offsets.forEach(d=>d[0]=16-heights[d[2]][0].length-d[0]);
+  const item=raw.flatMap(row=>[...row].map(c=>c==="."?0:colors[c]));
+  inlay(item,[[2,3,offsets[0][2]],[shape==="band"?1:10,1,offsets[2][2]],[1,10,4]],colors);
+  const normal=matrix(false), deep=matrix(true);
+  for (const pixels of [normal,deep]) inlay(pixels,offsets,colors);
+  silhouettes.add(normal.map(c=>colors.includes(c)?1:0).join(""));
+  for (const [n,pixels] of [normal,deep,item].entries()) {
+    const path=["block/"+name+"_ore","block/deepslate_"+name+"_ore","item/raw_"+name][n];
+    if(i<6) emit(path,pixels);
+    else if(process.argv.includes("--export")) emit("../build/ore-candidates/"+path,pixels);
+    pixels.forEach((c,p)=>{
+      if(c) sheet[(Math.floor(i/5)*20+2+Math.floor(p/16))*width+(i%5)*56+n*18+2+p%16]=c;
+    });
   }
-  // Use mineral-specific crystal tips so the items also differ in silhouette.
-  const item = raw.flatMap(row => [...row].map(c => c === "." ? 0 : colors[c]));
-  const tips = {
-    tin: [[3,2,0]], lead: [[1,3,0],[9,1,0],[8,11,0]],
-    zinc: [[1,1,3],[10,9,3]], silver: [[5,0,1],[10,0,1],[1,3,1]],
-    bauxite: [[10,1,2],[1,9,2],[9,10,2]], phosphate: [[1,9,3],[10,3,3]],
-  };
-  inlay(item, tips[name], colors);
-  emit("item/raw_" + name, item);
 }
-console.log((check ? "Checked " : "Wrote ") + ores.length * 3 + " ore textures");
+assert.equal(silhouettes.size,35,"two ores share an identical stone silhouette");
+emit("../docs/ores",sheet,width,height);
+console.log("Checked "+ores.length+" mineral designs");

@@ -1,0 +1,41 @@
+package dev.xpotato.mc.neoforge;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+@GameTestHolder("xpotato_core")
+@PrefixGameTestTemplate(false)
+public final class OreGameTests {
+    @GameTest(templateNamespace="minecraft",template="bastion/mobs/empty")
+    public static void pilotOres(GameTestHelper h) {
+        var world=h.getLevel();
+        var pos=h.absolutePos(new BlockPos(0,1,0));
+        var tool=new ItemStack(Items.STONE_PICKAXE);
+        var silk=new ItemStack(Items.DIAMOND_PICKAXE);
+        silk.enchant(world.registryAccess().registryOrThrow(Registries.ENCHANTMENT)
+                .getHolderOrThrow(Enchantments.SILK_TOUCH),1);
+        for(var resource:Ores.PILOT) {
+            for(var block:java.util.List.of(resource.stone().get(),resource.deep().get())) {
+                var state=block.defaultBlockState();
+                h.assertTrue(state.is(TagKey.create(Registries.BLOCK,ResourceLocation.parse("c:ores")))
+                        && tool.isCorrectToolForDrops(state) && !new ItemStack(Items.WOODEN_PICKAXE).isCorrectToolForDrops(state),"ore tags");
+                var normal=Block.getDrops(state,world,pos,null,null,tool);
+                var intact=Block.getDrops(state,world,pos,null,null,silk);
+                h.assertTrue(normal.size()==1 && normal.getFirst().is(resource.raw().get())
+                        && normal.getFirst().getCount()==1 && intact.size()==1 && intact.getFirst().is(block.asItem()),"ore drops");
+            }
+        }
+        com.mojang.logging.LogUtils.getLogger().info("XP_ORE_OK");
+        h.succeed();
+    }
+}

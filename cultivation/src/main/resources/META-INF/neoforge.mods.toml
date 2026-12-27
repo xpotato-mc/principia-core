@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="principia_cultivation"
+version="${modVersion}"
+displayName="Principia: Cultivation"
+description="Plant sugar cane cuttings and let vanilla stalks grow from them."
+[[dependencies.principia_cultivation]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.268,21.2)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.principia_cultivation]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"

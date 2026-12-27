@@ -29,6 +29,10 @@ public final class PaperMod {
     public static final Supplier<Item> CANE_JUICE = ITEMS.register("cane_juice", () -> new Item(new Item.Properties()));
     public static final Supplier<Item> BAGASSE = ITEMS.register("bagasse", () -> new Item(new Item.Properties()));
     public static final Supplier<Item> MOLASSES = ITEMS.register("molasses", () -> new Item(new Item.Properties()));
+    public static final Supplier<Item> BRUSH = ITEMS.register("writing_brush",
+            () -> new WritingBrush(new Item.Properties().durability(64)));
+    public static final Supplier<Item> INK = ITEMS.register("ink", () -> new Item(new Item.Properties()));
+    public static final Supplier<Item> FIELD_NOTE = ITEMS.register("field_note", () -> new Item(new Item.Properties()));
     public static final Supplier<VatBlock> VAT = BLOCKS.register("vat", () -> new VatBlock(
             BlockBehaviour.Properties.of().strength(2f).sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.BLOCK)));
     public static final Supplier<BlockEntityType<Vat>> TYPE = TYPES.register("vat",
@@ -70,6 +74,8 @@ public final class PaperMod {
             event.getToolTip().add(Component.translatable("press.xpotato_paper.help"));
         if (stack.is(BAGASSE.get()))
             event.getToolTip().add(Component.translatable("press.xpotato_paper.pulp"));
+        if (stack.is(BRUSH.get()) || stack.is(INK.get()))
+            event.getToolTip().add(Component.translatable("writing.xpotato_paper.help"));
         int score = inkScore(stack);
         if (score >= 0) {
             if (score == 3) event.getToolTip().add(Component.translatable("vat.xpotato_paper.washed"));

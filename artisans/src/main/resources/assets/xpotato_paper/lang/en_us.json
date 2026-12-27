@@ -39,5 +39,15 @@
   "press.xpotato_paper.3": "Empty hand · Take 2 sugar, then molasses",
   "press.xpotato_paper.4": "Empty hand · Take 1 molasses",
   "press.xpotato_paper.help": "Press 3 canes for juice and bagasse. Press juice for 2 sugar and molasses.",
-  "press.xpotato_paper.pulp": "Craft into 1 sheet of plain paper"
+  "press.xpotato_paper.pulp": "Craft into 1 sheet of plain paper",
+  "item.xpotato_paper.writing_brush": "Writing Brush",
+  "item.xpotato_paper.ink": "Ink",
+  "item.xpotato_paper.field_note": "Field Note",
+  "writing.xpotato_paper.help": "With ink in your inventory, hold the brush in your main hand and washed paper in your offhand. Use in air.",
+  "writing.xpotato_paper.restricted": "This world restricts coordinate recording.",
+  "writing.xpotato_paper.paper": "Hold washed paper from the paper vat in your offhand.",
+  "writing.xpotato_paper.bleed": "Ink bleeds on this paper. Make washed paper in the paper vat.",
+  "writing.xpotato_paper.ink": "Carry ink crafted from an ink sac and charcoal.",
+  "writing.xpotato_paper.full": "Free one inventory slot for the field note.",
+  "writing.xpotato_paper.done": "Location recorded (%s)"
 }

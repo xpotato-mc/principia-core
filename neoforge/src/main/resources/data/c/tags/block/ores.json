@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "xpotato_core:tin_ore",
+    "xpotato_core:deepslate_tin_ore",
+    "xpotato_core:phosphate_ore",
+    "xpotato_core:deepslate_phosphate_ore"
+  ]
+}

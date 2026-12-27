@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "rooted=false": { "model": "principia_cultivation:block/cane_cutting" },
+    "rooted=true": { "model": "principia_cultivation:block/cane_rooted" }
+  }
+}

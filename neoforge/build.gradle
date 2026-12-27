@@ -2,8 +2,12 @@ plugins { id 'net.neoforged.moddev' version '2.0.151' }
 def shared = [project(':domain'), project(':common')]
 dependencies { implementation project(':common') }
 def artisans = project(':artisans').sourceSets.main
+def crops = project(':cultivation').sourceSets.main
 sourceSets {
     gameTest {
+        java.srcDir project(':cultivation').file('src/gameTest/java')
+        compileClasspath += crops.output
+        runtimeClasspath += crops.output
         compileClasspath += artisans.output
         runtimeClasspath += artisans.output
         resources.srcDir project(':domain').file('src/contract/resources')
@@ -14,6 +18,7 @@ sourceSets {
 neoForge {
     version = neoforge_version
     mods {
+        principia_cultivation { sourceSet crops }
         xpotato_paper { sourceSet artisans }
         xpotato_core {
             sourceSet sourceSets.main
@@ -26,12 +31,12 @@ neoForge {
         }
     }
     runs {
-        client { client(); loadedMods = [neoForge.mods.xpotato_core, neoForge.mods.xpotato_paper] }
-        server { server(); programArgument '--nogui'; loadedMods = [neoForge.mods.xpotato_core, neoForge.mods.xpotato_paper] }
+        client { client(); loadedMods = [neoForge.mods.xpotato_core, neoForge.mods.xpotato_paper, neoForge.mods.principia_cultivation] }
+        server { server(); programArgument '--nogui'; loadedMods = [neoForge.mods.xpotato_core, neoForge.mods.xpotato_paper, neoForge.mods.principia_cultivation] }
         gameTestServer {
             type = 'gameTestServer'
             gameDirectory = file('build/gametest')
-            loadedMods = [neoForge.mods.core_tests, neoForge.mods.xpotato_paper]
+            loadedMods = [neoForge.mods.core_tests, neoForge.mods.xpotato_paper, neoForge.mods.principia_cultivation]
         }
     }
 }
@@ -44,7 +49,7 @@ tasks.named('runGameTestServer') {
         def log = testLog.getText('UTF-8')
         if (!log.contains('XP_BINDING_OK') || !log.contains('XP_PROCESSING_OK')
                 || !log.contains('XP_PERSISTENCE_OK') || !log.contains('XP_YIELD_OK')
-                || !log.contains('XP_LIGHT_OK') || !log.contains('XP_VAT_OK') || !log.contains('required tests passed')) {
+                || !log.contains('XP_ORE_OK') || !log.contains('XP_CANE_OK') || !log.contains('XP_LIGHT_OK') || !log.contains('XP_VAT_OK') || !log.contains('required tests passed')) {
             throw new GradleException('Missing GameTest results. See ' + testLog)
         }
     }

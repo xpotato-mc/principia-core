@@ -31,6 +31,7 @@ public final class PressTest {
     }
 
     public static void main(String[] args) {
+        WritingTest.check();
         for (var batch : PressBatch.values()) require(read(batch.id) == batch);
         require(EMPTY.id == 0 && EMPTY.start(null, 64) == EMPTY);
         verify(Input.CANE, Item.CANE, Recipe.PRESS, 1, 2);

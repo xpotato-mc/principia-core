@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:block",
+  "pools": [{
+    "rolls": 1,
+    "entries": [{ "type": "minecraft:item", "name": "principia_cultivation:cane_cutting" }],
+    "conditions": [{ "condition": "minecraft:survives_explosion" }]
+  }]
+}

@@ -10,3 +10,17 @@ tasks.register('contractTest', JavaExec) {
     mainClass = 'dev.xpotato.mc.cultivation.CropTest'
 }
 check.dependsOn contractTest
+
+// Keep the crop contract runnable without Minecraft or a mod loader.
+if (providers.gradleProperty('pure').isPresent()) {
+    sourceSets.main.resources.setSrcDirs([])
+} else {
+    evaluationDependsOn(':neoforge')
+    sourceSets.main.java.srcDir 'src/runtime/java'
+    sourceSets.main.compileClasspath += project(':neoforge').sourceSets.main.compileClasspath
+    processResources {
+        inputs.property('modVersion', project.version)
+        filesMatching('META-INF/neoforge.mods.toml') { expand(modVersion: project.version) }
+    }
+    jar { archiveBaseName = "principia-cultivation-neoforge-${minecraft_version}" }
+}

@@ -1,0 +1,8 @@
+{
+  "block.principia_cultivation.cane_cutting": "サトウキビの節",
+  "cultivation.cane.plant": "石切台で茎1本から節2個を切り出せます。水辺の土や砂に植えます。",
+  "cultivation.cane.planted": "植え付け済み。発根を待ちましょう。",
+  "cultivation.cane.rooted": "発根しました。茎になるまで待ちましょう。",
+  "cultivation.cane.wait": "隣の区画が読み込まれるまで生育を休止しています。",
+  "cultivation.cane.invalid": "植え床と隣の水を確認してください。"
+}

@@ -1,0 +1,8 @@
+{
+  "block.principia_cultivation.cane_cutting": "Sugar Cane Cutting",
+  "cultivation.cane.plant": "Cut a stalk into two cuttings at a stonecutter. Plant on soil or sand beside water.",
+  "cultivation.cane.planted": "Planted. Wait for roots to form.",
+  "cultivation.cane.rooted": "Rooted. Wait for the stalk to emerge.",
+  "cultivation.cane.wait": "Growth paused until the adjacent area loads.",
+  "cultivation.cane.invalid": "Check the soil and adjacent water."
+}

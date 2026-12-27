@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "cane": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "minecraft:sugar_cane" }] }
+    }
+  },
+  "rewards": { "recipes": ["principia_cultivation:cane_cutting"] }
+}
