@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#xpotato_core:molybdenum_regional",
+  "features": "xpotato_core:molybdenum_regional",
+  "step": "underground_ores"
+}

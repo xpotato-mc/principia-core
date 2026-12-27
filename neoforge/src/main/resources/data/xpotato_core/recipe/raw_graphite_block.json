@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "xpotato_core:raw_graphite"
+    }
+  },
+  "result": {
+    "id": "xpotato_core:raw_graphite_block"
+  }
+}

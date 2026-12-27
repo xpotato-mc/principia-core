@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "xpotato_core:raw_beryl_block"
+    }
+  ],
+  "result": {
+    "id": "xpotato_core:raw_beryl",
+    "count": 9
+  }
+}

@@ -1,5 +1,5 @@
 // Node >=22. Set --check to verify the tracked sprites without writing.
-// Only the two pilot minerals are registered. Other designs stay in the sample sheet.
+// The mineral manifest also drives registrations and geology.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { crc32, deflateSync } from "node:zlib";
 import { strict as assert } from "node:assert";
@@ -99,8 +99,52 @@ function emit(path,pixels,width=16,height=16) {
   }
 }
 
-// Each cell contains stone, deepslate and an inventory item. Keep art options out of the game registry.
-const width=5*56,height=7*20;
+// Hand-authored silhouettes use the same five levels of relief as the ore inclusions.
+const fragments = {
+  prism: ["      11","     1541","    154431","   1544311","  154433211"," 1544433211"," 1444332211"," 1433322211"," 133322211"," 12222111","  11111"],
+  blade: ["       11","      1541","  11 15431"," 154154431"," 143154311 1"," 14314431151"," 13314321541"," 12313215431","  121215431","  11114321","    11111"],
+  split: ["   111  11","  154115431"," 1543214331","15443113221","14433112221"," 133211111","  111154431","  154144331"," 1433133221","  12211221","   11 111"],
+  cube:  ["    1111","  11555411"," 1554444331"," 1444333321"," 1311331121"," 1315221321"," 1314421321"," 1213321221"," 1211221121","  11222211","    1111"],
+  band:  ["      1111","    1155541","  115544431"," 1544433211"," 1433221151"," 1111155431"," 1544433211"," 1111121151"," 1544433221"," 143322111"," 111111"],
+  sand:  ["","       1","  1   151"," 151  131 1"," 13111541151"," 11543331131"," 15433543311","1543154325431","1432342143321"," 11122221111","  1 1111  1"],
+  vein:  ["     111","   1155411","  154443431"," 1543315411"," 1432154311","143215432131","132154321221","121543215321"," 1543212221"," 113221111","   111"],
+};
+function specimen(shape, colors, index) {
+  if (index<6 || shape==="grain") {
+    const pixels=raw.flatMap(row=>[...row].map(c=>c==="."?0:colors[c]));
+    return pixels;
+  }
+  const rows=fragments[shape];
+  const pixels=Array(256).fill(0);
+  rows.forEach((row,y)=>[...row].forEach((c,x)=>{
+    if(c!==" ") pixels[(y+2)*16+(index%2?13-x:x+2)]=colors[c];
+  }));
+  return pixels;
+}
+
+// Packed raw material: interlocking chips, dark mortar and a broken highlight on each facet.
+function aggregate(colors, index, shape) {
+  const cells=[];
+  for(let y=0;y<4;y++) for(let x=0;x<4;x++) {
+    const n=index*179+x*43+y*79+x*y*13;
+    cells.push([x*4+1+(n%3),y*4+1+((n>>2)%3),2+(n%2)]);
+  }
+  return Array.from({length:256},(_,p)=>{
+    const x=p%16, y=p>>4;
+    let best=Infinity,second=Infinity,shade=1;
+    for(const [a,b,tone] of cells) {
+      const dx=x-a,dy=y-b;
+      const dist=shape==="cube"?Math.max(Math.abs(dx),Math.abs(dy)):dx*dx+dy*dy*(shape==="band"?2:1);
+      if(dist<best) {
+        second=best;best=dist;
+        shade=tone+(dy<0?1:dy>0?-1:0)+(dx<0?1:0);
+      } else second=Math.min(second,dist);
+    }
+    return colors[second-best<1?1:Math.max(1,Math.min(5,shade))];
+  });
+}
+
+const width=5*74,height=7*20;
 const sheet=Array(width*height).fill(0x201f28ff);
 const silhouettes=new Set();
 for (const [i,[key,label,shape,hex]] of ores.entries()) {
@@ -111,20 +155,23 @@ for (const [i,[key,label,shape,hex]] of ores.entries()) {
       Math.max(0,Math.min(16-h,y+((i*3+k)%13%3-1))),j];
   });
   if(i%2) offsets.forEach(d=>d[0]=16-heights[d[2]][0].length-d[0]);
-  const item=raw.flatMap(row=>[...row].map(c=>c==="."?0:colors[c]));
-  inlay(item,[[2,3,offsets[0][2]],[shape==="band"?1:10,1,offsets[2][2]],[1,10,4]],colors);
+  const item=specimen(shape,colors,i);
+  if (i<6 || shape==="grain") inlay(item,[[2,3,offsets[0][2]],[shape==="band"?1:10,1,offsets[2][2]],[1,10,4]],colors);
   const normal=matrix(false), deep=matrix(true);
   for (const pixels of [normal,deep]) inlay(pixels,offsets,colors);
   silhouettes.add(normal.map(c=>colors.includes(c)?1:0).join(""));
-  for (const [n,pixels] of [normal,deep,item].entries()) {
-    const path=["block/"+name+"_ore","block/deepslate_"+name+"_ore","item/raw_"+name][n];
-    if(i<6) emit(path,pixels);
-    else if(process.argv.includes("--export")) emit("../build/ore-candidates/"+path,pixels);
+  for (const [n,pixels] of [normal,deep,item,aggregate(colors,i,shape)].entries()) {
+    const path=["block/"+name+"_ore","block/deepslate_"+name+"_ore","item/raw_"+name,"block/raw_"+name+"_block"][n];
+    emit(path,pixels);
+
     pixels.forEach((c,p)=>{
-      if(c) sheet[(Math.floor(i/5)*20+2+Math.floor(p/16))*width+(i%5)*56+n*18+2+p%16]=c;
+      if(c) sheet[(Math.floor(i/5)*20+2+Math.floor(p/16))*width+(i%5)*74+n*18+2+p%16]=c;
     });
   }
 }
 assert.equal(silhouettes.size,35,"two ores share an identical stone silhouette");
-emit("../docs/ores",sheet,width,height);
+const zoom=3;
+const preview=Array.from({length:sheet.length*zoom*zoom},(_,i)=>
+  sheet[Math.floor(i/(width*zoom*zoom))*width+Math.floor(i/zoom)%width]);
+emit("../docs/ores",preview,width*zoom,height*zoom);
 console.log("Checked "+ores.length+" mineral designs");

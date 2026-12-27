@@ -1,0 +1,10 @@
+{
+  "values": [
+    "#minecraft:is_beach",
+    "minecraft:desert",
+    "minecraft:plains"
+  ],
+  "remove": [
+    "#xpotato_core:no_geology"
+  ]
+}

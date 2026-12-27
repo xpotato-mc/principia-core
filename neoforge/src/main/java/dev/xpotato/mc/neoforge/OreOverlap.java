@@ -48,7 +48,7 @@ public final class OreOverlap implements BiomeModifier {
         CONFIG.pop();
         return new Rule(name,TagKey.create(Registries.BLOCK,ResourceLocation.parse("c:ores/"+name)),mode,disable,keep,aliases,percent);
     }
-    static final List<Rule> RULES=List.of(rule("tin"),rule("phosphate"),rule("lead"));
+    static final List<Rule> RULES=MineralIndex.ALL.stream().map(e -> rule(e.id())).toList();
 
     static java.util.function.IntSupplier percent(String id) {
         var rule=RULES.stream().filter(r->r.name.equals(id)).findFirst().orElseThrow();
@@ -99,16 +99,19 @@ public final class OreOverlap implements BiomeModifier {
             for (var modifier:holder.value().placement()) if (modifier instanceof OreAttempts attempts) attempts.freeze();
             cache.computeIfAbsent(holder.value(),p->inspect(id,p)).ifPresent(t->placed.put(id,t));
         }
+        var external=placed.values().stream().filter(t -> !t.id.startsWith(NS+":")).toList();
+        Set<String> removals=new HashSet<>();
         for (var rule:RULES) {
             var extra=ids(rule.aliases.get());
-            for (var target:placed.values()) {
-                if (!target.id.startsWith(NS+":") && target.blocks.stream().anyMatch(b->b.defaultBlockState().is(rule.tag)
+            for (var target:external) {
+                if (target.blocks.stream().anyMatch(b->b.defaultBlockState().is(rule.tag)
                         || extra.contains(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b).toString())))
                     OreWarnings.placement(rule.name,target.id);
             }
-            var remove=resolve(rule.name,placed,rule.percent.get(),rule.mode.get(),ids(rule.disable.get()),ids(rule.keep.get()),extra);
-            if (!remove.isEmpty()) features.removeIf(h->h.unwrapKey().map(k->remove.contains(k.location().toString())).orElse(false));
+            var remove=resolve(rule,placed,external,rule.percent.get(),rule.mode.get(),ids(rule.disable.get()),ids(rule.keep.get()),extra);
+            removals.addAll(remove);
         }
+        if (!removals.isEmpty()) features.removeIf(h->h.unwrapKey().map(k->removals.contains(k.location().toString())).orElse(false));
     }
 
     private void report(String action,String ore,String id) {
@@ -119,6 +122,11 @@ public final class OreOverlap implements BiomeModifier {
     Set<String> resolve(String resource,Map<String,Target> placed,int percent,Mode mode,Set<String> disable,
                                 Set<String> keep,Set<String> aliases) {
         var rule=RULES.stream().filter(r->r.name.equals(resource)).findFirst().orElseThrow();
+        return resolve(rule,placed,placed.values(),percent,mode,disable,keep,aliases);
+    }
+
+    private Set<String> resolve(Rule rule,Map<String,Target> placed,Collection<Target> candidates,int percent,
+                                Mode mode,Set<String> disable,Set<String> keep,Set<String> aliases) {
         if (!Collections.disjoint(disable,keep))
             throw new IllegalArgumentException("Conflicting feature lists for "+rule.name+" in principia-ores.toml");
         String base=NS+":"+rule.name+"_base", regional=NS+":"+rule.name+"_regional";
@@ -129,7 +137,7 @@ public final class OreOverlap implements BiomeModifier {
         if (!off && mode==Mode.DISABLE_CORE) return core;
         Set<String> remove=new HashSet<>();
         boolean external=false;
-        for (Target candidate:placed.values()) {
+        for (Target candidate:candidates) {
             String id=candidate.id;
             if (id.startsWith(NS+":")) continue;
             boolean any=false, all=true;

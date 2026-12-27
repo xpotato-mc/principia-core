@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#minecraft:is_mountain",
+    "minecraft:windswept_hills"
+  ],
+  "remove": [
+    "#xpotato_core:no_geology"
+  ]
+}

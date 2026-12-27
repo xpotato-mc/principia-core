@@ -1,0 +1,28 @@
+{
+  "feature": "xpotato_core:kaolin",
+  "placement": [
+    {
+      "type": "xpotato_core:ore_attempts",
+      "resource": "kaolin",
+      "count": 2
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": {
+          "absolute": 30
+        },
+        "max_inclusive": {
+          "absolute": 88
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

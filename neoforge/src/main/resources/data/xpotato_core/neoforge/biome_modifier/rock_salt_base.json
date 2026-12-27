@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#xpotato_core:rock_salt_base",
+  "features": "xpotato_core:rock_salt_base",
+  "step": "underground_ores"
+}

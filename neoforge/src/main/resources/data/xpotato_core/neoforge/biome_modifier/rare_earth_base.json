@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#xpotato_core:rare_earth_base",
+  "features": "xpotato_core:rare_earth_base",
+  "step": "underground_ores"
+}

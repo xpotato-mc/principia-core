@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "xpotato_core:block/tungsten_ore"
+    }
+  }
+}

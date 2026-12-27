@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "xpotato_core:graphite_ore",
+    "xpotato_core:deepslate_graphite_ore"
+  ]
+}

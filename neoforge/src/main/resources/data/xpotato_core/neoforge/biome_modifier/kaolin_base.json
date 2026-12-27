@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#xpotato_core:kaolin_base",
+  "features": "xpotato_core:kaolin_base",
+  "step": "underground_ores"
+}

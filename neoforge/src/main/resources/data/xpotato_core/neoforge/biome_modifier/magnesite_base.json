@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#xpotato_core:magnesite_base",
+  "features": "xpotato_core:magnesite_base",
+  "step": "underground_ores"
+}

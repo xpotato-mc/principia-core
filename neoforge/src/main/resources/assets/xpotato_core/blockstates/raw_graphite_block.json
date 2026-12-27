@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "xpotato_core:block/raw_graphite_block"
+    }
+  }
+}

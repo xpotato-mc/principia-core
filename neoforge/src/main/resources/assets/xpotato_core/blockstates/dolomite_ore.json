@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "xpotato_core:block/dolomite_ore"
+    }
+  }
+}

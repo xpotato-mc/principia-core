@@ -22,6 +22,9 @@ jobs:
       - run: node tools/ore_textures.mjs --check
       - run: python3 tools/check_textures.py
       - run: python3 tools/ore_generation.py --check --packs
+      - run: |
+          javac -d build/ore-test neoforge/src/main/java/dev/xpotato/mc/neoforge/Mineral{Index,Budget}.java tools/MineralBudgetTest.java
+          java -cp build/ore-test dev.xpotato.mc.neoforge.MineralBudgetTest
       - uses: actions/upload-artifact@v4
         with:
           name: optional-geology-overrides
@@ -79,6 +82,7 @@ jobs:
             grep -Fx "$entry" paper.txt
           done
       - run: python3 tools/check_modules.py
+      - run: python3 tools/check_minerals.py
       - name: Run server GameTests
         run: |
           set -o pipefail

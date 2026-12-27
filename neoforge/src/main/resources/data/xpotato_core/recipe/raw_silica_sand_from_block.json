@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "xpotato_core:raw_silica_sand_block"
+    }
+  ],
+  "result": {
+    "id": "xpotato_core:raw_silica_sand",
+    "count": 9
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#xpotato_core:lithium_regional",
+  "features": "xpotato_core:lithium_regional",
+  "step": "underground_ores"
+}

@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#xpotato_core:tungsten_regional",
+  "features": "xpotato_core:tungsten_regional",
+  "step": "underground_ores"
+}

@@ -21,7 +21,7 @@ public final class OverlapGameTests {
             h.assertTrue(feature!=null && plains.hasFeature(feature)==id.equals("mixed"),"unexpected placement "+id);
         }
         String own="xpotato_core:tin_base",other="ore_fixture:same";
-        var blocks=Set.of(Ores.PILOT.getFirst().stone().get());
+        var blocks=Set.of(Ores.ALL.getFirst().stone().get());
         var a=new OreOverlap.Target(own,blocks);
         var b=new OreOverlap.Target(other,blocks);
         var both=Map.of(own,a,other,b);
@@ -56,7 +56,7 @@ public final class OverlapGameTests {
         int expected=Integer.parseInt(System.getenv().getOrDefault("PRINCIPIA_TEST_LEAD_PERCENT","100"));
         h.assertTrue(rate.resource.equals("lead") && rate.percent()==expected,"lead config "+rate.percent());
         h.assertTrue(OreOverlap.percent("tin").getAsInt()==100,"isolated per resource");
-        if (expected==200) h.assertTrue(rate.count(random,net.minecraft.core.BlockPos.ZERO)==2,"double lead attempts");
+        if (expected==200) h.assertTrue(rate.attempts(0L,random,net.minecraft.core.BlockPos.ZERO)==2,"double lead attempts");
         com.mojang.logging.LogUtils.getLogger().info("XP_OVERLAP_OK");
         h.succeed();
     }

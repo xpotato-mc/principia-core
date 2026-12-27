@@ -1,0 +1,28 @@
+{
+  "feature": "xpotato_core:rare_earth",
+  "placement": [
+    {
+      "type": "xpotato_core:ore_attempts",
+      "resource": "rare_earth",
+      "count": 2
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": {
+          "absolute": -55
+        },
+        "max_inclusive": {
+          "absolute": 16
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

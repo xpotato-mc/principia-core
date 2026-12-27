@@ -1,35 +1,35 @@
-tin スズ鉱石 prism 9cd3da
-phosphate_rock リン鉱石 band d2ad6b
-bauxite ボーキサイト grain d66937
-zinc 亜鉛鉱石 split 9daa59
-lead 鉛鉱石 cube 646090
-silver 銀鉱石 blade dedbff
-nickel ニッケル鉱石 vein 60a68b
-chromite クロム鉄鉱 grain 454151
-manganese マンガン鉱石 vein a6537a
-tungsten タングステン鉱石 prism 5a769a
-molybdenum モリブデン鉱石 band 779fa8
-cobalt コバルト鉱石 cube 385dc4
-ilmenite イルメナイト sand 51454a
-lithium リチウム鉱石 blade e997c7
-graphite 黒鉛 band 494555
-sulfur 自然硫黄 grain f3d134
-fluorite 蛍石 cube 6bd4ac
-rock_salt 岩塩 cube f8dfd4
-potash カリ鉱石 band c0705a
-gypsum 石膏 blade e5dfac
-limestone 石灰岩 band b6af99
-dolomite ドロマイト split cf9783
-silica_sand 珪砂 sand eedbb2
-kaolin カオリン grain e2d8c9
-feldspar 長石 prism dd7868
-mica 雲母 band b68b53
-ochre 黄土 sand d59129
-platinum 白金鉱石 split dae7f0
-rare_earth 希土類鉱石 vein a789dd
-magnesite マグネサイト vein b0cbad
-zircon ジルコン sand c97f52
-garnet ざくろ石 grain 9c2330
-corundum コランダム prism 874bc9
-beryl 緑柱石 blade 37bacc
-borate ホウ酸塩鉱石 split 8ec6dc
+tin スズ鉱石 prism 9cd3da granite -16 96 6 100
+phosphate_rock リン鉱石 band d2ad6b sediment 24 80 7 100
+bauxite ボーキサイト grain d66937 weathered 34 104 9 31
+zinc 亜鉛鉱石 split 9daa59 hydrothermal -36 72 7 33
+lead 鉛鉱石 cube 646090 hydrothermal -48 48 5 100
+silver 銀鉱石 blade dedbff hydrothermal -48 40 5 16
+nickel ニッケル鉱石 vein 60a68b mafic -48 28 6 22
+chromite クロム鉄鉱 grain 493851 mafic -58 18 6 18
+manganese マンガン鉱石 vein a6537a sediment 0 72 7 23
+tungsten タングステン鉱石 prism 5a769a granite -59 7 4 9
+molybdenum モリブデン鉱石 band 69979b granite -46 24 5 11
+cobalt コバルト鉱石 cube 385dc4 mafic -60 0 4 10
+ilmenite イルメナイト sand 643d38 placer 16 72 7 17
+lithium リチウム鉱石 blade e997c7 crystal -48 38 5 13
+graphite 黒鉛 band 40596b metamorphic -32 48 7 22
+sulfur 自然硫黄 grain f3d134 hydrothermal -12 84 6 20
+fluorite 蛍石 cube 6bd4ac hydrothermal -40 32 5 13
+rock_salt 岩塩 cube f8dfd4 evaporite 14 74 10 26
+potash カリ鉱石 band c0705a evaporite 0 58 8 19
+gypsum 石膏 blade e5dfac evaporite 8 74 8 22
+limestone 石灰岩 band b6af99 carbonate 0 96 12 41
+dolomite ドロマイト split cf9783 carbonate -12 80 10 27
+silica_sand 珪砂 sand eedbb2 placer 24 76 9 33
+kaolin カオリン grain e2d8c9 weathered 30 88 8 22
+feldspar 長石 prism dd7868 crystal -24 84 7 19
+mica 雲母 band b68b53 crystal -8 88 6 17
+ochre 黄土 sand d59129 weathered 24 90 6 16
+platinum 白金鉱石 split dae7f0 mafic -60 -8 4 5
+rare_earth 希土類鉱石 vein a789dd crystal -55 16 5 10
+magnesite マグネサイト vein b0cbad metamorphic -24 60 7 17
+zircon ジルコン sand d69076 placer 10 68 5 10
+garnet ざくろ石 grain 9c2330 metamorphic -40 44 5 12
+corundum コランダム prism 874bc9 metamorphic -48 18 4 8
+beryl 緑柱石 blade 37bacc crystal -26 64 4 8
+borate ホウ酸塩鉱石 split 69b5dc evaporite 0 68 6 11

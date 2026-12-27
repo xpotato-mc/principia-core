@@ -1,0 +1,8 @@
+{
+  "values": [
+    "#minecraft:is_jungle"
+  ],
+  "remove": [
+    "#xpotato_core:no_geology"
+  ]
+}

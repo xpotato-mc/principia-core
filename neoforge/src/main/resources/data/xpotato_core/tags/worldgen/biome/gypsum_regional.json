@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#minecraft:is_badlands",
+    "minecraft:desert"
+  ],
+  "remove": [
+    "#xpotato_core:no_geology"
+  ]
+}

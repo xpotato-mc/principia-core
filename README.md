@@ -33,12 +33,12 @@ JDK 21 を使い、リポジトリ直下で実行する。Windows では ./gradl
 
 - `./gradlew -Ppure clean check` で domain、cultivation、ferment、vitalis の契約テストを実行する。Gradle 本体の取得後はオフラインでも実行できる。
 - `./gradlew :neoforge:build :weather:build :artisans:build :cultivation:build :ferment:build :vitalis:build` で neoforge/build/libs、weather/build/libs、artisans/build/libs、cultivation/build/libs、ferment/build/libs、vitalis/build/libs にそれぞれ JAR を生成する。
-- `./gradlew :neoforge:runClient` で Core、Weather、Artisans、Cultivation、Ferment、Vitalis を起動する。Insight の併用試験は [Insight の手順](https://github.com/xpotato-mc/principia-insight#readme) を参照。Core は 0.1.6-dev、Weather は 0.1.2-dev、Artisans は 0.1.7-dev、Cultivation は 0.1.5-dev、Ferment と Vitalis は 0.1.0-dev。Insight は対応するベータ版を使用する。
+- `./gradlew :neoforge:runClient` で Core、Weather、Artisans、Cultivation、Ferment、Vitalis を起動する。Insight の併用試験は [Insight の手順](https://github.com/xpotato-mc/principia-insight#readme) を参照。Core は 0.1.7-dev、Weather は 0.1.2-dev、Artisans は 0.1.7-dev、Cultivation は 0.1.5-dev、Ferment と Vitalis は 0.1.0-dev。Insight は対応するベータ版を使用する。
 
 ### 他のプロジェクトから利用する
 
 - Java 21 だけで物性を扱う場合は [Material Lib](https://github.com/xpotato-mc/material-lib) で `./gradlew publish` を実行し、`dev.xpotato.mc:materials:0.1.5-dev` を参照する。Minecraft は不要。Lib を mods に入れる必要はない。
-- NeoForge 21.1.268 で加工や保存も使う場合は `./gradlew :neoforge:publish` を実行し、`dev.xpotato.mc:core-neoforge-1.21.1:0.1.6-dev` を参照する。利用側で NeoForge を設定し、実行時には Core を導入する。Artisans と Insight は任意。Core は Lib を含むので、Lib の重複同梱を避ける。
+- NeoForge 21.1.268 で加工や保存も使う場合は `./gradlew :neoforge:publish` を実行し、`dev.xpotato.mc:core-neoforge-1.21.1:0.1.7-dev` を参照する。利用側で NeoForge を設定し、実行時には Core を導入する。Artisans と Insight は任意。Core は Lib を含むので、Lib の重複同梱を避ける。
 - 出力先は build/maven。CI の xpotato-maven も同じ構造で、展開先を Maven リポジトリに指定できる。常設レジストリへの公開は行わない。
 - `./gradlew -p examples/consumer run` で、発行したものを別プロジェクトから検証する。
 
@@ -162,17 +162,17 @@ MetalPort はサーバー側で設備専用の3枠を即時更新する。端数
 
 小規模な作業と量産で必要な広さや操作は[工房の設計案](docs/workshop.md)にまとめている。
 
-## 地下資源の先行登録
+## 地下資源35種
 
-[設計版 3e5790e の資源表](https://github.com/xpotato-mc/design/blob/3e5790e/resources/catalog.csv)の新規天然資源35候補のうち、スズ・鉛・リン鉱石の通常岩、深層岩、原鉱を登録した。クリエイティブの天然ブロックと材料で確認できる。石のツルハシ以上で原鉱、シルクタッチなら鉱石ブロックを取得する。幸運は原鉱のみに適用する。新規チャンクで自然生成する。生成済みチャンクの再生成は行わない。
+[設計版 3e5790e の資源表](https://github.com/xpotato-mc/design/blob/3e5790e/resources/catalog.csv)の新規天然資源35種に通常岩、深層岩、原鉱、原鉱ブロックを用意した。原鉱9個を作業台で1ブロックにまとめ、元の9個に戻せる。クリエイティブの天然ブロック、材料、建築ブロックで確認できる。石のツルハシ以上で原鉱、シルクタッチなら鉱石ブロックを取得する。幸運は原鉱のみに適用する。新規チャンクで自然生成する。生成済みチャンクの再生成は行わない。
 
-設計上の `phosphate_rock` はゲーム内で `xpotato_core:phosphate_ore`、`xpotato_core:deepslate_phosphate_ore`、`xpotato_core:raw_phosphate` を使う。3鉱種とも `c:ores` と `c:raw_materials` の対応するタグを提供する。
+設計上の `phosphate_rock` はゲーム内で `xpotato_core:phosphate_ore`、`xpotato_core:deepslate_phosphate_ore`、`xpotato_core:raw_phosphate` を使う。全35種に `c:ores` と `c:raw_materials` の対応するタグを提供する。
 
-### テクスチャ候補
+### 16×16テクスチャ
 
-![各組は通常岩・深層岩・原鉱の順](docs/ores.png)
+![各組は通常岩・深層岩・原鉱・原鉱ブロックの順](docs/ores.png)
 
-左上から順に、各組は通常岩、深層岩、原鉱。砂や岩石も見た目を比べるために同じ形式で試作した。実際に層や砂として配置する際の形態は別途決める。
+左上から表の順に、各組は通常岩、深層岩、原鉱、原鉱ブロック。砂や岩石も現段階では標準の鉱脈として生成する。
 
 | 1列 | 2列 | 3列 | 4列 | 5列 |
 |---|---|---|---|---|
@@ -184,9 +184,9 @@ MetalPort はサーバー側で設備専用の3枠を即時更新する。端数
 | 雲母 | 黄土 | 白金鉱石 | 希土類鉱石 | マグネサイト |
 | ジルコン | ざくろ石 | コランダム | 緑柱石 | ホウ酸塩鉱石 |
 
-模様は角柱、板状結晶、粒、割れ目、立方体、帯、脈、細砂の8種類。配置と明暗も変え、色だけに頼らず見分けられるようにする。ゲーム向けの図案で、実物の鉱物同定には使えない。黄鉄鉱は現行35候補に含まれない。将来入れる場合、金に近い黄銅色と角ばった結晶を組み合わせる。
+模様は角柱、板状結晶、粒、割れ目、立方体、帯、脈、細砂の8種類。配置と明暗も変え、色だけに頼らず見分けられるようにする。ゲーム向けの図案で、実物の鉱物同定には使えない。黄鉄鉱は現行35種に含まれない。将来入れる場合、金に近い黄銅色と角ばった結晶を組み合わせる。
 
-Node.js 22 以降で `node tools/ore_textures.mjs --check` を実行すると、35種の配置マスクの重複と画像の一致を検査する。`--export` は既存6組を資産ディレクトリ、残り29組を build/ore-candidates に書き出す。未採用の29組は配布JARに含めない。
+Node.js 22 以降で `node tools/ore_textures.mjs --check` を実行すると、35種の配置マスクの重複と画像の一致を検査する。引数なしで140枚と見本を再生成する。登録・分布・タグ・レシピは `python3 tools/ore_generation.py` で同じ資源表から生成する。
 
 Material Lib 0.1.5-dev は14素材の比熱・熱伝導率、湿り空気の密度計算、単体16元素の密度と融点を提供する。含有元素から鉱石そのものの物性を推定する処理は含まない。
 
@@ -194,9 +194,9 @@ Material Lib 0.1.5-dev は14素材の比熱・熱伝導率、湿り空気の密�
 
 ### 鉱石の生成と他MODとの調整
 
-スズは Y −16〜96、鉛は Y −48〜48 で山岳と吹きさらしの丘、リン鉱石は Y 24〜80 で海岸・海洋・河川に多く分布する。地上バイオームで各1回、対象地域でさらに2回配置を試す。試行数は試作値。鉱脈は通常岩と深層岩の置換対象タグに限定する。除外するバイオームは xpotato_core:no_geology に追加する。
+スズは Y −16〜96、鉛は Y −48〜48 で山岳と吹きさらしの丘、リン鉱石は Y 24〜80 で海岸・海洋・河川に多く分布する。この3種は地上バイオームで各1回、対象地域でさらに2回配置を試す。[全35種の分布と試行数](docs/minerals.md)は調整中。鉱脈は通常岩と深層岩の置換対象タグに限定する。除外するバイオームは xpotato_core:no_geology に追加する。
 
-[重複の自動検出と個別設定](docs/ore-policy.md)は Core 優先が既定。他MODの設定は変更しない。外部の供給元を優先する場合は CI の optional-geology-overrides から disable-core-tin.zip、disable-core-lead.zip または disable-core-phosphate.zip を取り出し、ワールドのデータパックとして有効化してから新しい地域を生成する。外部MOD未導入の場合は対象鉱種が生成されなくなる。
+[重複の自動検出と個別設定](docs/ore-policy.md)は Core 優先が既定。他MODの設定は変更しない。外部の供給元を優先する場合は CI の optional-geology-overrides から 該当する `disable-core-<設定キー>.zip` を取り出し、ワールドのデータパックとして有効化してから新しい地域を生成する。外部MOD未導入の場合は対象鉱種が生成されなくなる。
 
 ### 計器と生活モデル
 

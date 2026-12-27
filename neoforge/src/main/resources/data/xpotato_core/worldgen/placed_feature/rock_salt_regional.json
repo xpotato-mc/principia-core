@@ -1,0 +1,28 @@
+{
+  "feature": "xpotato_core:rock_salt",
+  "placement": [
+    {
+      "type": "xpotato_core:ore_attempts",
+      "resource": "rock_salt",
+      "count": 2
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": {
+          "absolute": 14
+        },
+        "max_inclusive": {
+          "absolute": 74
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

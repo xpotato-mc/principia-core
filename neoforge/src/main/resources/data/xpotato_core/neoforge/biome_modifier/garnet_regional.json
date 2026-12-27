@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#xpotato_core:garnet_regional",
+  "features": "xpotato_core:garnet_regional",
+  "step": "underground_ores"
+}

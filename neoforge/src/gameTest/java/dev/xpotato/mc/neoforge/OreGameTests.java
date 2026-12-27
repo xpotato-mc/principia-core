@@ -41,7 +41,20 @@ public final class OreGameTests {
         var silk=new ItemStack(Items.DIAMOND_PICKAXE);
         silk.enchant(world.registryAccess().registryOrThrow(Registries.ENCHANTMENT)
                 .getHolderOrThrow(Enchantments.SILK_TOUCH),1);
-        for(var resource:Ores.PILOT) {
+        for(var resource:Ores.ALL) {
+            String name=resource.id();
+            for (String zone:java.util.List.of("_base","_regional")) {
+                var feature=registry.get(ResourceLocation.parse("xpotato_core:"+name+zone));
+                h.assertTrue(feature!=null && feature.placement().getFirst() instanceof OreAttempts rate
+                        && rate.resource.equals(name),"placement "+name+zone);
+                boolean enabled=OreOverlap.percent(name).getAsInt()>0;
+                boolean present=world.registryAccess().registryOrThrow(Registries.BIOME).stream()
+                        .anyMatch(b -> b.getGenerationSettings().hasFeature(feature));
+                h.assertTrue(present==enabled,"biomes "+name+zone);
+            }
+            var stored=resource.storage().get();
+            var drops=Block.getDrops(stored.defaultBlockState(),world,pos,null,null,tool);
+            h.assertTrue(drops.size()==1 && drops.getFirst().is(stored.asItem()) && tool.isCorrectToolForDrops(stored.defaultBlockState()),"storage "+name);
             for(var block:java.util.List.of(resource.stone().get(),resource.deep().get())) {
                 var state=block.defaultBlockState();
                 h.assertTrue(state.is(TagKey.create(Registries.BLOCK,ResourceLocation.parse("c:ores")))

@@ -8,12 +8,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
-import net.minecraft.world.level.levelgen.placement.RepeatingPlacement;
+import net.minecraft.world.level.levelgen.placement.PlacementContext;
+import net.minecraft.world.level.levelgen.placement.PlacementModifier;
+import java.util.stream.Stream;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** Scale a placement count, never ore size, fortune, or another provider's features. */
-final class OreAttempts extends RepeatingPlacement {
+final class OreAttempts extends PlacementModifier {
     static final MapCodec<OreAttempts> CODEC=RecordCodecBuilder.mapCodec(i->i.group(
             Codec.STRING.fieldOf("resource").forGetter((OreAttempts a)->a.resource),
             Codec.intRange(1,16).fieldOf("count").forGetter((OreAttempts a)->a.base)
@@ -25,11 +27,13 @@ final class OreAttempts extends RepeatingPlacement {
 
     final String resource;
     final int base;
+    private final MineralIndex.Entry entry;
     private final java.util.function.IntSupplier percent;
     private volatile int activePercent=100;
 
     OreAttempts(String resource,int base) {
         this.resource=resource;
+        this.entry=MineralIndex.ALL.stream().filter(e -> e.id().equals(resource)).findFirst().orElseThrow();
         this.base=base;
         this.percent=OreOverlap.percent(resource);
     }
@@ -45,8 +49,16 @@ final class OreAttempts extends RepeatingPlacement {
         return value/100+(fraction!=0 && random.nextInt(100)<fraction ? 1 : 0);
     }
 
-    @Override protected int count(RandomSource random,BlockPos pos) {
-        return scaled(base,activePercent,random);
+    int attempts(long seed,RandomSource random,BlockPos pos) {
+        if (entry.weight()==100) return scaled(base,activePercent,random);
+        return MineralBudget.count(entry,seed,pos.getX()>>4,pos.getZ()>>4,base,activePercent);
+    }
+
+    @Override public Stream<BlockPos> getPositions(PlacementContext context,RandomSource random,BlockPos pos) {
+        int n=attempts(context.getLevel().getSeed(),random,pos);
+        if (n==0) return Stream.empty();
+        if (n==1) return Stream.of(pos);
+        return java.util.stream.IntStream.range(0,n).mapToObj(i -> pos);
     }
     @Override public PlacementModifierType<?> type() { return TYPE.get(); }
 }
