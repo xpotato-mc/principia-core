@@ -14,6 +14,7 @@ public final class ContractTest {
         return c.lookup("mat:" + spec, "mat:" + prop).orElseThrow().number();
     }
     public static void main(String[] args) throws IOException {
+        HeatTest.verify();
         var air=new dev.xpotato.mc.domain.Atmosphere(80,288.15,101325,.5,3,0,-4);
         expect(air.horizontalSpeedMps()==5 && air.airDensityKgPerM3()>1.20 && air.airDensityKgPerM3()<1.225);
         try { new dev.xpotato.mc.domain.Atmosphere(0,300,101325,1.1,0,0,0); throw new AssertionError(); }

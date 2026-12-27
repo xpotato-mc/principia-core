@@ -64,5 +64,14 @@
   "mill.xpotato_paper.unknown": "Waiting for adjacent area %s/%s",
   "mill.xpotato_paper.ready": "Finished %s/%s | Collect with an empty hand",
   "mill.xpotato_paper.missing": "Restore Cultivation to recover unmilled rice",
-  "mill.xpotato_paper.wheel": "Mount on the side of a mill above a channel perpendicular to its axle."
+  "mill.xpotato_paper.wheel": "Mount on the side of a mill above a channel perpendicular to its axle.",
+  "block.xpotato_paper.windmill": "Small Windmill",
+  "mill.xpotato_paper.windmill": "Mount on the side of a mill. Keep four blocks clear upwind.",
+  "mill.xpotato_paper.wind": "Wind milling %s/%s | Sneak with an empty hand to unload",
+  "mill.xpotato_paper.aligning": "Turning into the wind %s/%s",
+  "mill.xpotato_paper.calm": "Waiting for stronger wind %s/%s",
+  "mill.xpotato_paper.brake": "High wind brake engaged %s/%s",
+  "mill.xpotato_paper.blocked": "Wind blocked %s/%s | Clear four blocks upwind at hub height",
+  "mill.xpotato_paper.unavailable": "Wind unavailable here %s/%s",
+  "mill.xpotato_paper.detached": "No drive %s/%s | Sneak with an empty hand to unload"
 }

@@ -47,7 +47,7 @@ public final class HandMill extends Block {
     @Override protected void tick(BlockState state,ServerLevel level,BlockPos pos,RandomSource random) {
         var run=read(state);
         if (run==null || !run.pending() || level.getBlockState(pos)!=state) return;
-        var next=run.advance(WorkshopDrive.sample(level,pos)==WorkshopDrive.RUNNING);
+        var next=run.advance(WorkshopDrive.sample(level,pos,true)==WorkshopDrive.RUNNING);
         if (next!=run && !write(level,pos,state,next)) return;
         if (next.pending()) level.scheduleTick(pos,this,MillRun.INTERVAL);
     }
@@ -62,8 +62,18 @@ public final class HandMill extends Block {
                 new ItemStack(BuiltInRegistries.ITEM.get(PADDY),run.paddy()));
     }
     private static void status(Player player,MillRun run,WorkshopDrive drive) {
-        String key=!run.pending() ? "ready" : drive==WorkshopDrive.RUNNING ? "working"
-                : drive==WorkshopDrive.UNKNOWN ? "unknown" : "stopped";
+        String key=!run.pending() ? "ready" : switch (drive) {
+            case RUNNING -> "working";
+            case WIND -> "wind";
+            case UNKNOWN -> "unknown";
+            case MANUAL -> "detached";
+            case STOPPED -> "stopped";
+            case BLOCKED -> "blocked";
+            case ALIGNING -> "aligning";
+            case CALM -> "calm";
+            case BRAKE -> "brake";
+            case UNAVAILABLE -> "unavailable";
+        };
         player.displayClientMessage(Component.translatable("mill.xpotato_paper."+key,run.completed(),run.loads()),true);
     }
     private static boolean valid(ServerLevel level,BlockPos pos,BlockState state,Player player) {
@@ -80,7 +90,10 @@ public final class HandMill extends Block {
                 status(player,run,WorkshopDrive.sample(server,pos));
             else if (run.pending() && !BuiltInRegistries.ITEM.containsKey(PADDY))
                 player.displayClientMessage(Component.translatable("mill.xpotato_paper.missing"),true);
-            else if (write(server,pos,state,MillRun.EMPTY)) give(player,run);
+            else if (write(server,pos,state,MillRun.EMPTY)) {
+                WorkshopDrive.reset(server,pos);
+                give(player,run);
+            }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -99,11 +112,12 @@ public final class HandMill extends Block {
             } else if (drive==WorkshopDrive.MANUAL) {
                 if (!player.isCreative()) held.shrink(3);
                 give(player,new MillRun(1,MillRun.PER_LOAD));
-            } else if (drive!=WorkshopDrive.RUNNING) {
+            } else if (drive!=WorkshopDrive.RUNNING && drive!=WorkshopDrive.WIND) {
                 status(player,MillRun.load(held.getCount()),drive);
             } else {
                 var run=MillRun.load(held.getCount());
                 if (write(server,pos,state,run)) {
+                    WorkshopDrive.reset(server,pos);
                     if (!player.isCreative()) held.shrink(run.paddy());
                     server.scheduleTick(pos,this,MillRun.INTERVAL);
                     status(player,run,drive);
@@ -114,7 +128,8 @@ public final class HandMill extends Block {
     }
 
     @Override protected void onRemove(BlockState state,Level level,BlockPos pos,BlockState next,boolean moving) {
-        if (!level.isClientSide && !next.is(this)) {
+        if (level instanceof ServerLevel server && !next.is(this)) {
+            WorkshopDrive.reset(server,pos);
             var run=read(state);
             if (run!=null && run.completed()>0) {
                 popResource(level,pos,new ItemStack(PaperMod.WHITE_RICE.get(),run.rice()));

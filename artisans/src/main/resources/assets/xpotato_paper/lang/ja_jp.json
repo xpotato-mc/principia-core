@@ -64,5 +64,14 @@
   "mill.xpotato_paper.unknown": "隣の区画を待っています %s/%s",
   "mill.xpotato_paper.ready": "精米完了 %s/%s ｜ 空の手で回収",
   "mill.xpotato_paper.missing": "未加工の籾の回収には Cultivation が必要です",
-  "mill.xpotato_paper.wheel": "精米機の側面に設置。真下の水路は軸と直交させます"
+  "mill.xpotato_paper.wheel": "精米機の側面に設置。真下の水路は軸と直交させます",
+  "block.xpotato_paper.windmill": "小型風車",
+  "mill.xpotato_paper.windmill": "精米機の側面に設置。風上4マスを空けてください",
+  "mill.xpotato_paper.wind": "風車で精米中 %s/%s ｜ しゃがみ＋空手で中断・回収",
+  "mill.xpotato_paper.aligning": "風車が風向きに追従中 %s/%s",
+  "mill.xpotato_paper.calm": "弱風のため風待ち %s/%s",
+  "mill.xpotato_paper.brake": "強風でブレーキ作動中 %s/%s",
+  "mill.xpotato_paper.blocked": "風上に障害物 %s/%s ｜ 風車の高さで4マス空けてください",
+  "mill.xpotato_paper.unavailable": "この場所の風を取得できません %s/%s",
+  "mill.xpotato_paper.detached": "動力未接続 %s/%s ｜ しゃがみ＋空手で中断・回収"
 }

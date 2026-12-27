@@ -37,7 +37,7 @@ jobs:
       - name: Check bundled classes and metadata
         run: |
           jar tf neoforge/build/libs/principia-core-*.jar > entries.txt
-          for part in materials/Catalog domain/TimedJob domain/Planner domain/Binding common/Port neoforge/XpotatoCore neoforge/StackBinding neoforge/SingleBlockPort neoforge/MaterialComponents neoforge/MetalPort neoforge/MetalRecipes domain/MetalRecipe; do
+          for part in materials/ThermalProperties materials/Catalog domain/HeatExchange domain/TimedJob domain/Planner domain/Binding common/Port neoforge/XpotatoCore neoforge/StackBinding neoforge/SingleBlockPort neoforge/MaterialComponents neoforge/MetalPort neoforge/MetalRecipes domain/MetalRecipe; do
             grep -Fx "dev/xpotato/mc/$part.class" entries.txt
           done
           if grep -E '/(weather|lighting|cultivation|ferment)/|/insight/|/neoforge/client/|PageScan.class' entries.txt; then exit 1; fi
@@ -45,6 +45,7 @@ jobs:
           if grep -E '^dev/xpotato/mc/paper/|materials[.]tsv|GameTests|^data/test/|^data/c/tags/item/(ingots|glass_blocks)/' entries.txt; then exit 1; fi
           jar tf weather/build/libs/principia-weather-*.jar > weather.txt
           grep -Fx dev/xpotato/mc/weather/WeatherMod.class weather.txt
+          grep -Fx dev/xpotato/mc/weather/CalendarData.class weather.txt
           if grep -E '/(domain|materials|paper|cultivation)/' weather.txt; then exit 1; fi
           jar tf artisans/build/libs/principia-artisans-*.jar > paper.txt
           for entry in META-INF/neoforge.mods.toml dev/xpotato/mc/paper/Vat.class data/xpotato_paper/recipe/vat.json data/xpotato_paper/loot_table/blocks/vat.json assets/xpotato_paper/blockstates/vat.json assets/xpotato_paper/lang/ja_jp.json; do
@@ -58,7 +59,7 @@ jobs:
             grep -Fx "assets/xpotato_paper/models/block/vat_$stage.json" paper.txt
           done
           if grep -E '^dev/xpotato/mc/(materials|domain|common|neoforge)/|GameTests' paper.txt; then exit 1; fi
-          for entry in dev/xpotato/mc/paper/WaterWheel.class assets/xpotato_paper/models/block/water_wheel.json assets/xpotato_paper/blockstates/water_wheel.json data/xpotato_paper/recipe/water_wheel.json data/xpotato_paper/loot_table/blocks/water_wheel.json; do
+          for entry in dev/xpotato/mc/paper/WindRotor.class data/xpotato_paper/recipe/windmill.json dev/xpotato/mc/paper/WaterWheel.class assets/xpotato_paper/models/block/water_wheel.json assets/xpotato_paper/blockstates/water_wheel.json data/xpotato_paper/recipe/water_wheel.json data/xpotato_paper/loot_table/blocks/water_wheel.json; do
             grep -Fx "$entry" paper.txt
           done
           jar tf cultivation/build/libs/principia-cultivation-*.jar > crops.txt
@@ -78,6 +79,7 @@ jobs:
           set -o pipefail
           ./gradlew --no-daemon :neoforge:runGameTestServer | tee gametest.log
           grep -F 'XP_WEATHER_OK' gametest.log
+          grep -F 'XP_WIND_OK' gametest.log
           grep -F 'XP_BINDING_OK' gametest.log
           grep -F 'XP_PROCESSING_OK' gametest.log
           grep -F 'XP_PERSISTENCE_OK' gametest.log

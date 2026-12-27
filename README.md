@@ -10,8 +10,8 @@ Minecraft Java Edition 1.21.1 向けの共通基盤。設計仕様は [design](h
 |---|---|---|
 | Principia | 素材規格・加工の共通基盤 | 実装済み |
 | [Principia: Insight](https://github.com/xpotato-mc/principia-insight) | ユーティリティ | 単独導入可。検索、HUD、一括破壊、回収 |
-| [Principia: Weather](https://github.com/xpotato-mc/principia-weather) | 地域の気象 | Core が必須。Artisans は Weather を必要とする。Cultivation は単独で利用可 |
-| Principia: Artisans | 蒸気機関以前の手工業 | [小型水車でまとめて精米](docs/workshop-power.md)。 [手回し精米機](cultivation/rice.md)、製紙槽と[手動圧搾機](artisans/press.md)を実装済み。[筆と墨で地点を記録](artisans/writing.md) |
+| [Principia: Weather](https://github.com/xpotato-mc/principia-weather) | 地域の気象と暦 | Core が必須。Artisans は Weather を必要とする。Cultivation は単独で利用可 |
+| Principia: Artisans | 蒸気機関以前の手工業 | [水車と風車でまとめて精米](docs/workshop-power.md)。 [手回し精米機](cultivation/rice.md)、製紙槽と[手動圧搾機](artisans/press.md)を実装済み。[筆と墨で地点を記録](artisans/writing.md) |
 | Principia: Cultivation | 農業 | [節からの増殖](cultivation/cane.md)と[水田での稲作](cultivation/rice.md) |
 | Principia: Ferment | 発酵・醸造 | 日本酒などを予定 |
 
@@ -24,7 +24,7 @@ Minecraft Java Edition 1.21.1 向けの共通基盤。設計仕様は [design](h
 | `xpotato-core-*.jar` | `principia-core-*.jar` | `xpotato_core` |
 | `xpotato-paper-*.jar` | `principia-artisans-*.jar` | `xpotato_paper` |
 
-Artisans 0.1.5-dev には同じ配布セットの Weather と Core が必要。旧 JAR は対応する新 JAR に置き換える。同じ MOD ID の新旧ファイルを同時に置かない。製紙槽の登録名 `xpotato_paper:vat` と晒し紙の規格 `mat:paper_washed` は変わらない。
+Artisans 0.1.6-dev には同じ配布セットの Weather と Core が必要。旧 JAR は対応する新 JAR に置き換える。同じ MOD ID の新旧ファイルを同時に置かない。製紙槽の登録名 `xpotato_paper:vat` と晒し紙の規格 `mat:paper_washed` は変わらない。
 
 ## 開発と検証
 
@@ -32,12 +32,12 @@ JDK 21 を使い、リポジトリ直下で実行する。Windows では ./gradl
 
 - `./gradlew -Ppure clean check` で domain、cultivation、ferment の契約テストを実行する。Gradle 本体の取得後はオフラインでも実行できる。
 - `./gradlew :neoforge:build :weather:build :artisans:build :cultivation:build` で neoforge/build/libs、weather/build/libs、artisans/build/libs、cultivation/build/libs にそれぞれ JAR を生成する。
-- `./gradlew :neoforge:runClient` で Core、Weather、Artisans、Cultivation を起動する。Insight の併用試験は [Insight の手順](https://github.com/xpotato-mc/principia-insight#readme) を参照。Core は 0.1.3-dev、Weather は 0.1.0-dev、Artisans は 0.1.5-dev、Cultivation は 0.1.3-dev。Insight は対応するベータ版を使用する。
+- `./gradlew :neoforge:runClient` で Core、Weather、Artisans、Cultivation を起動する。Insight の併用試験は [Insight の手順](https://github.com/xpotato-mc/principia-insight#readme) を参照。Core は 0.1.4-dev、Weather は 0.1.1-dev、Artisans は 0.1.6-dev、Cultivation は 0.1.3-dev。Insight は対応するベータ版を使用する。
 
 ### 他のプロジェクトから利用する
 
-- Java 21 だけで物性を扱う場合は [Material Lib](https://github.com/xpotato-mc/material-lib) で `./gradlew publish` を実行し、`dev.xpotato.mc:materials:0.1.3-dev` を参照する。Minecraft は不要。Lib を mods に入れる必要はない。
-- NeoForge 21.1.268 で加工や保存も使う場合は `./gradlew :neoforge:publish` を実行し、`dev.xpotato.mc:core-neoforge-1.21.1:0.1.3-dev` を参照する。利用側で NeoForge を設定し、実行時には Core を導入する。Artisans と Insight は任意。Core は Lib を含むので、Lib の重複同梱を避ける。
+- Java 21 だけで物性を扱う場合は [Material Lib](https://github.com/xpotato-mc/material-lib) で `./gradlew publish` を実行し、`dev.xpotato.mc:materials:0.1.4-dev` を参照する。Minecraft は不要。Lib を mods に入れる必要はない。
+- NeoForge 21.1.268 で加工や保存も使う場合は `./gradlew :neoforge:publish` を実行し、`dev.xpotato.mc:core-neoforge-1.21.1:0.1.4-dev` を参照する。利用側で NeoForge を設定し、実行時には Core を導入する。Artisans と Insight は任意。Core は Lib を含むので、Lib の重複同梱を避ける。
 - 出力先は build/maven。CI の xpotato-maven も同じ構造で、展開先を Maven リポジトリに指定できる。常設レジストリへの公開は行わない。
 - `./gradlew -p examples/consumer run` で、発行したものを別プロジェクトから検証する。
 
@@ -187,4 +187,6 @@ MetalPort はサーバー側で設備専用の3枠を即時更新する。端数
 
 Node.js 22 以降で `node tools/ore_textures.mjs --check` を実行すると、35種の配置マスクの重複と画像の一致を検査する。`--export` は既存6組を資産ディレクトリ、残り29組を build/ore-candidates に書き出す。未採用の29組は配布JARに含めない。
 
-Material Lib 0.1.3-dev は湿り空気の密度計算と単体16元素の密度と融点を提供する。含有元素から鉱石そのものの物性を推定する処理は含まない。
+Material Lib 0.1.4-dev は14素材の比熱・熱伝導率、湿り空気の密度計算、単体16元素の密度と融点を提供する。含有元素から鉱石そのものの物性を推定する処理は含まない。
+
+熱交換は `HeatExchange.tick` で有限の二物体を1 tick ずつ扱う。熱容量は質量と比熱の積。熱コンダクタンスと温度差から移動量を求め、平衡温度で止める。どちらかが停止中なら移動量はゼロ。接触順と両側の一括更新は呼び出す設備が担当する。相変化やワールド全体の熱拡散は扱わない。

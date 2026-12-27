@@ -49,7 +49,7 @@ tasks.named('runGameTestServer') {
     doFirst { java.nio.file.Files.deleteIfExists(testLog.toPath()) }
     doLast {
         def log = testLog.getText('UTF-8')
-        if (!log.contains('XP_WEATHER_OK') || !log.contains('XP_BINDING_OK') || !log.contains('XP_PROCESSING_OK')
+        if (!log.contains('XP_WIND_OK') || !log.contains('XP_WEATHER_OK') || !log.contains('XP_BINDING_OK') || !log.contains('XP_PROCESSING_OK')
                 || !log.contains('XP_PERSISTENCE_OK') || !log.contains('XP_YIELD_OK')
                 || !log.contains('XP_ORE_OK') || !log.contains('XP_CANE_OK') || !log.contains('XP_RICE_OK') || !log.contains('XP_MILL_OK') || !log.contains('XP_CANAL_OK') || !log.contains('XP_LIGHT_OK') || !log.contains('XP_VAT_OK') || !log.contains('required tests passed')) {
             throw new GradleException('Missing GameTest results. See ' + testLog)
