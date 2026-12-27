@@ -1,6 +1,6 @@
 # Material Lib の固定版
 
-[material-lib 79414a4](https://github.com/xpotato-mc/material-lib/commit/79414a4e2de50e47defac6175dd1a12968ea0b4e) の [Maven 成果物](https://github.com/xpotato-mc/material-lib/actions/runs/52064488446) に含まれる sources JAR をそのまま保存する。Core 単独の checkout で外部の非公開リポジトリを読まずにビルドできる。
+[material-lib 69ef383](https://github.com/xpotato-mc/material-lib/commit/69ef383e78f96888fb3b6023ec4a812b6d9df145) の [Maven 成果物](https://github.com/xpotato-mc/material-lib/actions/runs/52091281365) に含まれる sources JAR をそのまま保存する。Core 単独の checkout で外部の非公開リポジトリを読まずにビルドできる。
 
 1. 物性や API は material-lib で変更し、版を更新する。Java 21 の単体試験と外部利用試験を確認する。
 2. 新しい配布物の sources JAR とそのコミットの src/main/java を照合し、旧 JAR を置き換える。ここで直接コードを編集しない。

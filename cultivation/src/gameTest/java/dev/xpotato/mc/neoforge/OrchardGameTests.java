@@ -29,6 +29,15 @@ public final class OrchardGameTests {
         var level=h.getLevel();
         var pos=h.absolutePos(new BlockPos(0,3,0));
         var tree=CultivationMod.APPLE_TREE.get().defaultBlockState();
+        var key=ResourceLocation.parse("principia_cultivation:wild_apple");
+        var wild=level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.CONFIGURED_FEATURE).get(key);
+        var placed=level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE).get(key);
+        h.assertTrue(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME)
+                .get(net.minecraft.world.level.biome.Biomes.PLAINS).getGenerationSettings().hasFeature(placed),"wild apple in plains");
+        level.setBlockAndUpdate(pos.below(),Blocks.GRASS_BLOCK.defaultBlockState());
+        h.assertTrue(wild.place(level,level.getChunkSource().getGenerator(),level.getRandom(),pos)
+                && level.getBlockState(pos).is(tree.getBlock()) && level.getBlockState(pos).getValue(DwarfAppleTree.AGE)==8,"wild bloom");
+        level.setBlockAndUpdate(pos,Blocks.AIR.defaultBlockState());
         var sapling=tree.getBlock().asItem();
         var result=level.getRecipeManager().byKey(ResourceLocation.parse("principia_cultivation:dwarf_apple_tree"))
                 .orElseThrow().value().getResultItem(level.registryAccess());

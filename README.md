@@ -33,12 +33,12 @@ JDK 21 を使い、リポジトリ直下で実行する。Windows では ./gradl
 
 - `./gradlew -Ppure clean check` で domain、cultivation、ferment、vitalis の契約テストを実行する。Gradle 本体の取得後はオフラインでも実行できる。
 - `./gradlew :neoforge:build :weather:build :artisans:build :cultivation:build :ferment:build :vitalis:build` で neoforge/build/libs、weather/build/libs、artisans/build/libs、cultivation/build/libs、ferment/build/libs、vitalis/build/libs にそれぞれ JAR を生成する。
-- `./gradlew :neoforge:runClient` で Core、Weather、Artisans、Cultivation、Ferment、Vitalis を起動する。Insight の併用試験は [Insight の手順](https://github.com/xpotato-mc/principia-insight#readme) を参照。Core は 0.1.8-dev、Weather は 0.1.2-dev、Artisans は 0.1.7-dev、Cultivation は 0.1.5-dev、Ferment と Vitalis は 0.1.0-dev。Insight は対応するベータ版を使用する。
+- `./gradlew :neoforge:runClient` で Core、Weather、Artisans、Cultivation、Ferment、Vitalis を起動する。Insight の併用試験は [Insight の手順](https://github.com/xpotato-mc/principia-insight#readme) を参照。Core は 0.1.9-dev、Weather は 0.1.2-dev、Artisans は 0.1.7-dev、Cultivation は 0.1.6-dev、Ferment と Vitalis は 0.1.0-dev。Insight は対応するベータ版を使用する。
 
 ### 他のプロジェクトから利用する
 
-- Java 21 だけで物性を扱う場合は [Material Lib](https://github.com/xpotato-mc/material-lib) で `./gradlew publish` を実行し、`dev.xpotato.mc:materials:0.1.5-dev` を参照する。Minecraft は不要。Lib を mods に入れる必要はない。
-- NeoForge 21.1.268 で加工や保存も使う場合は `./gradlew :neoforge:publish` を実行し、`dev.xpotato.mc:core-neoforge-1.21.1:0.1.8-dev` を参照する。利用側で NeoForge を設定し、実行時には Core を導入する。Artisans と Insight は任意。Core は Lib を含むので、Lib の重複同梱を避ける。
+- Java 21 だけで物性を扱う場合は [Material Lib](https://github.com/xpotato-mc/material-lib) で `./gradlew publish` を実行し、`dev.xpotato.mc:materials:0.1.6-dev` を参照する。Minecraft は不要。Lib を mods に入れる必要はない。
+- NeoForge 21.1.268 で加工や保存も使う場合は `./gradlew :neoforge:publish` を実行し、`dev.xpotato.mc:core-neoforge-1.21.1:0.1.9-dev` を参照する。利用側で NeoForge を設定し、実行時には Core を導入する。Artisans と Insight は任意。Core は Lib を含むので、Lib の重複同梱を避ける。
 - 出力先は build/maven。CI の xpotato-maven も同じ構造で、展開先を Maven リポジトリに指定できる。常設レジストリへの公開は行わない。
 - `./gradlew -p examples/consumer run` で、発行したものを別プロジェクトから検証する。
 
@@ -190,7 +190,7 @@ MetalPort はサーバー側で設備専用の3枠を即時更新する。端数
 
 Node.js 22 以降で `node tools/ore_textures.mjs --check` を実行すると、42種の配置マスクの重複と画像の一致を検査する。引数なしで168枚と見本を再生成する。登録・分布・タグ・レシピは `python3 tools/ore_generation.py` で同じ資源表から生成する。
 
-Material Lib 0.1.5-dev は14素材の比熱・熱伝導率、湿り空気の密度計算、単体16元素の密度と融点を提供する。含有元素から鉱石そのものの物性を推定する処理は含まない。
+Material Lib 0.1.6-dev は14素材の比熱・熱伝導率、湿り空気の密度計算、単体16元素の密度と融点を提供する。含有元素から鉱石そのものの物性を推定する処理は含まない。
 
 熱交換は `HeatExchange.tick` で有限の二物体を1 tick ずつ扱う。熱容量は質量と比熱の積。熱コンダクタンスと温度差から移動量を求め、平衡温度で止める。どちらかが停止中なら移動量はゼロ。接触順と両側の一括更新は呼び出す設備が担当する。相変化やワールド全体の熱拡散は扱わない。
 
@@ -203,3 +203,9 @@ Material Lib 0.1.5-dev は14素材の比熱・熱伝導率、湿り空気の密�
 ### 計器と生活モデル
 
 Weather の温湿度計・風向風速計・暦は手に持って使用する。地域の外気を示し、室温や炉の温度は測定しない。Vitalis は任意導入。`/vitalis on` で試算の表示を開始する。ダメージは与えない。
+
+### 林産物と果樹
+
+Cultivation 0.1.6-dev では平原、森林、花の森、草地の新規チャンクに開花した矮性リンゴ樹がまれに出現する。土の上に移植し、頭上を空けて明るい場所で育てる。完熟時は空の手で右クリックすると木を残して収穫できる。従来の接ぎ木レシピも利用可能。
+
+Core の TimberBinding は燃える原木と c:logs/ubame_oak タグから樹種を判別する。Strata は任意。重量・乾燥・窯の工程をタグから推測しない。RiverFlow.Source は次元ごとの流向と基準流量を参照するための API。地形提供者がない地点は未判定で返す。水車との連携は今後の作業。

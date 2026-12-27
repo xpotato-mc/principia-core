@@ -22,6 +22,9 @@ public final class BindingGameTests {
     @GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty")
     public static void xpotatoBinding(GameTestHelper h) throws CommandSyntaxException {
         h.assertValueEqual(StackBinding.resolve(ItemStack.EMPTY), Status.EMPTY, "empty");
+        h.assertValueEqual(TimberBinding.species(new ItemStack(Items.OAK_LOG)).orElseThrow(),
+                dev.xpotato.mc.materials.Timber.Species.OAK,"ordinary oak");
+        h.assertTrue(TimberBinding.species(new ItemStack(Items.OAK_PLANKS)).isEmpty(),"not logs");
         h.assertValueEqual(StackBinding.resolve(new ItemStack(Items.STONE)), Status.UNREGISTERED, "stone");
         h.assertValueEqual(StackBinding.resolve(new ItemStack(Items.BRICK)), new Candidate("mat:copper"), "test tag");
         h.assertValueEqual(StackBinding.resolve(new ItemStack(Items.FLINT)), Status.CONFLICT, "conflicting tags");

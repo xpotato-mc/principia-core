@@ -15,6 +15,9 @@ public final class ContractTest {
     }
     public static void main(String[] args) throws IOException {
         HeatTest.verify();
+        var flow=new dev.xpotato.mc.domain.RiverFlow(1,-3,4,new dev.xpotato.mc.materials.FlowSection(2,10));
+        expect(flow.velocityX()==-3 && flow.velocityZ()==4);
+        expect(dev.xpotato.mc.domain.RiverFlow.UNKNOWN.sample(0,0,0).isEmpty());
         var air=new dev.xpotato.mc.domain.Atmosphere(80,288.15,101325,.5,3,0,-4);
         expect(air.horizontalSpeedMps()==5 && air.airDensityKgPerM3()>1.20 && air.airDensityKgPerM3()<1.225);
         try { new dev.xpotato.mc.domain.Atmosphere(0,300,101325,1.1,0,0,0); throw new AssertionError(); }
