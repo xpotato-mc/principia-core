@@ -10,8 +10,8 @@ Minecraft Java Edition 1.21.1 向けの共通基盤。設計仕様は [design](h
 |---|---|---|
 | Principia | 素材規格・加工の共通基盤 | 実装済み |
 | [Principia: Insight](https://github.com/xpotato-mc/principia-insight) | ユーティリティ | 単独導入可。検索、HUD、一括破壊、回収 |
-| Principia: Artisans | 手工業 | 製紙槽と[手動圧搾機](artisans/press.md)を実装済み。筆・墨を予定 |
-| Principia: Cultivation | 農業 | サトウキビ栽培の拡張・稲作を予定 |
+| Principia: Artisans | 手工業 | 製紙槽と[手動圧搾機](artisans/press.md)を実装済み。[筆と墨で地点を記録](artisans/writing.md) |
+| Principia: Cultivation | 農業 | [節からの増殖](cultivation/cane.md)を実装済み。稲作を予定 |
 | Principia: Ferment | 発酵・醸造 | 日本酒などを予定 |
 
 今後の分野名は Hearth（調理）、Foundry（工業）、Dynamics（機械・電気）、Arcana（魔術）、Onmyō（呪術）、Mastery（戦闘技能）、Vitalis（医学）、Celestia（天文学）とする。各分野の表示名には共通の「Principia: 」を付ける。
@@ -30,8 +30,8 @@ Minecraft Java Edition 1.21.1 向けの共通基盤。設計仕様は [design](h
 JDK 21 を使い、リポジトリ直下で実行する。Windows では ./gradlew を .\gradlew.bat に読み替える。
 
 - `./gradlew -Ppure clean check` で domain、cultivation、ferment の契約テストを実行する。Gradle 本体の取得後はオフラインでも実行できる。
-- `./gradlew :neoforge:build :artisans:build` で neoforge/build/libs と artisans/build/libs にそれぞれ JAR を生成する。
-- `./gradlew :neoforge:runClient` で Core と Artisans を起動する。Insight の併用試験は [Insight の手順](https://github.com/xpotato-mc/principia-insight#readme) を参照。Core と Artisans はともに 0.1.2-dev。Insight は対応するベータ版を使用する。
+- `./gradlew :neoforge:build :artisans:build :cultivation:build` で neoforge/build/libs、artisans/build/libs、cultivation/build/libs にそれぞれ JAR を生成する。
+- `./gradlew :neoforge:runClient` で Core、Artisans、Cultivation を起動する。Insight の併用試験は [Insight の手順](https://github.com/xpotato-mc/principia-insight#readme) を参照。Core と Artisans はともに 0.1.2-dev。Insight は対応するベータ版を使用する。
 
 ### 他のプロジェクトから利用する
 
@@ -59,7 +59,7 @@ Lib の更新は [固定版の更新手順](vendor/README.md) を参照。クラ
 | artisans | 製紙槽、操作ガイド、製紙レシピ |
 | neoforge | MOD のエントリーポイントと配布用 JAR の構成 |
 
-紙・ガラス・銅の各2仕様の物性値はテスト専用。Artisans の墨適性のみ検索用の暫定スコアを使用。Fabric 対応は今後の作業。
+紙・ガラス・銅の各2仕様の物性値はテスト専用。Artisans の墨適性は筆記判定と検索に暫定スコアを使用。Fabric 対応は今後の作業。
 
 ## 製紙槽で晒し紙を作る
 
@@ -158,10 +158,32 @@ MetalPort はサーバー側で設備専用の3枠を即時更新する。端数
 
 サトウキビ3本を[手動圧搾機](artisans/press.md)に入れ、素手で製品を順に取り出す。バガスから普通紙1枚、糖汁から砂糖2個と糖蜜1個を作れる。紙が目的なら従来どおり3本から普通紙3枚、製紙槽なら晒し紙3枚を作れる。
 
-## 鉱石の試作テクスチャ
+小規模な作業と量産で必要な広さや操作は[工房の設計案](docs/workshop.md)にまとめている。
 
-![通常岩、深層岩、原石の順に並べた6鉱種](docs/ores.png)
+## 地下資源の先行登録
 
-左から錫、鉛、亜鉛、銀、ボーキサイト、リン鉱石。各16×16。鉱石の登録と地形生成は未実装。Node.js 22 以降で `node tools/ore_textures.mjs --check` を実行すると生成結果と照合できる。
+[設計版 3e5790e の資源表](https://github.com/xpotato-mc/design/blob/3e5790e/resources/catalog.csv)の新規天然資源35候補のうち、スズとリン鉱石の通常岩、深層岩、原鉱を登録した。クリエイティブの天然ブロックと材料で確認できる。石のツルハシ以上で原鉱、シルクタッチなら鉱石ブロックを取得する。幸運は原鉱のみに適用する。天然生成と既存チャンクの変更は行わない。
+
+設計上の `phosphate_rock` はゲーム内で `xpotato_core:phosphate_ore`、`xpotato_core:deepslate_phosphate_ore`、`xpotato_core:raw_phosphate` を使う。両鉱種とも `c:ores` と `c:raw_materials` の対応するタグを提供する。
+
+### テクスチャ候補
+
+![各組は通常岩・深層岩・原鉱の順](docs/ores.png)
+
+左上から順に、各組は通常岩、深層岩、原鉱。砂や岩石も見た目を比べるために同じ形式で試作した。実際に層や砂として配置する際の形態は別途決める。
+
+| 1列 | 2列 | 3列 | 4列 | 5列 |
+|---|---|---|---|---|
+| スズ鉱石 | リン鉱石 | ボーキサイト | 亜鉛鉱石 | 鉛鉱石 |
+| 銀鉱石 | ニッケル鉱石 | クロム鉄鉱 | マンガン鉱石 | タングステン鉱石 |
+| モリブデン鉱石 | コバルト鉱石 | イルメナイト | リチウム鉱石 | 黒鉛 |
+| 自然硫黄 | 蛍石 | 岩塩 | カリ鉱石 | 石膏 |
+| 石灰岩 | ドロマイト | 珪砂 | カオリン | 長石 |
+| 雲母 | 黄土 | 白金鉱石 | 希土類鉱石 | マグネサイト |
+| ジルコン | ざくろ石 | コランダム | 緑柱石 | ホウ酸塩鉱石 |
+
+模様は角柱、板状結晶、粒、割れ目、立方体、帯、脈、細砂の8種類。配置と明暗も変え、色だけに頼らず見分けられるようにする。ゲーム向けの図案で、実物の鉱物同定には使えない。黄鉄鉱は現行35候補に含まれない。将来入れる場合、金に近い黄銅色と角ばった結晶を組み合わせる。
+
+Node.js 22 以降で `node tools/ore_textures.mjs --check` を実行すると、35種の配置マスクの重複と画像の一致を検査する。`--export` は既存6組を資産ディレクトリ、残り29組を build/ore-candidates に書き出す。未採用の29組は配布JARに含めない。
 
 Material Lib 0.1.2-dev は単体16元素の密度と融点を提供する。含有元素から鉱石そのものの物性を推定する処理は含まない。
