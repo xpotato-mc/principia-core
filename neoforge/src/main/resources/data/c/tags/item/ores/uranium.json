@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "xpotato_core:uranium_ore",
+    "xpotato_core:deepslate_uranium_ore"
+  ]
+}

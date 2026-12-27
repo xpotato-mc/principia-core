@@ -35,6 +35,12 @@
     "xpotato_core:raw_garnet_block",
     "xpotato_core:raw_corundum_block",
     "xpotato_core:raw_beryl_block",
-    "xpotato_core:raw_borate_block"
+    "xpotato_core:raw_borate_block",
+    "xpotato_core:raw_pyrite_block",
+    "xpotato_core:raw_chalcopyrite_block",
+    "xpotato_core:raw_cinnabar_block",
+    "xpotato_core:raw_uranium_block",
+    "xpotato_core:raw_sphalerite_block",
+    "xpotato_core:raw_galena_block"
   ]
 }

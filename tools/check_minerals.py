@@ -38,5 +38,5 @@ with ZipFile(jar) as z:
         for zone in ['_base','_regional']:
             cfg = read(data+'worldgen/placed_feature/'+ore+zone)
             assert cfg['feature']==ns+ore and cfg['placement'][0]['resource']==ore
-    assert len(images)==140
-print('Checked 140 distinct mineral sprites and models, 70 recipes and 70 placements')
+    assert len(images)==164
+print('Checked 164 distinct mineral sprites and models, 82 recipes and 82 placements')

@@ -23,7 +23,7 @@ mountains = ['#minecraft:is_mountain','minecraft:windswept_hills']
 coast = ['#minecraft:is_beach','#minecraft:is_ocean','#minecraft:is_river']
 igneous = mountains + [dict(id='#xpotato_core:volcanic', required=False)]
 regions = dict(granite=mountains, metamorphic=mountains, crystal=mountains,
-               hydrothermal=igneous, mafic=igneous, sediment=coast, placer=coast,
+               polymetal=igneous, sulfide=igneous, hydrothermal=igneous, mafic=igneous, sediment=coast, placer=coast,
                carbonate=['#minecraft:is_beach','minecraft:desert','minecraft:plains'],
                evaporite=['#minecraft:is_badlands','minecraft:desert'], weathered=['#minecraft:is_jungle'])
 write('tags/worldgen/biome/no_geology', {'values': []})
@@ -32,8 +32,8 @@ tags = defaultdict(list)
 lang = {}
 for code in ['ja_jp','en_us']:
     old = json.loads((assets/f'lang/{code}.json').read_text())
-    lang[code] = {k:v for k,v in old.items() if k.startswith('ore.')}
-    assert len(lang[code]) == 2
+    lang[code] = {k:v for k,v in old.items() if not k.startswith(('block.xpotato_core.', 'item.xpotato_core.')) or not (k.endswith(('_ore','_block')) or k.startswith('item.xpotato_core.raw_'))}
+    assert 'ore.xpotato_core.zero' in lang[code]
 
 def label(k, jp, en):
     lang['ja_jp'][k] = jp
@@ -46,9 +46,14 @@ def common(kind, group, key, ids):
 loot = (root/'tools/ore_loot.json').read_text()
 entries = []
 weights = defaultdict(int)
-rows = ['# 地下資源35種', '', '高度は配置の起点。規模は標準鉱脈の size 値で、採取数は地形と母岩によって変わる。広域欄は設定100%で100チャンクあたりの平均試行数。適地では広域のほかに同じ基準の2倍を試行する。', '',
+forms = dict(granite='VEIN',hydrothermal='VEIN',metamorphic='LENS',mafic='LENS',
+             crystal='POCKET',sediment='BED',carbonate='BED',evaporite='BED',
+             placer='BAR',weathered='CAP',polymetal='RIM',sulfide='RIM')
+names = dict(VEIN='脈状',LENS='レンズ状',POCKET='結晶塊',BED='層状',BAR='砂鉱帯',
+             CAP='風化帯',RIM='周縁',STOCK='鉱染状')
+rows = ['# 地下資源41種', '', '高度は鉱体中心の範囲。規模は鉱体ごとの候補点数で、採取数は地形と母岩によって変わる。広域欄は設定100%で100チャンクあたりの平均試行数。適地では広域のほかに同じ基準の2倍を試行する。', '',
         '山地は山岳と吹きさらしの丘、火山は追加用タグ xpotato_core:volcanic、水辺は海岸・海洋・河川を指す。広域はオーバーワールドのバイオームが対象。', '',
-        '|資源|設定キー|系統|Y|規模|広域|適地|','|---|---|---|---:|---:|---:|---|']
+        '|資源|設定キー|系統|形状|Y|規模|広域|適地|','|---|---|---|---|---:|---:|---:|---|']
 for line in (root/'tools/minerals.txt').read_text().splitlines():
     key,jp,shape,color,family,low,high,vein,rate = line.split()
     ore = 'phosphate' if key=='phosphate_rock' else key
@@ -56,11 +61,19 @@ for line in (root/'tools/minerals.txt').read_text().splitlines():
     assert -64 <= lo <= hi < 320 and 0 < size <= 64 and 0 < weight <= 100
     biomes = regions[family]
     offset = weights[family] % 100
+    form = dict(sphalerite='STOCK',uranium='LENS',chalcopyrite='STOCK',molybdenum='STOCK').get(ore,forms[family])
+    regular = ore in {'zinc','lead'}
+    if family=='polymetal':
+        assert (lo,hi,weight)==(-32,52,5)
+        offset = 0
+    if family=='sulfide':
+        assert (lo,hi,weight)==(-36,64,6)
+        offset = 0
     weights[family] += weight
-    entries.append(f'        new Entry("{ore}", "{family}", {offset}, {weight})')
+    entries.append(f'        new Entry("{ore}", "{family}", {offset}, {weight}, {lo}, {hi}, {size}, Form.{form})')
     area = {id(mountains):'山地', id(coast):'水辺', id(igneous):'山地・火山'}.get(id(biomes),
             dict(carbonate='海岸・砂漠・平原',evaporite='荒野・砂漠',weathered='ジャングル').get(family))
-    rows.append(f'|{jp}|{ore}|{family}|{lo}〜{hi}|{size}|{weight}|{area}|')
+    rows.append(f'|{jp}|{ore}|{family}|{names[form] if not regular else '標準'}|{lo}〜{hi}|{size}|{weight}|{area}|')
     stone,deep,raw,storage = ore+'_ore','deepslate_'+ore+'_ore','raw_'+ore,'raw_'+ore+'_block'
     en = ore.replace('_',' ').title()
     name = jp.removesuffix('鉱石')
@@ -91,16 +104,26 @@ for line in (root/'tools/minerals.txt').read_text().splitlines():
     targets = [{'target':{'predicate_type':'minecraft:tag_match','tag':'minecraft:'+rock+'_ore_replaceables'},
                 'state':{'Name':'xpotato_core:'+prefix+ore+'_ore'}}
                for rock,prefix in [('stone',''),('deepslate','deepslate_')]]
-    write('worldgen/configured_feature/'+ore, {'type':'minecraft:ore','config':{
+    if form=='BAR':
+        for rock in ['gravel','sand','red_sand']:
+            targets.append(dict(target=dict(predicate_type='minecraft:block_match',block='minecraft:'+rock),
+                                state=dict(Name=ns+stone)))
+    write('worldgen/configured_feature/'+ore, {'type':'minecraft:ore' if regular else 'xpotato_core:deposit','config':{
           'size':size,'discard_chance_on_air_exposure':0.0,'targets':targets}})
     for zone,count in [('base',1),('regional',2)]:
         key = ore+'_'+zone
         write('tags/worldgen/biome/'+key,{'values':['#minecraft:is_overworld'] if zone=='base' else biomes,
               'remove':['#xpotato_core:no_geology']})
-        write('worldgen/placed_feature/'+key,{'feature':'xpotato_core:'+ore,'placement':[
-              {'type':'xpotato_core:ore_attempts','resource':ore,'count':count},{'type':'minecraft:in_square'},
-              {'type':'minecraft:height_range','height':{'type':'minecraft:uniform',
-              'min_inclusive':{'absolute':lo},'max_inclusive':{'absolute':hi}}},{'type':'minecraft:biome'}]})
+        first = dict(type=ns+'ore_attempts',resource=ore,count=count)
+        steps = [first]
+        if regular:
+            steps.extend([{'type':'minecraft:in_square'},
+                          {'type':'minecraft:height_range','height':{'type':'minecraft:uniform',
+                           'min_inclusive':{'absolute':lo},'max_inclusive':{'absolute':hi}}}])
+        else:
+            first['shaped'] = True
+        steps.append(dict(type='minecraft:biome'))
+        write('worldgen/placed_feature/'+key,dict(feature=ns+ore,placement=steps))
         write('neoforge/biome_modifier/'+key,{'type':'neoforge:add_features','biomes':'#xpotato_core:'+key,
               'features':'xpotato_core:'+key,'step':'underground_ores'})
     if '--packs' in sys.argv:
@@ -112,8 +135,8 @@ for line in (root/'tools/minerals.txt').read_text().splitlines():
                 pack.writestr('data/xpotato_core/neoforge/biome_modifier/'+ore+'_'+zone+'.json',
                               '{"type":"neoforge:none"}')
 
-assert len(entries)==35 and set(weights)==set(regions)
-assert sum(weights.values())<=900 and max(weights.values())<=200, weights
+assert len(entries)==41 and set(weights)==set(regions)
+assert sum(weights.values())<=910 and max(weights.values())<=200, weights
 for k,v in tags.items():
     assert len(v)==len(set(v))
     write(res/'data'/k,dict(replace=False,values=v))
@@ -124,7 +147,8 @@ emit(res.parent/'java/dev/xpotato/mc/neoforge/MineralIndex.java','''package dev.
 
 // Generated from tools/minerals.txt by tools/ore_generation.py.
 final class MineralIndex {
-    record Entry(String id, String family, int offset, int weight) {}
+    enum Form { VEIN, LENS, POCKET, BED, BAR, CAP, RIM, STOCK }
+    record Entry(String id, String family, int offset, int weight, int low, int high, int size, Form form) {}
     static final java.util.List<Entry> ALL = java.util.List.of(
 '''+',\n'.join(entries)+''');
 }

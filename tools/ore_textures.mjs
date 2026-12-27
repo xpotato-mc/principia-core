@@ -29,8 +29,8 @@ const shapes = {
   sand:Array.from({length:15},(_,i)=>[(i*7+i*i)%13+1,1+Math.floor(i/3)*3,i%6===0?4:8]),
 };
 const ores=readFileSync(new URL("minerals.txt",import.meta.url),"utf8").trim().split(/\r?\n/).map(s=>s.split(" "));
-assert.equal(ores.length,35);
-assert.equal(new Set(ores.map(o=>o[0])).size,35);
+assert.equal(ores.length,41);
+assert.equal(new Set(ores.map(o=>o[0])).size,41);
 function shades(hex) {
   const rgb=hex.match(/../g).map(x=>parseInt(x,16));
   return [0,...[-.59,-.31,0,.32,.68].map(t=>rgb.reduce((v,c)=>v*256+
@@ -144,7 +144,7 @@ function aggregate(colors, index, shape) {
   });
 }
 
-const width=5*74,height=7*20;
+const width=5*74,height=Math.ceil(ores.length/5)*20;
 const sheet=Array(width*height).fill(0x201f28ff);
 const silhouettes=new Set();
 for (const [i,[key,label,shape,hex]] of ores.entries()) {
@@ -169,7 +169,7 @@ for (const [i,[key,label,shape,hex]] of ores.entries()) {
     });
   }
 }
-assert.equal(silhouettes.size,35,"two ores share an identical stone silhouette");
+assert.equal(silhouettes.size,41,"two ores share an identical stone silhouette");
 const zoom=3;
 const preview=Array.from({length:sheet.length*zoom*zoom},(_,i)=>
   sheet[Math.floor(i/(width*zoom*zoom))*width+Math.floor(i/zoom)%width]);

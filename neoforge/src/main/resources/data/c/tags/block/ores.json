@@ -70,6 +70,18 @@
     "xpotato_core:beryl_ore",
     "xpotato_core:deepslate_beryl_ore",
     "xpotato_core:borate_ore",
-    "xpotato_core:deepslate_borate_ore"
+    "xpotato_core:deepslate_borate_ore",
+    "xpotato_core:pyrite_ore",
+    "xpotato_core:deepslate_pyrite_ore",
+    "xpotato_core:chalcopyrite_ore",
+    "xpotato_core:deepslate_chalcopyrite_ore",
+    "xpotato_core:cinnabar_ore",
+    "xpotato_core:deepslate_cinnabar_ore",
+    "xpotato_core:uranium_ore",
+    "xpotato_core:deepslate_uranium_ore",
+    "xpotato_core:sphalerite_ore",
+    "xpotato_core:deepslate_sphalerite_ore",
+    "xpotato_core:galena_ore",
+    "xpotato_core:deepslate_galena_ore"
   ]
 }

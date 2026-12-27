@@ -58,6 +58,7 @@ public final class OreOverlap implements BiomeModifier {
     static void register(IEventBus bus, ModContainer container) {
         TYPES.register(bus);
         OreAttempts.register(bus);
+        DepositFeature.register(bus);
         OreWarnings.register(bus);
         container.registerConfig(ModConfig.Type.COMMON,CONFIG.build(),"principia-ores.toml");
     }
@@ -70,7 +71,7 @@ public final class OreOverlap implements BiomeModifier {
 
     private static Optional<Target> inspect(String id, PlacedFeature placed) {
         var feature=placed.feature().value();
-        if ((feature.feature()!=Feature.ORE && feature.feature()!=Feature.SCATTERED_ORE) || !(feature.config() instanceof OreConfiguration ore)
+        if ((!(feature.feature() instanceof DepositFeature) && feature.feature()!=Feature.ORE && feature.feature()!=Feature.SCATTERED_ORE) || !(feature.config() instanceof OreConfiguration ore)
                 || ore.targetStates.isEmpty()) return Optional.empty();
         Set<Block> blocks=new HashSet<>();
         for (var target:ore.targetStates) blocks.add(target.state.getBlock());

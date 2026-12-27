@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#xpotato_core:sphalerite_base",
+  "features": "xpotato_core:sphalerite_base",
+  "step": "underground_ores"
+}

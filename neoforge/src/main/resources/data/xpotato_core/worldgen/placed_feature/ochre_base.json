@@ -4,22 +4,8 @@
     {
       "type": "xpotato_core:ore_attempts",
       "resource": "ochre",
-      "count": 1
-    },
-    {
-      "type": "minecraft:in_square"
-    },
-    {
-      "type": "minecraft:height_range",
-      "height": {
-        "type": "minecraft:uniform",
-        "min_inclusive": {
-          "absolute": 24
-        },
-        "max_inclusive": {
-          "absolute": 90
-        }
-      }
+      "count": 1,
+      "shaped": true
     },
     {
       "type": "minecraft:biome"

@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#xpotato_core:pyrite_regional",
+  "features": "xpotato_core:pyrite_regional",
+  "step": "underground_ores"
+}

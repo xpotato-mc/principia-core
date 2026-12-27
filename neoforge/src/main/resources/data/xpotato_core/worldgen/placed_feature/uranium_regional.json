@@ -1,0 +1,14 @@
+{
+  "feature": "xpotato_core:uranium",
+  "placement": [
+    {
+      "type": "xpotato_core:ore_attempts",
+      "resource": "uranium",
+      "count": 2,
+      "shaped": true
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

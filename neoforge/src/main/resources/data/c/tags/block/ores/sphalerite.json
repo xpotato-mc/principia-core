@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "xpotato_core:sphalerite_ore",
+    "xpotato_core:deepslate_sphalerite_ore"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#xpotato_core:chalcopyrite_regional",
+  "features": "xpotato_core:chalcopyrite_regional",
+  "step": "underground_ores"
+}

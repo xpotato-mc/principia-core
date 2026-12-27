@@ -18,7 +18,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 final class OreAttempts extends PlacementModifier {
     static final MapCodec<OreAttempts> CODEC=RecordCodecBuilder.mapCodec(i->i.group(
             Codec.STRING.fieldOf("resource").forGetter((OreAttempts a)->a.resource),
-            Codec.intRange(1,16).fieldOf("count").forGetter((OreAttempts a)->a.base)
+            Codec.intRange(1,16).fieldOf("count").forGetter((OreAttempts a)->a.base),
+            Codec.BOOL.optionalFieldOf("shaped",false).forGetter((OreAttempts a)->a.shaped)
     ).apply(i,OreAttempts::new));
     private static final DeferredRegister<PlacementModifierType<?>> TYPES =
             DeferredRegister.create(Registries.PLACEMENT_MODIFIER_TYPE,"xpotato_core");
@@ -27,11 +28,13 @@ final class OreAttempts extends PlacementModifier {
 
     final String resource;
     final int base;
+    private final boolean shaped;
     private final MineralIndex.Entry entry;
     private final java.util.function.IntSupplier percent;
     private volatile int activePercent=100;
 
-    OreAttempts(String resource,int base) {
+    OreAttempts(String resource,int base,boolean shaped) {
+        this.shaped=shaped;
         this.resource=resource;
         this.entry=MineralIndex.ALL.stream().filter(e -> e.id().equals(resource)).findFirst().orElseThrow();
         this.base=base;
@@ -55,6 +58,19 @@ final class OreAttempts extends PlacementModifier {
     }
 
     @Override public Stream<BlockPos> getPositions(PlacementContext context,RandomSource random,BlockPos pos) {
+        if (shaped) {
+            Stream.Builder<BlockPos> points=Stream.builder();
+            DepositPattern.chunk(entry,context.getLevel().getSeed(),pos.getX()>>4,pos.getZ()>>4,
+                    base,activePercent,(x,y,z)->{
+                if (entry.form()==MineralIndex.Form.CAP || entry.form()==MineralIndex.Form.BAR) {
+                    int floor=context.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG,x,z);
+                    y=floor-3-Math.floorMod(y,4);
+                    if (y<entry.low() || y>entry.high()) return;
+                }
+                if (!context.getLevel().isOutsideBuildHeight(y)) points.add(new BlockPos(x,y,z));
+            });
+            return points.build();
+        }
         int n=attempts(context.getLevel().getSeed(),random,pos);
         if (n==0) return Stream.empty();
         if (n==1) return Stream.of(pos);

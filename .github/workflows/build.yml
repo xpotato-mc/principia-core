@@ -23,7 +23,8 @@ jobs:
       - run: python3 tools/check_textures.py
       - run: python3 tools/ore_generation.py --check --packs
       - run: |
-          javac -d build/ore-test neoforge/src/main/java/dev/xpotato/mc/neoforge/Mineral{Index,Budget}.java tools/MineralBudgetTest.java
+          javac -d build/ore-test neoforge/src/main/java/dev/xpotato/mc/neoforge/{MineralIndex,MineralBudget,DepositPattern}.java tools/{MineralBudgetTest,DepositTest}.java
+          java -cp build/ore-test dev.xpotato.mc.neoforge.DepositTest
           java -cp build/ore-test dev.xpotato.mc.neoforge.MineralBudgetTest
       - uses: actions/upload-artifact@v4
         with:
@@ -104,6 +105,7 @@ jobs:
           grep -F 'XP_FERMENT_OK' gametest.log
           grep -F 'XP_ORCHARD_OK' gametest.log
           grep -F 'XP_ORE_OK' gametest.log
+          grep -F 'XP_DEPOSIT_OK' gametest.log
           grep -F 'XP_CANE_OK' gametest.log
           grep -F 'XP_RICE_OK' gametest.log
           grep -F 'XP_MILL_OK' gametest.log

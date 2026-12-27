@@ -1,0 +1,14 @@
+{
+  "feature": "xpotato_core:galena",
+  "placement": [
+    {
+      "type": "xpotato_core:ore_attempts",
+      "resource": "galena",
+      "count": 2,
+      "shaped": true
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "feature": "xpotato_core:sphalerite",
+  "placement": [
+    {
+      "type": "xpotato_core:ore_attempts",
+      "resource": "sphalerite",
+      "count": 2,
+      "shaped": true
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

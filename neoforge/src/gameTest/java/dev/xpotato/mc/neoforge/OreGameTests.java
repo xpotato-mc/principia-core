@@ -10,12 +10,44 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 @GameTestHolder("xpotato_core")
 @PrefixGameTestTemplate(false)
 public final class OreGameTests {
+    @GameTest(templateNamespace="minecraft",template="bastion/mobs/empty")
+    public static void hostRocks(GameTestHelper h) {
+        var world=h.getLevel();
+        var pos=h.absolutePos(new BlockPos(0,1,0));
+        var old=world.getBlockState(pos);
+        var registry=world.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE);
+        var random=net.minecraft.util.RandomSource.create(42L);
+        try {
+            for (var resource:Ores.ALL) {
+                var name=resource.id();
+                var f=registry.get(ResourceLocation.parse("xpotato_core:"+name));
+                if (name.equals("zinc") || name.equals("lead")) {
+                    h.assertTrue(f.feature()==net.minecraft.world.level.levelgen.feature.Feature.ORE,"keep standard "+name);
+                    continue;
+                }
+                for (var host:java.util.List.of(Blocks.STONE,Blocks.DEEPSLATE,Blocks.IRON_ORE,Blocks.COPPER_ORE,
+                        Blocks.DEEPSLATE_IRON_ORE,Blocks.DEEPSLATE_COPPER_ORE,Blocks.OAK_PLANKS)) {
+                    world.setBlock(pos,host.defaultBlockState(),2);
+                    f.place(world,world.getChunkSource().getGenerator(),random,pos);
+                    var expected=host==Blocks.STONE ? resource.stone().get()
+                            : host==Blocks.DEEPSLATE ? resource.deep().get() : host;
+                    h.assertTrue(world.getBlockState(pos).is(expected),"host "+host+" for "+name);
+                }
+            }
+        } finally {
+            world.setBlock(pos,old,2);
+        }
+        com.mojang.logging.LogUtils.getLogger().info("XP_DEPOSIT_OK");
+        h.succeed();
+    }
+
     @GameTest(templateNamespace="minecraft",template="bastion/mobs/empty")
     public static void pilotOres(GameTestHelper h) {
         var world=h.getLevel();

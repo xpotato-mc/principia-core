@@ -1,0 +1,14 @@
+{
+  "feature": "xpotato_core:cinnabar",
+  "placement": [
+    {
+      "type": "xpotato_core:ore_attempts",
+      "resource": "cinnabar",
+      "count": 1,
+      "shaped": true
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

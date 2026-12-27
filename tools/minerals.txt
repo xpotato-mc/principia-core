@@ -33,3 +33,9 @@ garnet ざくろ石 grain 9c2330 metamorphic -40 44 5 12
 corundum コランダム prism 874bc9 metamorphic -48 18 4 8
 beryl 緑柱石 blade 37bacc crystal -26 64 4 8
 borate ホウ酸塩鉱石 split 69b5dc evaporite 0 68 6 11
+pyrite 黄鉄鉱 cube d7ba50 sulfide -36 64 4 6
+chalcopyrite 黄銅鉱 vein b78738 sulfide -36 64 6 6
+cinnabar 辰砂 blade eb3826 hydrothermal -18 66 4 4
+uranium ウラン鉱石 split 394b3e sediment -42 18 5 3
+sphalerite 閃亜鉛鉱 split 975726 polymetal -32 52 5 5
+galena 方鉛鉱 cube 7b8fa4 polymetal -32 52 4 5

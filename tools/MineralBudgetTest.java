@@ -17,6 +17,6 @@ public class MineralBudgetTest {
             if (Math.abs(total-samples*tier*e.weight()/100)>800)
                 throw new AssertionError(e.id()+" "+total);
         }
-        System.out.println("Verified 35 minerals in both tiers over 100000 chunk coordinates");
+        System.out.println("Verified 41 minerals in both tiers over 100000 chunk coordinates");
     }
 }
