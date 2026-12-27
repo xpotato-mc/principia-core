@@ -5,6 +5,8 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
@@ -57,15 +59,30 @@ final class OreAttempts extends PlacementModifier {
         return MineralBudget.count(entry,seed,pos.getX()>>4,pos.getZ()>>4,base,activePercent);
     }
 
+    private static final ResourceLocation CONTINENTS=ResourceLocation.parse("strata:continents");
+
+    static boolean followsWater(MineralIndex.Form form,ResourceLocation generator,int y,boolean wet) {
+        return form==MineralIndex.Form.BAR && CONTINENTS.equals(generator) && wet && y>=-54 && y<=104;
+    }
+
     @Override public Stream<BlockPos> getPositions(PlacementContext context,RandomSource random,BlockPos pos) {
         if (shaped) {
+            if(activePercent==0) return Stream.empty();
+            var generator=entry.form()==MineralIndex.Form.BAR
+                    ?context.getLevel().getLevel().getChunkSource().getGenerator()
+                        .getTypeNameForDataFixer().map(key->key.location()).orElse(null)
+                    :null;
             Stream.Builder<BlockPos> points=Stream.builder();
             DepositPattern.chunk(entry,context.getLevel().getSeed(),pos.getX()>>4,pos.getZ()>>4,
                     base,activePercent,(x,y,z)->{
                 if (entry.form()==MineralIndex.Form.CAP || entry.form()==MineralIndex.Form.BAR) {
                     int floor=context.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG,x,z);
                     y=floor-3-Math.floorMod(y,4);
-                    if (y<entry.low() || y>entry.high()) return;
+                    if (y<entry.low() || y>entry.high()) {
+                        if(!CONTINENTS.equals(generator) || context.getLevel().isOutsideBuildHeight(floor)) return;
+                        boolean wet=context.getLevel().getFluidState(new BlockPos(x,floor,z)).is(FluidTags.WATER);
+                        if(!followsWater(entry.form(),generator,y,wet)) return;
+                    }
                 }
                 if (!context.getLevel().isOutsideBuildHeight(y)) points.add(new BlockPos(x,y,z));
             });

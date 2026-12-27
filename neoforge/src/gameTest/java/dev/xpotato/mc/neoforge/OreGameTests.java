@@ -19,6 +19,16 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class OreGameTests {
     @GameTest(templateNamespace="minecraft",template="bastion/mobs/empty")
     public static void hostRocks(GameTestHelper h) {
+        var strata=ResourceLocation.parse("strata:continents");
+        var bar=MineralIndex.Form.BAR;
+        h.assertTrue(OreAttempts.followsWater(bar,strata,-40,true)
+                && OreAttempts.followsWater(bar,strata,90,true),"submerged placers");
+        h.assertTrue(!OreAttempts.followsWater(bar,strata,90,false)
+                && !OreAttempts.followsWater(bar,strata,-55,true)
+                && !OreAttempts.followsWater(bar,strata,105,true)
+                && !OreAttempts.followsWater(MineralIndex.Form.CAP,strata,90,true)
+                && !OreAttempts.followsWater(bar,ResourceLocation.parse("minecraft:noise"),90,true)
+                && !OreAttempts.followsWater(bar,null,90,true),"placer isolation");
         var world=h.getLevel();
         var pos=h.absolutePos(new BlockPos(0,1,0));
         var old=world.getBlockState(pos);
