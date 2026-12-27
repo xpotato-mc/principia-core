@@ -10,7 +10,7 @@ Minecraft Java Edition 1.21.1 向けの共通基盤。設計仕様は [design](h
 |---|---|---|
 | Principia | 素材規格・加工の共通基盤 | 実装済み |
 | [Principia: Insight](https://github.com/xpotato-mc/principia-insight) | ユーティリティ | 単独導入可。検索、HUD、一括破壊、回収 |
-| Principia: Artisans | 手工業 | 製紙槽を実装済み。筆・墨・圧搾・製糖を予定 |
+| Principia: Artisans | 手工業 | 製紙槽と[手動圧搾機](artisans/press.md)を実装済み。筆・墨を予定 |
 | Principia: Cultivation | 農業 | サトウキビ栽培の拡張・稲作を予定 |
 | Principia: Ferment | 発酵・醸造 | 日本酒などを予定 |
 
@@ -31,11 +31,11 @@ JDK 21 を使い、リポジトリ直下で実行する。Windows では ./gradl
 
 - `./gradlew -Ppure clean check` で domain、cultivation、ferment の契約テストを実行する。Gradle 本体の取得後はオフラインでも実行できる。
 - `./gradlew :neoforge:build :artisans:build` で neoforge/build/libs と artisans/build/libs にそれぞれ JAR を生成する。
-- `./gradlew :neoforge:runClient` で Core と Artisans を起動する。Insight の併用試験は [Insight の手順](https://github.com/xpotato-mc/principia-insight#readme) を参照。Core と Artisans はともに 0.1.2-dev、Insight は 0.1.1-dev を使用する。
+- `./gradlew :neoforge:runClient` で Core と Artisans を起動する。Insight の併用試験は [Insight の手順](https://github.com/xpotato-mc/principia-insight#readme) を参照。Core と Artisans はともに 0.1.2-dev。Insight は対応するベータ版を使用する。
 
 ### 他のプロジェクトから利用する
 
-- Java 21 だけで物性を扱う場合は [Material Lib](https://github.com/xpotato-mc/material-lib) で `./gradlew publish` を実行し、`dev.xpotato.mc:materials:0.1.1-dev` を参照する。Minecraft は不要。Lib を mods に入れる必要はない。
+- Java 21 だけで物性を扱う場合は [Material Lib](https://github.com/xpotato-mc/material-lib) で `./gradlew publish` を実行し、`dev.xpotato.mc:materials:0.1.2-dev` を参照する。Minecraft は不要。Lib を mods に入れる必要はない。
 - NeoForge 21.1.268 で加工や保存も使う場合は `./gradlew :neoforge:publish` を実行し、`dev.xpotato.mc:core-neoforge-1.21.1:0.1.2-dev` を参照する。利用側で NeoForge を設定し、実行時には Core を導入する。Artisans と Insight は任意。Core は Lib を含むので、Lib の重複同梱を避ける。
 - 出力先は build/maven。CI の xpotato-maven も同じ構造で、展開先を Maven リポジトリに指定できる。常設レジストリへの公開は行わない。
 - `./gradlew -p examples/consumer run` で、発行したものを別プロジェクトから検証する。
@@ -151,3 +151,17 @@ python -B ../design/materials/validate.py | python tools/export_fixture.py | dif
 試験値では銅1個の144 MUから板向け108 MU、端材18 MU、損失18 MU。1回目は板0枚と端材1個を出し、設備に108 MUを残す。4回で板3枚と端材4個、損失72 MU、残量0 MUになる。どちらかの完成品が出力枠に収まらない場合、指定した一括処理を丸ごと見送る。
 
 MetalPort はサーバー側で設備専用の3枠を即時更新する。端数はブロックエンティティの `NeoForgeData` 内の `xpotato_core:metal_carry` に保存する。1設備で保持できるのは1定義分。ID、版、規格、配分量などのいずれかが変わると、残量を保持して加工を停止する。旧定義に戻して端数を使い切れば切り替えられる。撤去時の回収、端数の別定義への移行、食品の成分収支、長時間加工は未対応。
+
+## サトウキビの圧搾と製紙
+
+![手動圧搾機の底・側面・上面と、バガス・サトウキビ汁・糖蜜](docs/press.png)
+
+サトウキビ3本を[手動圧搾機](artisans/press.md)に入れ、素手で製品を順に取り出す。バガスから普通紙1枚、糖汁から砂糖2個と糖蜜1個を作れる。紙が目的なら従来どおり3本から普通紙3枚、製紙槽なら晒し紙3枚を作れる。
+
+## 鉱石の試作テクスチャ
+
+![通常岩、深層岩、原石の順に並べた6鉱種](docs/ores.png)
+
+左から錫、鉛、亜鉛、銀、ボーキサイト、リン鉱石。各16×16。鉱石の登録と地形生成は未実装。Node.js 22 以降で `node tools/ore_textures.mjs --check` を実行すると生成結果と照合できる。
+
+Material Lib 0.1.2-dev は単体16元素の密度と融点を提供する。含有元素から鉱石そのものの物性を推定する処理は含まない。
