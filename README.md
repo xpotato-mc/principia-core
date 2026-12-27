@@ -24,14 +24,14 @@ Minecraft Java Edition 1.21.1 向けの共通基盤。設計仕様は [design](h
 | `xpotato-core-*.jar` | `principia-core-*.jar` | `xpotato_core` |
 | `xpotato-paper-*.jar` | `principia-artisans-*.jar` | `xpotato_paper` |
 
-旧 JAR は対応する新 JAR に置き換える。同じ MOD ID の新旧ファイルを同時に置かない。製紙槽の登録名 `xpotato_paper:vat` と晒し紙の規格 `mat:paper_washed` は変わらない。
+Artisans 0.1.5-dev には同じ配布セットの Weather と Core が必要。旧 JAR は対応する新 JAR に置き換える。同じ MOD ID の新旧ファイルを同時に置かない。製紙槽の登録名 `xpotato_paper:vat` と晒し紙の規格 `mat:paper_washed` は変わらない。
 
 ## 開発と検証
 
 JDK 21 を使い、リポジトリ直下で実行する。Windows では ./gradlew を .\gradlew.bat に読み替える。
 
 - `./gradlew -Ppure clean check` で domain、cultivation、ferment の契約テストを実行する。Gradle 本体の取得後はオフラインでも実行できる。
-- `./gradlew :neoforge:build :artisans:build :cultivation:build` で neoforge/build/libs、artisans/build/libs、cultivation/build/libs にそれぞれ JAR を生成する。
+- `./gradlew :neoforge:build :weather:build :artisans:build :cultivation:build` で neoforge/build/libs、weather/build/libs、artisans/build/libs、cultivation/build/libs にそれぞれ JAR を生成する。
 - `./gradlew :neoforge:runClient` で Core、Weather、Artisans、Cultivation を起動する。Insight の併用試験は [Insight の手順](https://github.com/xpotato-mc/principia-insight#readme) を参照。Core は 0.1.3-dev、Weather は 0.1.0-dev、Artisans は 0.1.5-dev、Cultivation は 0.1.3-dev。Insight は対応するベータ版を使用する。
 
 ### 他のプロジェクトから利用する

@@ -22,7 +22,7 @@ public final class WeatherGameTests {
         h.assertTrue(WeatherMod.sample(level,pos.above(1024)).isEmpty(), "build height");
         var nether=level.getServer().getLevel(net.minecraft.world.level.Level.NETHER);
         if (nether!=null) h.assertTrue(WeatherMod.sample(nether,pos).isEmpty(), "dimension");
-        System.out.println("XP_WEATHER_OK");
+        com.mojang.logging.LogUtils.getLogger().info("XP_WEATHER_OK");
         h.succeed();
     }
 }

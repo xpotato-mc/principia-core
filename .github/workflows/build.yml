@@ -72,6 +72,7 @@ jobs:
           for entry in dev/xpotato/mc/paper/HandMill.class data/xpotato_paper/recipe/hand_mill.json data/xpotato_paper/recipe/toasted_rice.json data/neoforge/data_maps/item/compostables.json assets/xpotato_paper/textures/block/hand_mill.png; do
             grep -Fx "$entry" paper.txt
           done
+      - run: python3 tools/check_modules.py
       - name: Run server GameTests
         run: |
           set -o pipefail
