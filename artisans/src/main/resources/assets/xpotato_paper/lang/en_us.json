@@ -49,5 +49,10 @@
   "writing.xpotato_paper.bleed": "Ink bleeds on this paper. Make washed paper in the paper vat.",
   "writing.xpotato_paper.ink": "Carry ink crafted from an ink sac and charcoal.",
   "writing.xpotato_paper.full": "Free one inventory slot for the field note.",
-  "writing.xpotato_paper.done": "Location recorded (%s)"
+  "writing.xpotato_paper.done": "Location recorded (%s)",
+  "block.xpotato_paper.hand_mill": "Hand Rice Mill",
+  "item.xpotato_paper.white_rice": "White Rice",
+  "item.xpotato_paper.toasted_rice": "Toasted Rice",
+  "item.xpotato_paper.bran_and_husks": "Bran and Husks",
+  "mill.xpotato_paper.help": "Use 3 plain grains of unhusked rice for 2 white rice and 1 bundle of bran and husks."
 }

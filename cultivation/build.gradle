@@ -1,3 +1,4 @@
+version = cultivation_version
 sourceSets {
     contract {
         compileClasspath += sourceSets.main.output

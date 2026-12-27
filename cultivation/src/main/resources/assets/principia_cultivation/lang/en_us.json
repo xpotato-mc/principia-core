@@ -4,5 +4,15 @@
   "cultivation.cane.planted": "Planted. Wait for roots to form.",
   "cultivation.cane.rooted": "Rooted. Wait for the stalk to emerge.",
   "cultivation.cane.wait": "Growth paused until the adjacent area loads.",
-  "cultivation.cane.invalid": "Check the soil and adjacent water."
+  "cultivation.cane.invalid": "Check the soil and adjacent water.",
+  "block.principia_cultivation.paddy": "Unhusked Rice",
+  "block.principia_cultivation.paddy_soil": "Paddy Soil",
+  "cultivation.rice.plant": "Place water beside paddy soil and plant unhusked rice on top.",
+  "cultivation.rice.stage0": "Seedling",
+  "cultivation.rice.stage1": "Tillering",
+  "cultivation.rice.stage2": "Heading",
+  "cultivation.rice.ripe": "Ripe. Break to harvest three grains.",
+  "cultivation.rice.wait": "Waiting for the adjacent area",
+  "cultivation.rice.dry": "Restore water beside the soil to resume growth.",
+  "cultivation.rice.dark": "Growth requires light level 9 or higher."
 }

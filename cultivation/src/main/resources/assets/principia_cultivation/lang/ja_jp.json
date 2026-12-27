@@ -4,5 +4,15 @@
   "cultivation.cane.planted": "植え付け済み。発根を待ちましょう。",
   "cultivation.cane.rooted": "発根しました。茎になるまで待ちましょう。",
   "cultivation.cane.wait": "隣の区画が読み込まれるまで生育を休止しています。",
-  "cultivation.cane.invalid": "植え床と隣の水を確認してください。"
+  "cultivation.cane.invalid": "植え床と隣の水を確認してください。",
+  "block.principia_cultivation.paddy": "籾",
+  "block.principia_cultivation.paddy_soil": "水田土",
+  "cultivation.rice.plant": "水田土の横に水を引き、上に籾を植えます。",
+  "cultivation.rice.stage0": "苗が育っています",
+  "cultivation.rice.stage1": "分げつして茎が増えています",
+  "cultivation.rice.stage2": "穂が出ました",
+  "cultivation.rice.ripe": "収穫できます。株を壊すと籾が3個取れます",
+  "cultivation.rice.wait": "隣の区画の読み込み待ちです",
+  "cultivation.rice.dry": "水田土の横に水を戻すと生育を再開します",
+  "cultivation.rice.dark": "生育には明るさ9以上が必要です"
 }

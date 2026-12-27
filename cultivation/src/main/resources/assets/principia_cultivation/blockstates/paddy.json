@@ -1,0 +1,43 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "principia_cultivation:block/rice_0"
+    },
+    "age=1": {
+      "model": "principia_cultivation:block/rice_0"
+    },
+    "age=2": {
+      "model": "principia_cultivation:block/rice_0"
+    },
+    "age=3": {
+      "model": "principia_cultivation:block/rice_0"
+    },
+    "age=4": {
+      "model": "principia_cultivation:block/rice_1"
+    },
+    "age=5": {
+      "model": "principia_cultivation:block/rice_1"
+    },
+    "age=6": {
+      "model": "principia_cultivation:block/rice_1"
+    },
+    "age=7": {
+      "model": "principia_cultivation:block/rice_1"
+    },
+    "age=8": {
+      "model": "principia_cultivation:block/rice_2"
+    },
+    "age=9": {
+      "model": "principia_cultivation:block/rice_2"
+    },
+    "age=10": {
+      "model": "principia_cultivation:block/rice_2"
+    },
+    "age=11": {
+      "model": "principia_cultivation:block/rice_2"
+    },
+    "age=12": {
+      "model": "principia_cultivation:block/rice_3"
+    }
+  }
+}

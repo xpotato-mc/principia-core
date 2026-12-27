@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "principia_cultivation:block/paddy_soil",
+    "side": "principia_cultivation:block/paddy_soil_side",
+    "bottom": "principia_cultivation:block/paddy_soil_side"
+  }
+}

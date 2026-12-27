@@ -23,14 +23,34 @@ public final class CultivationMod {
             BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().noOcclusion()
                     .sound(SoundType.GRASS).instabreak().randomTicks().pushReaction(PushReaction.DESTROY)));
 
+    public static final Supplier<net.minecraft.world.level.block.Block> FIELD = BLOCKS.registerSimpleBlock("paddy_soil",
+            BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).sound(SoundType.MUD).strength(.6f));
+    public static final Supplier<RicePlant> PADDY = BLOCKS.register("paddy", () -> new RicePlant(
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().noOcclusion()
+                    .sound(SoundType.CROP).instabreak().randomTicks().pushReaction(PushReaction.DESTROY)));
+
     public CultivationMod(IEventBus bus) {
         ITEMS.registerSimpleBlockItem("cane_cutting", CUTTING);
+        ITEMS.registerSimpleBlockItem("paddy_soil",FIELD);
+        ITEMS.registerSimpleBlockItem("paddy",PADDY);
         BLOCKS.register(bus);
         ITEMS.register(bus);
         bus.addListener((BuildCreativeModeTabContentsEvent event) -> {
-            if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) event.accept(CUTTING.get().asItem());
+            if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
+                event.accept(CUTTING.get().asItem());
+                event.accept(FIELD.get().asItem());
+                event.accept(PADDY.get().asItem());
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.village.VillagerTradesEvent event) -> {
+            if (event.getType()==net.minecraft.world.entity.npc.VillagerProfession.FARMER)
+                event.getTrades().get(1).add((trader,random) -> new net.minecraft.world.item.trading.MerchantOffer(
+                        new net.minecraft.world.item.trading.ItemCost(net.minecraft.world.item.Items.EMERALD,1),
+                        new net.minecraft.world.item.ItemStack(PADDY.get(),4),8,1,.05f));
         });
         NeoForge.EVENT_BUS.addListener((ItemTooltipEvent event) -> {
+            if (event.getItemStack().is(PADDY.get().asItem()) || event.getItemStack().is(FIELD.get().asItem()))
+                event.getToolTip().add(Component.translatable("cultivation.rice.plant"));
             if (event.getItemStack().is(CUTTING.get().asItem()))
                 event.getToolTip().add(Component.translatable("cultivation.cane.plant"));
         });

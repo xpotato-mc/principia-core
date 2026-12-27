@@ -49,5 +49,10 @@
   "writing.xpotato_paper.bleed": "この紙は墨がにじみます。製紙槽で晒し紙を作ってください",
   "writing.xpotato_paper.ink": "所持品に墨が必要です。イカスミと木炭で作れます",
   "writing.xpotato_paper.full": "地点メモを入れるために所持品を1枠空けてください",
-  "writing.xpotato_paper.done": "地点を記録しました（%s）"
+  "writing.xpotato_paper.done": "地点を記録しました（%s）",
+  "block.xpotato_paper.hand_mill": "手回し精米機",
+  "item.xpotato_paper.white_rice": "白米",
+  "item.xpotato_paper.toasted_rice": "炒り米",
+  "item.xpotato_paper.bran_and_husks": "ぬかと籾殻",
+  "mill.xpotato_paper.help": "通常の籾3個を手に持って右クリック。白米2個とぬか・籾殻1束が取れます"
 }

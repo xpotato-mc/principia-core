@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "principia_cultivation"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " H ",
+    "SSS",
+    " S "
+  ],
+  "key": {
+    "H": {
+      "item": "minecraft:stick"
+    },
+    "S": {
+      "item": "minecraft:stone"
+    }
+  },
+  "result": {
+    "id": "xpotato_paper:hand_mill"
+  }
+}

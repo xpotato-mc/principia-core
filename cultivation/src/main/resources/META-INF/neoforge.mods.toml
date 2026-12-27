@@ -5,7 +5,7 @@ license="All Rights Reserved"
 modId="principia_cultivation"
 version="${modVersion}"
 displayName="Principia: Cultivation"
-description="Plant sugar cane cuttings and let vanilla stalks grow from them."
+description="Grow rice on irrigated paddy soil and propagate sugar cane from cuttings."
 [[dependencies.principia_cultivation]]
 modId="neoforge"
 type="required"

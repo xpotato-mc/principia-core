@@ -1,6 +1,8 @@
 package dev.xpotato.mc.neoforge;
 
 import dev.xpotato.mc.cultivation.Crop;
+import dev.xpotato.mc.cultivation.RicePlant;
+import dev.xpotato.mc.paper.PaperMod;
 import dev.xpotato.mc.cultivation.CultivationMod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -56,5 +58,67 @@ public final class CaneGameTests {
                 "single conversion to vanilla cane");
         com.mojang.logging.LogUtils.getLogger().info("XP_CANE_OK");
         h.succeed();
+    }
+
+    @GameTest(templateNamespace="minecraft", template="bastion/mobs/empty")
+    public static void riceAndMill(GameTestHelper h) {
+        var level=h.getLevel();
+        var pos=h.absolutePos(new BlockPos(0,4,0));
+        var bed=pos.below();
+        var water=bed.east();
+        var plant=CultivationMod.PADDY.get().defaultBlockState();
+        var grain=plant.getBlock().asItem();
+        h.assertTrue(!(plant.getBlock() instanceof BonemealableBlock),"no bone meal shortcut");
+        level.setBlockAndUpdate(bed,Blocks.DIRT.defaultBlockState());
+        h.assertTrue(!plant.canSurvive(level,pos),"requires paddy soil");
+        level.setBlockAndUpdate(bed,CultivationMod.FIELD.get().defaultBlockState());
+        for (var side:net.minecraft.core.Direction.Plane.HORIZONTAL)
+            level.setBlockAndUpdate(bed.relative(side),Blocks.STONE.defaultBlockState());
+        h.assertTrue(RicePlant.site(level,pos)==Crop.Site.DRY_PADDY,"unirrigated");
+        level.setBlockAndUpdate(water,Blocks.WATER.defaultBlockState());
+        h.assertTrue(RicePlant.site(level,pos)==Crop.Site.WET_PADDY,"irrigated");
+        level.setBlockAndUpdate(pos,plant);
+        level.setBlockAndUpdate(pos.above(),Blocks.GLOWSTONE.defaultBlockState());
+        h.runAfterDelay(4,()->{
+            // randomTick is also enabled in the test world. Start from a known state.
+            level.setBlockAndUpdate(pos,plant);
+            for (int step=0;step<=12;step++) {
+                var state=level.getBlockState(pos);
+                h.assertTrue(state.getValue(RicePlant.AGE)==step && state.isRandomlyTicking()==(step<12),"age "+step);
+                var drops=Block.getDrops(state,level,pos,null);
+                h.assertTrue(drops.size()==1 && drops.getFirst().is(grain)
+                        && drops.getFirst().getCount()==(step<12?1:3),"harvest "+step);
+                if (step==6) {
+                    level.setBlockAndUpdate(water,Blocks.STONE.defaultBlockState());
+                    state.randomTick(level,pos,level.getRandom());
+                    h.assertTrue(level.getBlockState(pos)==state,"dry preserves progress");
+                    level.setBlockAndUpdate(water,Blocks.WATER.defaultBlockState());
+                }
+                state.randomTick(level,pos,level.getRandom());
+            }
+            plant.randomTick(level,pos,level.getRandom());
+            h.assertTrue(level.getBlockState(pos).getValue(RicePlant.AGE)==12,"stale tick");
+            var mill=PaperMod.MILL.get().defaultBlockState();
+            level.setBlockAndUpdate(pos,mill);
+            var player=new net.neoforged.neoforge.common.util.FakePlayer(level,
+                    new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"RiceTest"));
+            player.setPos(pos.getX()+.5,pos.getY(),pos.getZ()+1.5);
+            var hand=net.minecraft.world.InteractionHand.MAIN_HAND;
+            var hit=new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos),
+                    net.minecraft.core.Direction.UP,pos,false);
+            for (var stack:java.util.List.of(new ItemStack(grain,2),new ItemStack(Items.WHEAT,3),
+                    new ItemStack(grain,3))) {
+                player.setItemInHand(hand,stack);
+                mill.useItemOn(stack,level,player,hand,hit);
+                if (!stack.isEmpty()) h.assertTrue(stack.getCount()==(stack.is(grain)?2:3),"invalid inputs stay");
+            }
+            var inventory=player.getInventory();
+            h.assertTrue(inventory.countItem(PaperMod.WHITE_RICE.get())==2
+                    && inventory.countItem(PaperMod.BRAN.get())==1 && inventory.countItem(grain)==0,"milling balance");
+            for (String id:java.util.List.of("principia_cultivation:paddy_soil","xpotato_paper:hand_mill","xpotato_paper:toasted_rice"))
+                h.assertTrue(level.getRecipeManager().byKey(ResourceLocation.parse(id)).isPresent(),id);
+            com.mojang.logging.LogUtils.getLogger().info("XP_RICE_OK");
+            h.succeed();
+        });
     }
 }

@@ -38,11 +38,20 @@ public final class PaperMod {
     public static final Supplier<BlockEntityType<Vat>> TYPE = TYPES.register("vat",
             () -> BlockEntityType.Builder.of(Vat::new, VAT.get()).build(null));
 
+    public static final Supplier<HandMill> MILL=BLOCKS.register("hand_mill",()->new HandMill(
+            BlockBehaviour.Properties.of().strength(2f).sound(SoundType.STONE)));
+    public static final Supplier<Item> WHITE_RICE=ITEMS.registerSimpleItem("white_rice");
+    public static final Supplier<Item> BRAN=ITEMS.registerSimpleItem("bran_and_husks");
+    public static final Supplier<Item> TOASTED_RICE=ITEMS.register("toasted_rice",()->new Item(
+            new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder()
+                    .nutrition(2).saturationModifier(.3f).build())));
+
     public PaperMod(IEventBus bus) {
         NeoForge.EVENT_BUS.addListener(PaperMod::tooltip);
         NeoForge.EVENT_BUS.addListener(PaperMod::protectBatch);
         ITEMS.registerSimpleBlockItem("vat", VAT);
         ITEMS.registerSimpleBlockItem("press", PRESS);
+        ITEMS.registerSimpleBlockItem("hand_mill",MILL);
         BLOCKS.register(bus);
         ITEMS.register(bus);
         TYPES.register(bus);
