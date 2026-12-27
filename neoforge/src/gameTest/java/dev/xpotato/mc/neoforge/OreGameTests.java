@@ -20,6 +20,17 @@ public final class OreGameTests {
     @GameTest(templateNamespace="minecraft",template="bastion/mobs/empty")
     public static void hostRocks(GameTestHelper h) {
         var strata=ResourceLocation.parse("strata:continents");
+        var tuff=Blocks.TUFF.defaultBlockState();
+        var granite=Blocks.GRANITE.defaultBlockState();
+        var lower=Blocks.ANDESITE.defaultBlockState();
+        h.assertTrue(OreAttempts.contact(strata,"sulfide",-18,32,true,tuff,lower)==-25
+                && OreAttempts.contact(strata,"polymetal",151,-3,false,granite,lower)==137,"contacts");
+        h.assertTrue(OreAttempts.contact(null,"sulfide",-18,32,true,tuff,lower)==32
+                && OreAttempts.contact(strata,"sulfide",-18,32,false,tuff,lower)==32
+                && OreAttempts.contact(strata,"sulfide",24,32,true,tuff,lower)==32
+                && OreAttempts.contact(strata,"sulfide",-18,32,true,tuff,granite)==32
+                && OreAttempts.contact(strata,"polymetal",151,32,true,granite,lower)==32
+                && OreAttempts.contact(strata,"hydrothermal",-18,32,true,tuff,lower)==32,"contact isolation");
         var bar=MineralIndex.Form.BAR;
         h.assertTrue(OreAttempts.followsWater(bar,strata,-40,true)
                 && OreAttempts.followsWater(bar,strata,90,true),"submerged placers");

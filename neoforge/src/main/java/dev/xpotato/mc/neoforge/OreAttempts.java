@@ -7,6 +7,8 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
@@ -65,16 +67,38 @@ final class OreAttempts extends PlacementModifier {
         return form==MineralIndex.Form.BAR && CONTINENTS.equals(generator) && wet && y>=-54 && y<=104;
     }
 
+    // Heightmaps return the first free block, one above the top solid block.
+    static int contact(ResourceLocation generator,String family,int floor,int y,
+                       boolean wet,BlockState upper,BlockState lower) {
+        if(!CONTINENTS.equals(generator) || !lower.is(Blocks.ANDESITE)) return y;
+        if(family.equals("sulfide") && floor<=23 && floor>=-47 && wet && upper.is(Blocks.TUFF))
+            return floor-7+Math.floorMod(y,2);
+        if(family.equals("polymetal") && floor>=106 && !wet && upper.is(Blocks.GRANITE))
+            return floor-15+Math.floorMod(y,2);
+        return y;
+    }
+
     @Override public Stream<BlockPos> getPositions(PlacementContext context,RandomSource random,BlockPos pos) {
         if (shaped) {
             if(activePercent==0) return Stream.empty();
-            var generator=entry.form()==MineralIndex.Form.BAR
+            boolean belt=entry.family().equals("sulfide") || entry.family().equals("polymetal");
+            var generator=(entry.form()==MineralIndex.Form.BAR || belt)
                     ?context.getLevel().getLevel().getChunkSource().getGenerator()
                         .getTypeNameForDataFixer().map(key->key.location()).orElse(null)
                     :null;
             Stream.Builder<BlockPos> points=Stream.builder();
             DepositPattern.chunk(entry,context.getLevel().getSeed(),pos.getX()>>4,pos.getZ()>>4,
                     base,activePercent,(x,y,z)->{
+                if(belt && CONTINENTS.equals(generator)) {
+                    var region=context.getLevel();
+                    int floor=context.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG,x,z);
+                    if((floor<=23 || floor>=106) && !region.isOutsideBuildHeight(floor)
+                            && !region.isOutsideBuildHeight(floor-15)) {
+                        var top=new BlockPos(x,floor,z);
+                        y=contact(generator,entry.family(),floor,y,region.getFluidState(top).is(FluidTags.WATER),
+                                region.getBlockState(top.below(3)),region.getBlockState(top.below(4)));
+                    }
+                }
                 if (entry.form()==MineralIndex.Form.CAP || entry.form()==MineralIndex.Form.BAR) {
                     int floor=context.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG,x,z);
                     y=floor-3-Math.floorMod(y,4);
