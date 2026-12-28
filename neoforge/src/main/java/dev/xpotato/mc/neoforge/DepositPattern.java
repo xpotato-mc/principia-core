@@ -5,6 +5,15 @@ import static dev.xpotato.mc.neoforge.MineralIndex.*;
 /** Pure coordinate planning. No world, biome, chunk or mutable random state. */
 final class DepositPattern {
     interface Point { void accept(int x,int y,int z); }
+    interface Candidate { void accept(int x,int y,int z,boolean normal,boolean local); }
+    // Every eight-chunk square contains two rich lanes per row, shared by all host minerals.
+    static boolean rich(long seed,int x,int z) {
+        long bits=mix(seed ^ ((long)(x>>3)<<32) ^ Integer.toUnsignedLong(z>>3) ^ 0x3c79ac492ba7b653L);
+        int u=(bits&1)==0?x&7:z&7,v=(bits&1)==0?z&7:x&7;
+        int slope=(bits&2)==0?1:-1;
+        int start=3+(int)((bits>>>2)%3)-1+slope*(v/2-2);
+        return u==start || u==start+1;
+    }
     private static long mix(long v) {
         v=(v^(v>>>30))*0xbf58476d1ce4e5b9L;
         v=(v^(v>>>27))*0x94d049bb133111ebL;
@@ -12,10 +21,16 @@ final class DepositPattern {
     }
 
     static void chunk(Entry e,long seed,int cx,int cz,int tier,int percent,Point out) {
+        regional(e,seed,cx,cz,tier,percent,false,(x,y,z,normal,local)->out.accept(x,y,z));
+    }
+
+    static void regional(Entry e,long seed,int cx,int cz,int tier,int percent,boolean enabled,Candidate out) {
         if (percent==0) return;
         // Reconstruct only intersecting fragments. The maximum horizontal radius is six.
         for (int x=cx-1;x<=cx+1;x++) for (int z=cz-1;z<=cz+1;z++) {
-            int count=MineralBudget.count(e,seed,x,z,tier,percent);
+            int normal=MineralBudget.count(e,seed,x,z,tier,percent);
+            int local=enabled?MineralBudget.weighted(e,seed,x,z,tier,percent*(rich(seed,x,z)?5:1)):normal;
+            int count=Math.max(normal,local);
             if (count==0) continue;
             String key=switch (e.family()) {
                 case "sulfide","polymetal" -> e.family();
@@ -28,7 +43,8 @@ final class DepositPattern {
                 int ax=x*16+((int)bits&15), az=z*16+((int)(bits>>>4)&15);
                 if (ax<cx*16-6 || ax>cx*16+21 || az<cz*16-6 || az>cz*16+21) continue;
                 int ay=e.low()+(int)((bits>>>8)%(e.high()-e.low()+1));
-                body(e,bits,ax,ay,az,cx,cz,out);
+                boolean baseline=i<normal, localized=i<local;
+                body(e,bits,ax,ay,az,cx,cz,(a,b,c)->out.accept(a,b,c,baseline,localized));
             }
         }
     }

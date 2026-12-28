@@ -86,8 +86,12 @@ final class OreAttempts extends PlacementModifier {
         };
     }
     static int horizon(String id,ResourceLocation host,int floor,int y) {
-        if(!host.getNamespace().equals("strata")) return y;
-        int depth=switch(host.getPath()) {
+        int depth=depth(id,host);
+        return depth==0?y:floor-depth+Math.floorMod(y,3)-1;
+    }
+    static int depth(String id,ResourceLocation host) {
+        if(!host.getNamespace().equals("strata")) return 0;
+        return switch(host.getPath()) {
             case "bedded_limestone" -> switch(id) {
                 case "limestone" -> 9;
                 case "dolomite" -> 13;
@@ -107,7 +111,6 @@ final class OreAttempts extends PlacementModifier {
             };
             default -> 0;
         };
-        return depth==0?y:floor-depth+Math.floorMod(y,3)-1;
     }
 
     @Override public Stream<BlockPos> getPositions(PlacementContext context,RandomSource random,BlockPos pos) {
@@ -120,8 +123,9 @@ final class OreAttempts extends PlacementModifier {
                         .getTypeNameForDataFixer().map(key->key.location()).orElse(null)
                     :null;
             Stream.Builder<BlockPos> points=Stream.builder();
-            DepositPattern.chunk(entry,context.getLevel().getSeed(),pos.getX()>>4,pos.getZ()>>4,
-                    base,activePercent,(x,y,z)->{
+            DepositPattern.regional(entry,context.getLevel().getSeed(),pos.getX()>>4,pos.getZ()>>4,
+                    base,activePercent,regional && CONTINENTS.equals(generator),(x,y,z,normal,local)->{
+                boolean include=normal;
                 if((belt || regional) && CONTINENTS.equals(generator)) {
                     var region=context.getLevel();
                     int floor=context.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG,x,z);
@@ -137,6 +141,8 @@ final class OreAttempts extends PlacementModifier {
                         var sample=region.getBlockState(top.below(6));
                         if(!sample.is(Blocks.STONE) && region.getFluidState(top).isEmpty()) {
                             var host=net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(sample.getBlock());
+                            if(depth(entry.id(),host)>0) include=local;
+                            if(!include) return;
                             int target=horizon(entry.id(),host,floor,y);
                             if(target!=y) {
                                 var rock=region.getBlockState(top.atY(target));
@@ -146,6 +152,7 @@ final class OreAttempts extends PlacementModifier {
                         }
                     }
                 }
+                if(!include) return;
                 if (entry.form()==MineralIndex.Form.CAP || entry.form()==MineralIndex.Form.BAR) {
                     int floor=context.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG,x,z);
                     y=floor-3-Math.floorMod(y,4);

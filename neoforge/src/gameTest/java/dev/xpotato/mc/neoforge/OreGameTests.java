@@ -31,33 +31,41 @@ public final class OreGameTests {
                 && OreAttempts.contact(strata,"sulfide",-18,32,true,tuff,granite)==32
                 && OreAttempts.contact(strata,"polymetal",151,32,true,granite,lower)==32
                 && OreAttempts.contact(strata,"hydrothermal",-18,32,true,tuff,lower)==32,"contact isolation");
-        var hosts=java.util.List.of("bedded_limestone","volcanic_breccia","skarn");
-        int[] before=new int[3],after=new int[3],moved=new int[3];
+        int[] before=new int[3],after=new int[3],rich=new int[3],lean=new int[3];
+        for(int sx=-4;sx<4;sx++) for(int sz=-4;sz<4;sz++) {
+            int lanes=0;
+            for(int i=0;i<8;i++) for(int j=0;j<8;j++) if(DepositPattern.rich(42L,8*sx+i,8*sz+j)) lanes++;
+            h.assertTrue(lanes==16,"lane area");
+        }
         for(var e:MineralIndex.ALL) if(OreAttempts.regional(e.id())) {
+            var host=ResourceLocation.parse("strata:"+switch(e.id()) {
+                case "dolomite","limestone" -> "bedded_limestone";
+                case "sulfur","cinnabar","fluorite" -> "volcanic_breccia";
+                default -> "skarn";
+            });
             for(int n=0;n<3;n++) {
-                int index=n;
-                int rate=n*100;
-                for(int x=-16;x<16;x++) for(int z=-16;z<16;z++) {
-                    DepositPattern.chunk(e,42L,x,z,1,rate,(a,y,b)->before[index]++);
-                    DepositPattern.chunk(e,42L,x,z,1,rate,(a,y,b)->{
-                        var host=ResourceLocation.parse("strata:"+hosts.get(Math.floorMod(a/16+b/16,3)));
+                int index=n,rate=n*100;
+                for(int x=-32;x<32;x++) for(int z=-32;z<32;z++) {
+                    boolean hot=DepositPattern.rich(42L,x,z);
+                    DepositPattern.regional(e,42L,x,z,1,rate,true,(a,y,b,normal,local)->{
+                        if(normal) before[index]++;
+                        if(!local) return;
                         int target=OreAttempts.horizon(e.id(),host,101,y);
-                        if(target!=y) {
-                            h.assertTrue(target>=85 && target<=94,"horizon bounds");
-                            moved[index]++;
-                        }
+                        h.assertTrue(target>=84 && target<=94,"horizon bounds");
                         after[index]++;
+                        if(hot) rich[index]++; else lean[index]++;
                     });
                 }
             }
         }
-        h.assertTrue(java.util.Arrays.equals(before,after) && before[0]==0 && moved[1]>0 && moved[2]>moved[1],"horizon budgets");
+        h.assertTrue(before[0]==0 && after[0]==0 && after[2]>after[1],"disabled and scaled rates");
+        for(int i=1;i<3;i++) h.assertTrue(Math.abs(after[i]-before[i])<before[i]*.10 && rich[i]>lean[i],"regional mean and contrast");
+        com.mojang.logging.LogUtils.getLogger().info("GEO_COMPARE before={} after={} rich={} lean={}",
+                java.util.Arrays.toString(before),java.util.Arrays.toString(after),java.util.Arrays.toString(rich),java.util.Arrays.toString(lean));
         h.assertTrue(OreAttempts.horizon("sulfur",ResourceLocation.parse("other:volcanic_breccia"),101,0)==0
                 && OreAttempts.horizon("tungsten",ResourceLocation.parse("strata:skarn"),101,1)==86
                 && OreAttempts.horizon("limestone",ResourceLocation.parse("strata:bedded_limestone"),101,1)==92
                 && OreAttempts.horizon("sulfur",ResourceLocation.parse("strata:volcanic_breccia"),101,1)==93,"host selection");
-        com.mojang.logging.LogUtils.getLogger().info("GEO_COMPARE before={} after={} moved={}",
-                java.util.Arrays.toString(before),java.util.Arrays.toString(after),java.util.Arrays.toString(moved));
         var bar=MineralIndex.Form.BAR;
         h.assertTrue(OreAttempts.followsWater(bar,strata,-40,true)
                 && OreAttempts.followsWater(bar,strata,90,true),"submerged placers");
