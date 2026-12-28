@@ -78,7 +78,7 @@ final class OreAttempts extends PlacementModifier {
         return y;
     }
 
-    // Strata 12 leaves a host sample five blocks below the terrain. Only Y is retargeted.
+    // Strata 12 leaves a host sample five blocks below the terrain. Candidate origins determine richness.
     static boolean regional(String id) {
         return switch(id) {
             case "limestone","dolomite","sulfur","cinnabar","fluorite","tungsten","garnet","chalcopyrite" -> true;
@@ -113,6 +113,11 @@ final class OreAttempts extends PlacementModifier {
         };
     }
 
+    static boolean accepts(boolean normal,boolean local,BlockState rock) {
+        return rock.is(net.minecraft.tags.BlockTags.STONE_ORE_REPLACEABLES)
+                || rock.is(net.minecraft.tags.BlockTags.DEEPSLATE_ORE_REPLACEABLES) ? local : normal;
+    }
+
     @Override public Stream<BlockPos> getPositions(PlacementContext context,RandomSource random,BlockPos pos) {
         if (shaped) {
             if(activePercent==0) return Stream.empty();
@@ -141,13 +146,11 @@ final class OreAttempts extends PlacementModifier {
                         var sample=region.getBlockState(top.below(6));
                         if(!sample.is(Blocks.STONE) && region.getFluidState(top).isEmpty()) {
                             var host=net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(sample.getBlock());
-                            if(depth(entry.id(),host)>0) include=local;
-                            if(!include) return;
-                            int target=horizon(entry.id(),host,floor,y);
-                            if(target!=y) {
+                            if(depth(entry.id(),host)>0) {
+                                int target=horizon(entry.id(),host,floor,y);
                                 var rock=region.getBlockState(top.atY(target));
-                                if(rock.is(net.minecraft.tags.BlockTags.STONE_ORE_REPLACEABLES)
-                                        || rock.is(net.minecraft.tags.BlockTags.DEEPSLATE_ORE_REPLACEABLES)) y=target;
+                                include=accepts(normal,local,rock);
+                                if(include && local) y=target;
                             }
                         }
                     }

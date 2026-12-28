@@ -31,6 +31,11 @@ public final class OreGameTests {
                 && OreAttempts.contact(strata,"sulfide",-18,32,true,tuff,granite)==32
                 && OreAttempts.contact(strata,"polymetal",151,32,true,granite,lower)==32
                 && OreAttempts.contact(strata,"hydrothermal",-18,32,true,tuff,lower)==32,"contact isolation");
+        for(var obstacle:java.util.List.of(Blocks.WATER,Blocks.AIR,Blocks.IRON_ORE,Blocks.OAK_PLANKS)) {
+            h.assertTrue(!OreAttempts.accepts(false,true,obstacle.defaultBlockState())
+                    && OreAttempts.accepts(true,false,obstacle.defaultBlockState()),"blocked horizon "+obstacle);
+        }
+        int[] uniqueBefore=new int[3],uniqueAfter=new int[3];
         int[] before=new int[3],after=new int[3],rich=new int[3],lean=new int[3];
         for(int sx=-4;sx<4;sx++) for(int sz=-4;sz<4;sz++) {
             int lanes=0;
@@ -46,18 +51,26 @@ public final class OreGameTests {
             for(int n=0;n<3;n++) {
                 int index=n,rate=n*100;
                 for(int x=-32;x<32;x++) for(int z=-32;z<32;z++) {
+                    var original=new java.util.HashSet<Long>();
+                    var relocated=new java.util.HashSet<Long>();
                     boolean hot=DepositPattern.rich(42L,x,z);
                     DepositPattern.regional(e,42L,x,z,1,rate,true,(a,y,b,normal,local)->{
-                        if(normal) before[index]++;
+                        if(normal) { before[index]++; original.add(BlockPos.asLong(a,y,b)); }
                         if(!local) return;
                         int target=OreAttempts.horizon(e.id(),host,101,y);
                         h.assertTrue(target>=84 && target<=94,"horizon bounds");
+                        relocated.add(BlockPos.asLong(a,target,b));
                         after[index]++;
                         if(hot) rich[index]++; else lean[index]++;
                     });
+                    uniqueBefore[index]+=original.size();
+                    uniqueAfter[index]+=relocated.size();
                 }
             }
         }
+        for(int i=1;i<3;i++) h.assertTrue(Math.abs(uniqueAfter[i]-uniqueBefore[i])<uniqueBefore[i]*.10,"unique yield");
+        com.mojang.logging.LogUtils.getLogger().info("GEO_COMPARE uniqueBefore={} uniqueAfter={}",
+                java.util.Arrays.toString(uniqueBefore),java.util.Arrays.toString(uniqueAfter));
         h.assertTrue(before[0]==0 && after[0]==0 && after[2]>after[1],"disabled and scaled rates");
         for(int i=1;i<3;i++) h.assertTrue(Math.abs(after[i]-before[i])<before[i]*.10 && rich[i]>lean[i],"regional mean and contrast");
         com.mojang.logging.LogUtils.getLogger().info("GEO_COMPARE before={} after={} rich={} lean={}",
