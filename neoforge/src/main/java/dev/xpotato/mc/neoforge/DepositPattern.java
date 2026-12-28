@@ -41,18 +41,22 @@ final class DepositPattern {
         boolean planned=pool && rich(seed,cx,cz);
         Lode here=planned?Lode.plan(e,seed,cx,cz,tier,percent):null;
         if(here!=null) here.emit(cx,cz,out);
+        // A 3x3 neighbourhood touches at most one other tile per axis.
+        // Cache both hits and misses in local bit masks, without retaining world state.
+        int checked=planned?1:0,combined=here!=null?1:0;
         // Reconstruct only intersecting fragments. The maximum horizontal radius is six.
         for (int x=cx-1;x<=cx+1;x++) for (int z=cz-1;z<=cz+1;z++) {
             int normal=MineralBudget.count(e,seed,x,z,tier,percent);
-            int local=enabled?MineralBudget.weighted(e,seed,x,z,tier,percent*(rich(seed,x,z)?5:1)):normal;
-            if(pool && local>normal) {
-                boolean same=(x>>3)==(cx>>3) && (z>>3)==(cz>>3);
-                if(same && !planned) {
-                    here=Lode.plan(e,seed,cx,cz,tier,percent);
-                    planned=true;
+            boolean inBand=enabled && rich(seed,x,z);
+            int local=enabled?MineralBudget.weighted(e,seed,x,z,tier,percent*(inBand?5:1)):normal;
+            if(pool && inBand && local>normal) {
+                int tile=((x>>3)==(cx>>3)?0:1) | ((z>>3)==(cz>>3)?0:2);
+                int bit=1<<tile;
+                if((checked&bit)==0) {
+                    checked|=bit;
+                    if(Lode.plan(e,seed,x,z,tier,percent)!=null) combined|=bit;
                 }
-                Lode origin=same?here:Lode.plan(e,seed,x,z,tier,percent);
-                if(origin!=null) local-=Lode.share(normal,local);
+                if((combined&bit)!=0) local-=Lode.share(normal,local);
             }
             int count=Math.max(normal,local);
             if (count==0) continue;
