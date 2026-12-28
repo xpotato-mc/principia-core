@@ -113,9 +113,9 @@ final class OreAttempts extends PlacementModifier {
         };
     }
 
-    static boolean accepts(boolean normal,boolean local,BlockState rock) {
+    static int destination(boolean normal,boolean local,BlockState rock,int y,int target) {
         return rock.is(net.minecraft.tags.BlockTags.STONE_ORE_REPLACEABLES)
-                || rock.is(net.minecraft.tags.BlockTags.DEEPSLATE_ORE_REPLACEABLES) ? local : normal;
+                || rock.is(net.minecraft.tags.BlockTags.DEEPSLATE_ORE_REPLACEABLES) ? (local?target:Integer.MIN_VALUE) : (normal?y:Integer.MIN_VALUE);
     }
 
     @Override public Stream<BlockPos> getPositions(PlacementContext context,RandomSource random,BlockPos pos) {
@@ -149,8 +149,8 @@ final class OreAttempts extends PlacementModifier {
                             if(depth(entry.id(),host)>0) {
                                 int target=horizon(entry.id(),host,floor,y);
                                 var rock=region.getBlockState(top.atY(target));
-                                include=accepts(normal,local,rock);
-                                if(include && local) y=target;
+                                y=destination(normal,local,rock,y,target);
+                                include=y!=Integer.MIN_VALUE;
                             }
                         }
                     }

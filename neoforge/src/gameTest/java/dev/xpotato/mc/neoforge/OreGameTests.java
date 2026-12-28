@@ -32,8 +32,9 @@ public final class OreGameTests {
                 && OreAttempts.contact(strata,"polymetal",151,32,true,granite,lower)==32
                 && OreAttempts.contact(strata,"hydrothermal",-18,32,true,tuff,lower)==32,"contact isolation");
         for(var obstacle:java.util.List.of(Blocks.WATER,Blocks.AIR,Blocks.IRON_ORE,Blocks.OAK_PLANKS)) {
-            h.assertTrue(!OreAttempts.accepts(false,true,obstacle.defaultBlockState())
-                    && OreAttempts.accepts(true,false,obstacle.defaultBlockState()),"blocked horizon "+obstacle);
+            h.assertTrue(OreAttempts.destination(false,true,obstacle.defaultBlockState(),22,90)==Integer.MIN_VALUE
+                    && OreAttempts.destination(true,false,obstacle.defaultBlockState(),22,90)==22
+                    && OreAttempts.destination(true,true,obstacle.defaultBlockState(),22,90)==22,"blocked horizon "+obstacle);
         }
         int[] uniqueBefore=new int[3],uniqueAfter=new int[3];
         int[] before=new int[3],after=new int[3],rich=new int[3],lean=new int[3];
