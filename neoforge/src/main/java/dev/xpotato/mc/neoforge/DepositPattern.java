@@ -146,14 +146,14 @@ final class DepositPattern {
         // The spine includes a bridging voxel at every sideways step, so faces touch.
         void emit(int cx,int cz,DepositPattern.Candidate out) {
             int row=(swap?cx-tileX:cz-tileZ)*16;
+            int column=swap?cz-tileZ:cx-tileX;
             int first=Math.max(0,row-start),last=Math.min(length,row+16-start);
             if(first>=last) return;
             int extra=budget-(length+length/2-1);
             for(int i=first;i<last;i++) {
                 int v=start+i,u=offset+sign*(v>>1);
-                if((u>>4)!=(swap?cz-tileZ:cx-tileX)) continue;
-                point(out,u,v,1);
-                if(i>0 && (i&1)==0) point(out,u-sign,v,1);
+                point(out,column,u,v,1);
+                if(i>0 && (i&1)==0) point(out,column,u-sign,v,1);
                 int rank=i<length/2?length-2*i-1:2*i-length;
                 int left=extra;
                 for(int shell=0;left>0;shell++) {
@@ -162,13 +162,14 @@ final class DepositPattern {
                     // Alternate side faces after filling the centre column.
                     int du=shell<2?0:1+(shell-2)/3;
                     int y=shell<2?shell*2:((shell-2)%3+1)%3;
-                    point(out,u+sign*du,v,y);
+                    point(out,column,u+sign*du,v,y);
                     left-=span;
                 }
             }
         }
 
-        private void point(DepositPattern.Candidate out,int u,int v,int y) {
+        private void point(DepositPattern.Candidate out,int column,int u,int v,int y) {
+            if((u>>4)!=column) return;
             out.accept(tileX*16+(swap?v:u),y,tileZ*16+(swap?u:v),false,true);
         }
     }

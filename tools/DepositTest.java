@@ -50,6 +50,11 @@ public class DepositTest {
                     if(lode==null) continue;
                     if(body.size()!=lode.budget() || percent==0) throw new AssertionError("budget "+lode);
                     if(lode.budget()>=128) {
+                        long middle=body.stream().filter(p->{
+                            int i=(lode.swap()?p.x-x0*16:p.z-z0*16)-lode.start();
+                            return i>=lode.length()/4 && i<3*lode.length()/4;
+                        }).count();
+                        if(middle*2<=body.size()) throw new AssertionError("sparse centre "+lode);
                         if(touched.size()<4) throw new AssertionError("short vein");
                         large++;
                     } else medium++;
