@@ -31,6 +31,33 @@ public final class OreGameTests {
                 && OreAttempts.contact(strata,"sulfide",-18,32,true,tuff,granite)==32
                 && OreAttempts.contact(strata,"polymetal",151,32,true,granite,lower)==32
                 && OreAttempts.contact(strata,"hydrothermal",-18,32,true,tuff,lower)==32,"contact isolation");
+        var hosts=java.util.List.of("bedded_limestone","volcanic_breccia","skarn");
+        int[] before=new int[3],after=new int[3],moved=new int[3];
+        for(var e:MineralIndex.ALL) if(OreAttempts.regional(e.id())) {
+            for(int n=0;n<3;n++) {
+                int index=n;
+                int rate=n*100;
+                for(int x=-16;x<16;x++) for(int z=-16;z<16;z++) {
+                    DepositPattern.chunk(e,42L,x,z,1,rate,(a,y,b)->before[index]++);
+                    DepositPattern.chunk(e,42L,x,z,1,rate,(a,y,b)->{
+                        var host=ResourceLocation.parse("strata:"+hosts.get(Math.floorMod(a/16+b/16,3)));
+                        int target=OreAttempts.horizon(e.id(),host,101,y);
+                        if(target!=y) {
+                            h.assertTrue(target>=85 && target<=94,"horizon bounds");
+                            moved[index]++;
+                        }
+                        after[index]++;
+                    });
+                }
+            }
+        }
+        h.assertTrue(java.util.Arrays.equals(before,after) && before[0]==0 && moved[1]>0 && moved[2]>moved[1],"horizon budgets");
+        h.assertTrue(OreAttempts.horizon("sulfur",ResourceLocation.parse("other:volcanic_breccia"),101,0)==0
+                && OreAttempts.horizon("tungsten",ResourceLocation.parse("strata:skarn"),101,1)==86
+                && OreAttempts.horizon("limestone",ResourceLocation.parse("strata:bedded_limestone"),101,1)==92
+                && OreAttempts.horizon("sulfur",ResourceLocation.parse("strata:volcanic_breccia"),101,1)==93,"host selection");
+        com.mojang.logging.LogUtils.getLogger().info("GEO_COMPARE before={} after={} moved={}",
+                java.util.Arrays.toString(before),java.util.Arrays.toString(after),java.util.Arrays.toString(moved));
         var bar=MineralIndex.Form.BAR;
         h.assertTrue(OreAttempts.followsWater(bar,strata,-40,true)
                 && OreAttempts.followsWater(bar,strata,90,true),"submerged placers");
