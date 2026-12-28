@@ -8,13 +8,19 @@ final class DepositPattern {
     interface Candidate { void accept(int x,int y,int z,boolean normal,boolean local); }
     // Every eight-chunk square contains two rich lanes per row, shared by all host minerals.
     static boolean rich(long seed,int x,int z) {
-        long bits=mix(seed ^ ((long)(x>>3)<<32) ^ Integer.toUnsignedLong(z>>3) ^ 0x3c79ac492ba7b653L);
+        long bits=band(seed,x,z);
         int u=(bits&1)==0?x&7:z&7,v=(bits&1)==0?z&7:x&7;
-        int slope=(bits&2)==0?1:-1;
-        int start=3+(int)((bits>>>2)%3)-1+slope*(v/2-2);
+        int start=edge(bits,v);
         return u==start || u==start+1;
     }
-    private static long mix(long v) {
+    static long band(long seed,int x,int z) {
+        return mix(seed ^ ((long)(x>>3)<<32) ^ Integer.toUnsignedLong(z>>3) ^ 0x3c79ac492ba7b653L);
+    }
+    static int edge(long bits,int v) {
+        int slope=(bits&2)==0?1:-1;
+        return 2+(int)((bits>>>2)%3)+slope*(v/2-2);
+    }
+    static long mix(long v) {
         v=(v^(v>>>30))*0xbf58476d1ce4e5b9L;
         v=(v^(v>>>27))*0x94d049bb133111ebL;
         return v^(v>>>31);
@@ -25,11 +31,29 @@ final class DepositPattern {
     }
 
     static void regional(Entry e,long seed,int cx,int cz,int tier,int percent,boolean enabled,Candidate out) {
+        regional(e,seed,cx,cz,tier,percent,enabled,true,out);
+    }
+
+    static void regional(Entry e,long seed,int cx,int cz,int tier,int percent,boolean enabled,
+                         boolean combine,Candidate out) {
         if (percent==0) return;
+        boolean pool=enabled && combine;
+        boolean planned=pool && rich(seed,cx,cz);
+        Lode here=planned?Lode.plan(e,seed,cx,cz,tier,percent):null;
+        if(here!=null) here.emit(cx,cz,out);
         // Reconstruct only intersecting fragments. The maximum horizontal radius is six.
         for (int x=cx-1;x<=cx+1;x++) for (int z=cz-1;z<=cz+1;z++) {
             int normal=MineralBudget.count(e,seed,x,z,tier,percent);
             int local=enabled?MineralBudget.weighted(e,seed,x,z,tier,percent*(rich(seed,x,z)?5:1)):normal;
+            if(pool && local>normal) {
+                boolean same=(x>>3)==(cx>>3) && (z>>3)==(cz>>3);
+                if(same && !planned) {
+                    here=Lode.plan(e,seed,cx,cz,tier,percent);
+                    planned=true;
+                }
+                Lode origin=same?here:Lode.plan(e,seed,x,z,tier,percent);
+                if(origin!=null) local-=Lode.share(normal,local);
+            }
             int count=Math.max(normal,local);
             if (count==0) continue;
             String key=switch (e.family()) {
@@ -72,6 +96,80 @@ final class DepositPattern {
             int x=ax+((bits&1024)==0 ? u : v);
             int z=az+((bits&1024)==0 ? v : u);
             if ((x>>4)==cx && (z>>4)==cz) out.accept(x,ay+h,z);
+        }
+    }
+
+    /** A deterministic lens inside the existing two-chunk-wide rich band.
+     * Coordinates are reconstructed from the tile origin, never from neighbour chunks.
+     * Vertical codes 0/1/2 are resolved against the local host by OreAttempts.horizon.
+     */
+    record Lode(int tileX,int tileZ,boolean swap,int sign,int offset,int start,int length,int budget) {
+        static final int MIN=32, LARGE=128;
+
+        static int share(int normal,int local) {
+            return Math.clamp(local-normal,0,3);
+        }
+
+        static Lode plan(Entry e,long seed,int cx,int cz,int tier,int rate) {
+            if(rate<=0) return null;
+            int tx=cx & ~7,tz=cz & ~7;
+            long bits=DepositPattern.band(seed,tx,tz);
+            boolean swap=(bits&1)!=0;
+            int sign=(bits&2)==0?1:-1;
+            // Keep intervening tiles dispersed. Large lenses are rarer than medium ones.
+            int roll=(int)(saltFor(bits,e,tier)>>>56);
+            if(roll>=128) return null;
+            int bodies=0;
+            for(int v=0;v<8;v++) {
+                int u=DepositPattern.edge(bits,v);
+                for(int j=u;j<u+2;j++) {
+                    int x=tx+(swap?v:j),z=tz+(swap?j:v);
+                    bodies+=share(MineralBudget.count(e,seed,x,z,tier,rate),
+                            MineralBudget.weighted(e,seed,x,z,tier,rate*5));
+                }
+            }
+            int budget=bodies*e.size();
+            if(budget<MIN) return null;
+            if(budget>=LARGE && roll>=64) return null;
+            int length=Math.min(budget>=LARGE?96:40,budget/8*4);
+            long salt=saltFor(bits,e,tier);
+            int start=64-length/2+2*(Math.floorMod(salt,9)-4);
+            int offset=(DepositPattern.edge(bits,0)+1)*16-sign*8+(int)((salt>>>12)%9)-4;
+            return new Lode(tx,tz,swap,sign,offset,start,length,budget);
+        }
+
+        private static long saltFor(long bits,Entry e,int tier) {
+            return DepositPattern.mix(bits ^ e.id().hashCode() ^ (tier*0xd1b54a32d192ed03L));
+        }
+
+        // Spend the exact remaining budget on concentric runs, longest first.
+        // The spine includes a bridging voxel at every sideways step, so faces touch.
+        void emit(int cx,int cz,DepositPattern.Candidate out) {
+            int row=(swap?cx-tileX:cz-tileZ)*16;
+            int first=Math.max(0,row-start),last=Math.min(length,row+16-start);
+            if(first>=last) return;
+            int extra=budget-(length+length/2-1);
+            for(int i=first;i<last;i++) {
+                int v=start+i,u=offset+sign*(v>>1);
+                if((u>>4)!=(swap?cz-tileZ:cx-tileX)) continue;
+                point(out,u,v,1);
+                if(i>0 && (i&1)==0) point(out,u-sign,v,1);
+                int rank=i<length/2?length-2*i-1:2*i-length;
+                int left=extra;
+                for(int shell=0;left>0;shell++) {
+                    int span=Math.max(length/2,length-shell*4);
+                    if(rank>=Math.min(span,left)) break;
+                    // Alternate side faces after filling the centre column.
+                    int du=shell<2?0:1+(shell-2)/3;
+                    int y=shell<2?shell*2:((shell-2)%3+1)%3;
+                    point(out,u+sign*du,v,y);
+                    left-=span;
+                }
+            }
+        }
+
+        private void point(DepositPattern.Candidate out,int u,int v,int y) {
+            out.accept(tileX*16+(swap?v:u),y,tileZ*16+(swap?u:v),false,true);
         }
     }
 }

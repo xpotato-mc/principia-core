@@ -21,7 +21,67 @@ public class DepositTest {
         }
         return points;
     }
+    static void checkLodes() {
+        int large=0,medium=0,maxChunks=0;
+        for(String id:List.of("limestone","dolomite","sulfur","tungsten","garnet","fluorite","cinnabar","chalcopyrite")) {
+            var e=get(id);
+            for(int percent:new int[]{0,1,75,100,200,400}) for(int tier:new int[]{1,2}) {
+                int[] counts=new int[4];
+                for(int a=-4;a<4;a++) for(int b=-4;b<4;b++) {
+                    int x0=a*8,z0=b*8;
+                    var lode=DepositPattern.Lode.plan(e,42,x0,z0,tier,percent);
+                    var body=new HashSet<P>();
+                    var touched=new HashSet<Long>();
+                    for(int i=0;i<64;i++) {
+                        int x=x0+i%8,z=z0+i/8;
+                        if(lode!=null) lode.emit(x,z,(u,h,v,normal,local)->{
+                            if(normal || !local || u>>4!=x || v>>4!=z || !DepositPattern.rich(42,x,z)
+                                    || !body.add(new P(u,h,v))) throw new AssertionError("invalid emission "+lode);
+                            touched.add(((long)x<<32)^Integer.toUnsignedLong(z));
+                        });
+                        for(int pass=0;pass<2;pass++) {
+                            int index=pass*2;
+                            DepositPattern.regional(e,42,x,z,tier,percent,true,pass==1,(u,h,v,normal,local)->{
+                                if(normal) counts[index]++;
+                                if(local) counts[index+1]++;
+                            });
+                        }
+                    }
+                    if(lode==null) continue;
+                    if(body.size()!=lode.budget() || percent==0) throw new AssertionError("budget "+lode);
+                    if(lode.budget()>=128) {
+                        if(touched.size()<4) throw new AssertionError("short vein");
+                        large++;
+                    } else medium++;
+                    maxChunks=Math.max(maxChunks,touched.size());
+                    var reverse=new HashSet<P>();
+                    for(int i=63;i>=0;i--) {
+                        int x=x0+i%8,z=z0+i/8;
+                        DepositPattern.Lode.plan(e,42,x,z,tier,percent).emit(x,z,(u,h,v,n,l)->reverse.add(new P(u,h,v)));
+                    }
+                    if(!reverse.equals(body)) throw new AssertionError("chunk order");
+                    var queue=new ArrayDeque<P>();
+                    var first=body.iterator().next();
+                    body.remove(first); queue.add(first);
+                    while(!queue.isEmpty()) {
+                        var p=queue.remove();
+                        for(int delta:new int[]{-1,1}) {
+                            for(var q:List.of(new P(p.x+delta,p.y,p.z),new P(p.x,p.y+delta,p.z),new P(p.x,p.y,p.z+delta)))
+                                if(body.remove(q)) queue.add(q);
+                        }
+                    }
+                    if(!body.isEmpty()) throw new AssertionError("disconnected "+lode);
+                }
+                // Small bodies can cross the outer perimeter of the sampled window.
+                if(counts[0]!=counts[2] || Math.abs(counts[1]-counts[3])>Math.max(25,counts[1]/50))
+                    throw new AssertionError("window drift "+id+" "+Arrays.toString(counts));
+            }
+        }
+        if(large==0 || medium==0) throw new AssertionError("coverage");
+        System.out.println("LODE_OK medium="+medium+" large="+large+" maxChunks="+maxChunks);
+    }
     public static void main(String[] args) {
+        checkLodes();
         if(ALL.size()!=42) throw new AssertionError();
         for (var e:ALL) {
             Set<P> body=new HashSet<>();

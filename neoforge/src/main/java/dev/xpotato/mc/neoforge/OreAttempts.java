@@ -45,7 +45,8 @@ final class OreAttempts extends PlacementModifier {
         this.percent=OreOverlap.percent(resource);
     }
 
-    void freeze() { activePercent=percent.getAsInt(); }
+    private volatile boolean combine=true;
+    void freeze() { activePercent=percent.getAsInt(); combine=OreOverlap.LODES.get(); }
     int percent() { return activePercent; }
 
     static void register(IEventBus bus) { TYPES.register(bus); }
@@ -129,7 +130,7 @@ final class OreAttempts extends PlacementModifier {
                     :null;
             Stream.Builder<BlockPos> points=Stream.builder();
             DepositPattern.regional(entry,context.getLevel().getSeed(),pos.getX()>>4,pos.getZ()>>4,
-                    base,activePercent,regional && CONTINENTS.equals(generator),(x,y,z,normal,local)->{
+                    base,activePercent,regional && CONTINENTS.equals(generator),combine,(x,y,z,normal,local)->{
                 boolean include=normal;
                 if((belt || regional) && CONTINENTS.equals(generator)) {
                     var region=context.getLevel();

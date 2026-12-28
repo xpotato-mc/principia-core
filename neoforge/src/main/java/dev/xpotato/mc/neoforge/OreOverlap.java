@@ -30,6 +30,9 @@ public final class OreOverlap implements BiomeModifier {
     private static final Supplier<MapCodec<OreOverlap>> CODEC =
             TYPES.register("ore_overlap",()->MapCodec.unit(OreOverlap::new));
     private static final ModConfigSpec.Builder CONFIG=new ModConfigSpec.Builder();
+    static final ModConfigSpec.BooleanValue LODES=CONFIG.comment(
+            "Combine rich-band bonuses into larger deposits in compatible Strata rocks. Restart after editing.")
+            .define("largeDeposits",true);
     enum Mode { CORE_FIRST, EXTERNAL_FIRST, COEXIST, DISABLE_CORE }
     record Rule(String name,TagKey<Block> tag,ModConfigSpec.EnumValue<Mode> mode,
                         ModConfigSpec.ConfigValue<String> disable, ModConfigSpec.ConfigValue<String> keep,
