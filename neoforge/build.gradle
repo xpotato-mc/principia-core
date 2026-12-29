@@ -67,6 +67,7 @@ tasks.named('runGameTestServer') {
 }
 tasks.named('check') { dependsOn 'compileGameTestJava' }
 jar {
+    from rootProject.file("LICENSE")
     archiveBaseName = "principia-core-neoforge-${minecraft_version}"
     duplicatesStrategy = DuplicatesStrategy.FAIL
     shared.each { part -> from part.sourceSets.main.output }

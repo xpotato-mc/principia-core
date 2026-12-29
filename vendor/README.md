@@ -9,4 +9,4 @@
 
 ## Weather の固定版
 
-[Weather e88da6e](https://github.com/xpotato-mc/principia-weather/commit/e88da6eb56ec3a189ce9a6444c1839f4aabcbf93) の [weather-sources](https://github.com/xpotato-mc/principia-weather/actions/runs/52064478616) を使用。更新時は ZIP と src/main、src/runtime の各ファイルを照合し、weather_version、weather_sha256 と出典を更新する。開発時は -PweatherDir=../principia-weather で隣のリポジトリを使用できる。配布前には固定版でビルドする。
+[Weather 0.1.4](https://github.com/xpotato-mc/principia-weather/tree/v0.1.4) の `./gradlew weatherSources` で生成したZIPを使用します。更新時はソースとLICENSEを照合し、gradle.properties の weather_version と weather_sha256 を更新してください。開発中は `-PweatherDir=../principia-weather` でローカルソースを指定できます。

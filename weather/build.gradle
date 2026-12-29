@@ -10,6 +10,7 @@ def sources = tasks.register('weatherSources', Sync) {
         def src = rootProject.file(overrideDir.get())
         from(new File(src,'src/main/java')) { into 'java' }
         from(new File(src,'src/runtime/java')) { into 'java' }
+        from(new File(src,'LICENSE')) { into 'resources' }
         from(new File(src,'src/runtime/resources')) { into 'resources' }
     } else {
         def zip = rootProject.file("vendor/weather-${weather_version}-sources.zip")
