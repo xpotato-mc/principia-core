@@ -127,3 +127,12 @@ jobs:
           name: xpotato-maven
           path: build/maven/
           retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/test/wind-package'
+        with:
+          name: Weather-wind-test
+          path: |
+            neoforge/build/libs/principia-core-*.jar
+            weather/build/libs/principia-weather-*.jar
+          if-no-files-found: error
+          retention-days: 7
