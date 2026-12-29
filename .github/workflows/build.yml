@@ -43,6 +43,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew --no-daemon :neoforge:build :weather:build :artisans:build :cultivation:build :ferment:build :vitalis:build :neoforge:publish
       - run: ./gradlew --no-daemon -p examples/consumer run
+      - name: Validate distribution JARs
+        run: |
+          python3 tools/check_jar.py neoforge/build/libs/*.jar
+          python3 -c "from pathlib import Path; from tools.check_jar import validate; validate(Path('weather/build/libs').glob('*.jar'), 'principia-weather')"
       - name: Check bundled classes and metadata
         run: |
           jar tf neoforge/build/libs/principia-core-*.jar > entries.txt
