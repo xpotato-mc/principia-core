@@ -1,17 +1,17 @@
 # Principia: Core
 
-[![Release](https://img.shields.io/badge/Prerelease-0.1.13--dev.2-268555)](https://github.com/xpotato-mc/principia-core/releases/tag/v0.1.13-dev.2) ![Minecraft Java](https://img.shields.io/badge/Minecraft_Java-1.21.1-507C3C) ![Fabric](https://img.shields.io/badge/Fabric-0.16.14-777777) ![NeoForge](https://img.shields.io/badge/NeoForge-21.1.268-C65620) [![License](https://img.shields.io/badge/License-Modpack_exception-555)](LICENSE)
+[![Release](https://img.shields.io/badge/Release-0.1.13-268555)](https://github.com/xpotato-mc/principia-core/releases/tag/v0.1.13) ![Minecraft Java](https://img.shields.io/badge/Minecraft_Java-1.21.1-507C3C) ![Fabric](https://img.shields.io/badge/Fabric-0.16.14-777777) ![NeoForge](https://img.shields.io/badge/NeoForge-21.1.268-C65620) [![License](https://img.shields.io/badge/License-Modpack_exception-555)](LICENSE)
 
 スズ、リン鉱石、ボーキサイトなど42種の地下資源を追加し、Principiaシリーズで素材の規格や加工結果を共有します。Core と Material Lib で鉱石を採掘し、手に持った素材の規格を調べられます。
 
-**[配布JARとリリースノート](https://github.com/xpotato-mc/principia-core/releases/tag/v0.1.13-dev.2)**
+**[配布JARとリリースノート](https://github.com/xpotato-mc/principia-core/releases/tag/v0.1.13)**
 
 ## 導入
 
 Java 21 と Minecraft 1.21.1 を使用します。NeoForge 21.1.268 または Fabric Loader 0.16.14 と Fabric API 0.116.5+1.21.1 を用意し、サーバーとクライアントに同じローダー・同じ版を入れてください。
 
-- [Material Lib 0.2.0-dev.2](https://github.com/xpotato-mc/material-lib/releases/tag/v0.2.0-dev.2)
-- [Core 0.1.13-dev.2](https://github.com/xpotato-mc/principia-core/releases/tag/v0.1.13-dev.2)
+- [Material Lib 0.2.0](https://github.com/xpotato-mc/material-lib/releases/tag/v0.2.0)
+- [Core 0.1.13](https://github.com/xpotato-mc/principia-core/releases/tag/v0.1.13)
 
 Core 0.1.12 以前の内蔵版と併用できません。既存ワールドはバックアップし、古い Core と Weather は外してください。鉱石は新しいチャンクに生成されます。Fabric の鉱石設定は config/principia-ores.properties に記述します。例は tin.attemptPercent=100 と tin.mode=CORE_FIRST です。変更後は再起動してください。
 
@@ -20,8 +20,8 @@ MOD ID は `xpotato_core` です。更新時には古いCoreのJARを外して�
 | やりたいこと | 必要な構成 |
 |---|---|
 | 地下資源の採掘、素材の確認 | Core と Material Lib |
-| 外気の測定、暦、矢への風の影響 | 上記に加えて[Weather 0.1.6-dev.2](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.6-dev.2) |
-| 風に合わせた音や吊り看板の揺れ | 上記に加えてクライアントに [Ambience](https://github.com/xpotato-mc/principia-ambience) |
+| 外気の測定、暦、矢への風の影響 | 上記に加えて[Weather 0.1.6](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.6) |
+| 風に合わせた音や吊り看板の揺れ | NeoForge で上記に加えてクライアントに [Ambience](https://github.com/xpotato-mc/principia-ambience) |
 | 製紙・圧搾・動力加工 | 別モジュールの [Artisans](artisans/press.md) と対応する依存MOD。Core には設備を含みません |
 
 ## 手に持った素材を調べる
@@ -68,7 +68,7 @@ MOD ID は `xpotato_core` です。更新時には古いCoreのJARを外して�
 
 Node.js 22 以降で `node tools/ore_textures.mjs --check` を実行すると、42種の配置マスクの重複と画像の一致を検査する。引数なしで168枚と見本を再生成する。登録・分布・タグ・レシピは `python3 tools/ore_generation.py` で同じ資源表から生成する。
 
-Material Lib 0.2.0-dev.2 は14素材の比熱・熱伝導率、湿り空気の密度計算、単体16元素の密度と融点を提供する。含有元素から鉱石そのものの物性を推定する処理は含まない。
+Material Lib 0.2.0 は14素材の比熱・熱伝導率、湿り空気の密度計算、単体16元素の密度と融点を提供する。含有元素から鉱石そのものの物性を推定する処理は含まない。
 
 熱交換は `HeatExchange.tick` で有限の二物体を1 tick ずつ扱う。熱容量は質量と比熱の積。熱コンダクタンスと温度差から移動量を求め、平衡温度で止める。どちらかが停止中なら移動量はゼロ。接触順と両側の一括更新は呼び出す設備が担当する。相変化やワールド全体の熱拡散は扱わない。
 
@@ -86,7 +86,7 @@ JDK 21 を使用します。Windows では `./gradlew` を `gradlew.bat` に読�
 - `./gradlew -Ppure check` でゲームを起動せずに契約テストを実行します。
 - `./gradlew :neoforge:build :weather:build` で `neoforge/build/libs` と `weather/build/libs` にJARを生成します。
 - `./gradlew :neoforge:runGameTestServer` でサーバー側の連携を検証します。
-- `./gradlew :neoforge:publish` でローカルの `build/maven` に `dev.xpotato.mc:core-neoforge-1.21.1:0.1.13-dev.2` を出力します。
+- `./gradlew :neoforge:publish` でローカルの `build/maven` に `dev.xpotato.mc:core-neoforge-1.21.1:0.1.13` を出力します。
 
 [素材の保存と加工仕様](PROCESSING.md) · [依存ソースの固定方法](vendor/README.md) · [工房の動力](docs/workshop-power.md) · [栽培と発酵](docs/cultivation-ferment.md)
 
