@@ -21,6 +21,6 @@ side="BOTH"
 [[dependencies.xpotato_core]]
 modId="material_lib"
 type="required"
-versionRange="[${libVersion}]"
+versionRange="[0.2.0,0.4.0)"
 ordering="AFTER"
 side="BOTH"

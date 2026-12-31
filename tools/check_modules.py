@@ -44,5 +44,13 @@ for folder, (name, expected) in modules.items():
 for name, deps in dependencies.items():
     for d in deps:
         assert d["type"] == "required" and d["side"] == "BOTH" and d["ordering"] == "AFTER", name
-        assert d["versionRange"] == "[" + versions[d["modId"]] + "]", name
+        ranges = {"xpotato_core": "[0.1.13,0.2.0)", "principia_weather": "[0.1.6,0.2.0)",
+                  "material_lib": "[0.2.0,0.4.0)"}
+        required = ranges.get(d["modId"], "[" + versions[d["modId"]] + "]")
+        assert d["versionRange"] == required, (name, d, required)
+
+import json
+fabric, = Path("fabric/build/libs").glob("principia-core-fabric-*.jar")
+with ZipFile(fabric) as archive:
+    assert json.loads(archive.read("fabric.mod.json"))["depends"]["material_lib"] == ">=0.2.0 <0.4.0"
 print("Verified mod dependencies", versions)

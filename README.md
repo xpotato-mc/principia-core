@@ -6,9 +6,11 @@
 
 **[配布JARとリリースノート](https://github.com/xpotato-mc/principia-core/releases/tag/v0.1.13)**
 
-## 開発版 0.1.14-dev.2
+## 開発版 0.1.14-dev.3
 
-[Material Lib 0.3.0-dev.2](https://github.com/xpotato-mc/material-lib/releases/tag/v0.3.0-dev.2) と組み合わせて使用します。正式版の依存関係は下記のままです。
+[Material Lib 0.3.0-dev.2](https://github.com/xpotato-mc/material-lib/releases/tag/v0.3.0-dev.2) を推奨します。実行時は Material Lib 0.2.0 以上 0.4.0 未満に対応し、古いカタログにない参考値は表示しません。ビルドのバージョンと SHA-256 は固定します。
+
+Weather 併用時は [Weather 0.1.7-dev.1](https://github.com/xpotato-mc/principia-weather/releases/tag/v0.1.7-dev.1) を使います。正式版 Weather 0.1.6 は Core 0.1.13 専用です。
 
 `/xpmaterial` は金属インゴット、Strata の14樹種の原木・板材や梁、石材4系統の参考物性を表示します。参照例には reference と条件を表示します。参照例だけではコマンドの戻り値は 0 です。地下資源42種については通常鉱石・深層鉱石・原鉱・原鉱ブロックで代表的な構成鉱物や岩石の例を表示します。表示される密度や理想組成は採掘物のかさ密度、品位、製錬歩留まりを意味しません。新規登録時は OreGameTests が全4形態の参照漏れを検査します。
 
@@ -96,7 +98,7 @@ JDK 21 を使用します。Windows では `./gradlew` を `gradlew.bat` に読�
 - `./gradlew -Ppure check` でゲームを起動せずに契約テストを実行します。
 - `./gradlew :neoforge:build :weather:build` で `neoforge/build/libs` と `weather/build/libs` にJARを生成します。
 - `./gradlew :neoforge:runGameTestServer` でサーバー側の連携を検証します。
-- `./gradlew :neoforge:publish` でローカルの `build/maven` に `dev.xpotato.mc:core-neoforge-1.21.1:0.1.14-dev.2` を出力します。
+- `./gradlew :neoforge:publish` でローカルの `build/maven` に `dev.xpotato.mc:core-neoforge-1.21.1:0.1.14-dev.3` を出力します。
 
 [素材の保存と加工仕様](PROCESSING.md) · [依存ソースの固定方法](vendor/README.md) · [工房の動力](docs/workshop-power.md) · [栽培と発酵](docs/cultivation-ferment.md)
 

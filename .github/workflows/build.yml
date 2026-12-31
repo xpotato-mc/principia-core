@@ -31,6 +31,12 @@ jobs:
           name: optional-geology-overrides
           path: build/geology/*.zip
       - run: ./gradlew --no-daemon -Ppure clean check
+      - name: Link current Core classes against the oldest supported catalog
+        run: |
+          mkdir -p build
+          curl -fsSL --retry 3 -o build/old.jar https://github.com/xpotato-mc/material-lib/releases/download/v0.2.0/material-lib-neoforge-1.21.1-0.2.0.jar
+          echo '34e6dfd2f9e6d180444f979ecc06159287a868c8e322d7292b8ece22e19bb84a  build/old.jar' | sha256sum -c -
+          java -cp domain/build/classes/java/main:build/old.jar tools/LegacyCatalog.java
   neoforge:
     runs-on: ubuntu-latest
     timeout-minutes: 30

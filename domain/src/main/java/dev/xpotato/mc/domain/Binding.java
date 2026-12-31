@@ -115,6 +115,9 @@ public record Binding(Map<String, String> items, Map<String, String> tags) {
             result.put("xpotato_core:raw_" + ore, example);
             result.put("xpotato_core:raw_" + ore + "_block", example);
         });
+        // Older catalogs predate some examples. Do not invent absent properties.
+        if (ReferenceCatalog.catalog().revision() < 5)
+            result.values().removeIf(e -> Materials.lookup(e.spec(), Materials.Property.DENSITY).isEmpty());
         result.forEach((item, example) -> {
             if (Materials.lookup(example.spec(), Materials.Property.DENSITY).isEmpty())
                 throw new IllegalStateException("Missing reference density for " + item + " -> " + example.spec());
