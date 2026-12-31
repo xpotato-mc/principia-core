@@ -1,10 +1,11 @@
 """Check actual NeoForge descriptors and ownership in the assembled mod set."""
 from pathlib import Path
 import tomllib
+import hashlib
 from zipfile import ZipFile
 
 modules = {
-    "neoforge": ("xpotato_core", set()),
+    "neoforge": ("xpotato_core", {"material_lib"}),
     "weather": ("principia_weather", {"xpotato_core"}),
     "artisans": ("xpotato_paper", {"xpotato_core", "principia_weather"}),
     "vitalis": ("principia_vitalis", {"xpotato_core", "principia_weather"}),
@@ -13,7 +14,18 @@ modules = {
 }
 versions = {}
 dependencies = {}
-owners = {}
+props = dict(row.split("=", 1) for row in Path("gradle.properties").read_text().splitlines() if "=" in row)
+lib = Path(".gradle/material-lib") / f"material-lib-neoforge-{props['minecraft_version']}-{props['lib_version']}.jar"
+assert hashlib.sha256(lib.read_bytes()).hexdigest() == props["lib_sha256"], lib
+with ZipFile(lib) as archive:
+    info = tomllib.loads(archive.read("META-INF/neoforge.mods.toml").decode())
+    mod, = info["mods"]
+    assert mod["modId"] == "material_lib" and mod["version"] == props["lib_version"]
+    versions["material_lib"] = mod["version"]
+    core_rule, = [d for d in info["dependencies"]["material_lib"] if d["modId"] == "xpotato_core"]
+    assert core_rule["type"] == "incompatible" and core_rule["versionRange"] == "(,0.1.13)"
+    owners = {path: "material_lib" for path in archive.namelist() if path.endswith(".class")}
+    assert "dev/xpotato/mc/materials/Catalog.class" in owners
 for folder, (name, expected) in modules.items():
     jar, = Path(folder, "build/libs").glob("principia-*.jar")
     with ZipFile(jar) as archive:
