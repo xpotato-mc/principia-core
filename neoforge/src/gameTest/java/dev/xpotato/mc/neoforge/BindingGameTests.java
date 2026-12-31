@@ -60,7 +60,11 @@ public final class BindingGameTests {
         output.message = "";
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BRICK));
         h.assertValueEqual(dispatcher.execute("xpmaterial", source), 0, "candidate return");
-        h.assertValueEqual(output.message, "candidate = mat:copper", "candidate message");
+        h.assertValueEqual(output.message.startsWith("candidate = mat:copper\nreference = mat:cu_reference "), true, "candidate message");
+        h.assertValueEqual(output.message.contains("mat:density = 8960 kg/m3 [mat:solid_room_temperature]"), true, "reference and condition");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COPPER_INGOT));
+        h.assertValueEqual(dispatcher.execute("xpmaterial", source), 1, "exact copper return");
+        h.assertValueEqual(output.message.startsWith("spec = mat:cu_standard\nreference = mat:cu_reference "), true, "grade separate from element");
         for (ItemStack stack : java.util.List.of(ItemStack.EMPTY, brick, new ItemStack(Items.FLINT), new ItemStack(Items.STONE))) {
             output.message = "";
             player.setItemInHand(InteractionHand.MAIN_HAND, stack);
