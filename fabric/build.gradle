@@ -1,0 +1,27 @@
+plugins { id 'net.fabricmc.fabric-loom-remap' version '1.14.10' }
+repositories { mavenCentral() }
+apply from: "../material.gradle"
+dependencies {
+ minecraft "com.mojang:minecraft:1.21.1"
+ mappings loom.officialMojangMappings()
+ modImplementation "net.fabricmc:fabric-loader:0.16.14"
+ modImplementation "net.fabricmc.fabric-api:fabric-api:0.116.5+1.21.1"
+}
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+jar { from '../LICENSE' }
+tasks.withType(Jar).configureEach { preserveFileTimestamps=false; reproducibleFileOrder=true }
+base.archivesName='principia-core-fabric-1.21.1'
+def props=new Properties()
+file("../gradle.properties").withInputStream { props.load(it) }
+version=props.core_version
+sourceSets.main.java.srcDirs += [file('../common/src/main/java'),file('../domain/src/main/java')]
+def shared=tasks.register('shared',Sync) {
+ from('../neoforge/src/main/java') { include '**/Mineral*.java','**/MetalCommands.java','**/*Binding.java','**/SingleBlockPort.java','**/DepositPattern.java' }
+ into layout.buildDirectory.dir('shared')
+}
+sourceSets.main.java.srcDir shared
+processResources {
+ inputs.properties(modVersion:project.version,lib:props.lib_version)
+ from('../neoforge/src/main/resources') { exclude 'META-INF/**','data/*/neoforge/**' }
+ filesMatching('fabric.mod.json') { expand(version:project.version, lib:props.lib_version) }
+}

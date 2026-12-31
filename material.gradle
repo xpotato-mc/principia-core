@@ -1,9 +1,28 @@
 import java.security.MessageDigest
 
-def binary = file("vendor/material-lib-neoforge-${minecraft_version}-${lib_version}.jar")
-def actual = MessageDigest.getInstance('SHA-256').digest(binary.bytes).encodeHex().toString()
-if (actual != lib_sha256) throw new GradleException('Material Lib checksum mismatch')
+def fabric = project.name == 'core-fabric'
+def props = new Properties()
+file(fabric ? '../gradle.properties' : 'gradle.properties').withInputStream { props.load(it) }
+def loader = fabric ? 'fabric' : 'neoforge'
+def name = "material-lib-${loader}-${props.minecraft_version}-${props.lib_version}.jar"
+def binary = file((fabric ? '../' : '') + '.gradle/material-lib/' + name)
+def expected = fabric ? props.fabric_lib_sha256 : props.lib_sha256
+def verify = { bytes ->
+    if (MessageDigest.getInstance('SHA-256').digest(bytes).encodeHex().toString() != expected)
+        throw new GradleException("Material Lib checksum mismatch: $name")
+}
+if (!binary.isFile()) {
+    if (gradle.startParameter.offline) throw new GradleException("Cache $name in ${binary.parent} before building offline")
+    def url = "https://github.com/xpotato-mc/material-lib/releases/download/v${props.lib_version}/$name"
+    def bytes = new URI(url).toURL().getBytes(connectTimeout:15000,readTimeout:60000)
+    verify(bytes)
+    binary.parentFile.mkdirs()
+    binary.bytes = bytes
+}
+verify(binary.bytes)
 ext.materialBinary = binary
-project(':domain') {
-    dependencies { api files(binary) }
+if (fabric) {
+    dependencies { implementation files(binary) }
+} else {
+    project(':domain') { dependencies { api files(binary) } }
 }

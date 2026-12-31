@@ -45,12 +45,12 @@ jobs:
       - run: ./gradlew --no-daemon -p examples/consumer run
       - name: Validate distribution JARs
         run: |
-          python3 tools/check_jar.py neoforge/build/libs/*.jar
-          python3 -c "from pathlib import Path; from tools.check_jar import validate; validate(Path('weather/build/libs').glob('*.jar'), 'principia-weather')"
+          ./gradlew -p fabric build
+          python3 tools/check_jar.py neoforge/build/libs/*.jar fabric/build/libs/*.jar
+          python3 -c "from pathlib import Path; from tools.check_jar import validate; validate(Path('weather/build/libs').glob('*.jar'), 'principia-weather',loader='neoforge')"
       - name: Check bundled classes and metadata
         run: |
           jar tf neoforge/build/libs/principia-core-*.jar > entries.txt
-          python3 tools/check_split.py
           for part in domain/HeatExchange domain/TimedJob domain/Planner domain/Binding common/Port neoforge/XpotatoCore neoforge/StackBinding neoforge/SingleBlockPort neoforge/MaterialComponents neoforge/MetalPort neoforge/MetalRecipes domain/MetalRecipe; do
             grep -Fx "dev/xpotato/mc/$part.class" entries.txt
           done
@@ -118,18 +118,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: github.ref == 'refs/heads/main'
         with:
-          name: principia-neoforge-1.21.1
+          name: principia-core-1.21.1
           path: |
-            vendor/material-lib-*.jar
-            neoforge/build/libs/principia-*.jar
-            weather/build/libs/principia-*.jar
-            artisans/build/libs/principia-*.jar
-            cultivation/build/libs/principia-*.jar
-            ferment/build/libs/principia-*.jar
-            vitalis/build/libs/principia-*.jar
-          retention-days: 7
-      - uses: actions/upload-artifact@v4
-        with:
-          name: xpotato-maven
-          path: build/maven/
+            neoforge/build/libs/principia-core-*.jar
+            fabric/build/libs/principia-core-*.jar
           retention-days: 7

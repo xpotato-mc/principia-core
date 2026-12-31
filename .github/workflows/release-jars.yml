@@ -30,4 +30,4 @@ jobs:
         run: |
           mkdir audit
           gh release download --pattern '*.[jJ][aA][rR]' --dir audit -- "$TAG"
-          python tools/check_split.py audit "$TAG"
+          python tools/check_jar.py --tag="$TAG" audit/*
