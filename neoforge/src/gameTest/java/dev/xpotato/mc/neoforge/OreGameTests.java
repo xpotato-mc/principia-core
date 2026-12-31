@@ -155,6 +155,13 @@ public final class OreGameTests {
                 h.assertTrue(present==enabled,"biomes "+name+zone);
             }
             var stored=resource.storage().get();
+            for (var item : java.util.List.of(stored.asItem(), resource.stone().get().asItem(),
+                    resource.deep().get().asItem(), resource.raw().get())) {
+                var itemKey = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).toString();
+                var description = dev.xpotato.mc.domain.Binding.describe(itemKey, StackBinding.resolve(new ItemStack(item)));
+                h.assertTrue(description.contains("ore grade unknown") && description.contains("kg/m3"),
+                        "missing mineral example for " + itemKey);
+            }
             var drops=Block.getDrops(stored.defaultBlockState(),world,pos,null,null,tool);
             h.assertTrue(drops.size()==1 && drops.getFirst().is(stored.asItem()) && tool.isCorrectToolForDrops(stored.defaultBlockState()),"storage "+name);
             for(var block:java.util.List.of(resource.stone().get(),resource.deep().get())) {

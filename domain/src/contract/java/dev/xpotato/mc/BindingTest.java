@@ -35,7 +35,12 @@ final class BindingTest {
         check(new Candidate("mat:platinum"), rules.resolve("other:bar", false, "c:ingots/platinum"::equals));
         check(Status.CONFLICT, rules.resolve("other:bar", false, t -> t.startsWith("c:ingots/")));
         check("UNSUPPORTED_STATE", Binding.describe("strata:sugi_log", Status.UNSUPPORTED_STATE));
-        check("UNREGISTERED", Binding.describe("xpotato_core:platinum_ore", Status.UNREGISTERED));
+        check(true, Binding.describe("xpotato_core:platinum_ore", Status.UNREGISTERED).contains("mat:sperrylite_reference"));
+        check(false, Binding.describe("xpotato_core:platinum_ore", Status.UNREGISTERED).contains("mat:pt_reference"));
+        check("UNREGISTERED", Binding.describe("other:platinum_ore", Status.UNREGISTERED));
+        check("UNKNOWN_SPEC", Binding.describe("xpotato_core:raw_tin", Status.UNKNOWN_SPEC));
+        check(true, Binding.describe("strata:sugi_planks", Status.UNREGISTERED).contains("mat:radial_shrinkage"));
+        check(true, Binding.describe("strata:spring_sinter", Status.UNREGISTERED).contains("mat:open_porosity_min"));
         for (String tree : "alder eucalyptus european_beech ginkgo japanese_maple kapok kaya larch mulberry red_pine silver_fir sugi ubame_oak umbrella_thorn".split(" "))
             for (String form : new String[]{"_log", "_wood", "_planks", "_beam"})
                 check(true, Binding.describe("strata:" + tree + form, Status.UNREGISTERED).contains("kg/m3"));

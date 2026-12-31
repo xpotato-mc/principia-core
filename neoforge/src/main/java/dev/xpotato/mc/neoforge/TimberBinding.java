@@ -19,6 +19,19 @@ public final class TimberBinding {
         if (stack.isEmpty() || !stack.is(ItemTags.LOGS_THAT_BURN)) return Optional.empty();
         boolean oak=stack.is(ItemTags.OAK_LOGS);
         boolean ubame=stack.is(UBAME);
+        var key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (key.getNamespace().equals("strata")) {
+            String path = key.getPath();
+            if (path.startsWith("stripped_")) path = path.substring("stripped_".length());
+            for (var tree : Timber.Species.values()) {
+                if (tree == Timber.Species.UNSPECIFIED || tree == Timber.Species.OAK) continue;
+                String species = tree.name().toLowerCase(java.util.Locale.ROOT);
+                if (path.equals(species + "_log") || path.equals(species + "_wood")) {
+                    if (oak || (ubame && tree != Timber.Species.UBAME_OAK)) return Optional.empty();
+                    return Optional.of(tree);
+                }
+            }
+        }
         if (oak && ubame) return Optional.empty();
         return Optional.of(ubame ? Timber.Species.UBAME_OAK : oak ? Timber.Species.OAK : Timber.Species.UNSPECIFIED);
     }

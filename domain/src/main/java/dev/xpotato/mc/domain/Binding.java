@@ -65,6 +65,60 @@ public record Binding(Map<String, String> items, Map<String, String> tags) {
             if (java.util.Set.of("mat:iron", "mat:gold", "mat:copper").contains(material))
                 result.put("minecraft:" + material.substring(4) + "_ingot", example);
         }
+        // Representative constituents only, never the bulk density or assay of an ore block.
+        Map.ofEntries(
+                Map.entry("tin", "cassiterite"),
+                Map.entry("phosphate", "fluorapatite"),
+                Map.entry("bauxite", "gibbsite"),
+                Map.entry("zinc", "sphalerite"),
+                Map.entry("lead", "galena"),
+                Map.entry("silver", "acanthite"),
+                Map.entry("nickel", "pentlandite"),
+                Map.entry("chromite", "chromite"),
+                Map.entry("manganese", "pyrolusite"),
+                Map.entry("tungsten", "scheelite"),
+                Map.entry("molybdenum", "molybdenite"),
+                Map.entry("cobalt", "cobaltite"),
+                Map.entry("ilmenite", "ilmenite"),
+                Map.entry("lithium", "spodumene"),
+                Map.entry("graphite", "graphite"),
+                Map.entry("sulfur", "sulfur"),
+                Map.entry("fluorite", "fluorite"),
+                Map.entry("rock_salt", "halite"),
+                Map.entry("potash", "sylvite"),
+                Map.entry("gypsum", "gypsum"),
+                Map.entry("limestone", "limestone"),
+                Map.entry("dolomite", "dolomite"),
+                Map.entry("silica_sand", "quartz"),
+                Map.entry("kaolin", "kaolinite"),
+                Map.entry("feldspar", "orthoclase"),
+                Map.entry("mica", "muscovite"),
+                Map.entry("ochre", "goethite"),
+                Map.entry("platinum", "sperrylite"),
+                Map.entry("rare_earth", "monazite_ce"),
+                Map.entry("magnesite", "magnesite"),
+                Map.entry("zircon", "zircon"),
+                Map.entry("garnet", "almandine"),
+                Map.entry("corundum", "corundum"),
+                Map.entry("beryl", "beryl"),
+                Map.entry("borate", "borax"),
+                Map.entry("pyrite", "pyrite"),
+                Map.entry("chalcopyrite", "chalcopyrite"),
+                Map.entry("cinnabar", "cinnabar"),
+                Map.entry("uranium", "uraninite"),
+                Map.entry("sphalerite", "sphalerite"),
+                Map.entry("galena", "galena"),
+                Map.entry("saltpeter", "niter")).forEach((ore, mineral) -> {
+            var example = new Example("mat:" + mineral + "_reference", "constituent example, ore grade unknown");
+            result.put("xpotato_core:" + ore + "_ore", example);
+            result.put("xpotato_core:deepslate_" + ore + "_ore", example);
+            result.put("xpotato_core:raw_" + ore, example);
+            result.put("xpotato_core:raw_" + ore + "_block", example);
+        });
+        result.forEach((item, example) -> {
+            if (Materials.lookup(example.spec(), Materials.Property.DENSITY).isEmpty())
+                throw new IllegalStateException("Missing reference density for " + item + " -> " + example.spec());
+        });
         return Map.copyOf(result);
     }
 

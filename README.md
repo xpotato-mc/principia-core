@@ -6,13 +6,15 @@
 
 **[配布JARとリリースノート](https://github.com/xpotato-mc/principia-core/releases/tag/v0.1.13)**
 
-## 開発版 0.1.14-dev.1
+## 開発版 0.1.14-dev.2
 
-[Material Lib 0.3.0-dev.1](https://github.com/xpotato-mc/material-lib/releases/tag/v0.3.0-dev.1) と組み合わせて使用します。正式版の依存関係は下記のままです。
+[Material Lib 0.3.0-dev.2](https://github.com/xpotato-mc/material-lib/releases/tag/v0.3.0-dev.2) と組み合わせて使用します。正式版の依存関係は下記のままです。
 
-`/xpmaterial` は金属インゴット、Strata の14樹種の原木・板材や梁、石材4系統の参考物性を表示します。参照例には reference と条件を表示します。参照例だけではコマンドの戻り値は 0 です。鉱石から単体の値を推定しません。
+`/xpmaterial` は金属インゴット、Strata の14樹種の原木・板材や梁、石材4系統の参考物性を表示します。参照例には reference と条件を表示します。参照例だけではコマンドの戻り値は 0 です。地下資源42種については通常鉱石・深層鉱石・原鉱・原鉱ブロックで代表的な構成鉱物や岩石の例を表示します。表示される密度や理想組成は採掘物のかさ密度、品位、製錬歩留まりを意味しません。新規登録時は OreGameTests が全4形態の参照漏れを検査します。
 
-木材は原木の含水量・樹皮やブロック体積を含まない資料値です。ハンノキ、ユーカリ、カラマツにはそれぞれレッドアルダー、ジャラ、ヨーロッパカラマツを例示し、温泉華には石灰華を例示します。[物性一覧と出典](https://github.com/xpotato-mc/material-lib/blob/v0.3.0-dev.1/docs/materials.md)
+比率の単位 1 は 0.1 なら10%です。モース硬度はひっかき硬さの順序で、ブロックの破壊時間には変換しません。
+
+木材は原木の含水量・樹皮やブロック体積を含まない資料値です。ハンノキ、ユーカリ、カラマツにはそれぞれレッドアルダー、ジャラ、ヨーロッパカラマツを例示し、温泉華には石灰華を例示します。[物性一覧と出典](https://github.com/xpotato-mc/material-lib/blob/v0.3.0-dev.2/docs/materials.md)
 
 ## 正式版の導入
 
@@ -94,7 +96,7 @@ JDK 21 を使用します。Windows では `./gradlew` を `gradlew.bat` に読�
 - `./gradlew -Ppure check` でゲームを起動せずに契約テストを実行します。
 - `./gradlew :neoforge:build :weather:build` で `neoforge/build/libs` と `weather/build/libs` にJARを生成します。
 - `./gradlew :neoforge:runGameTestServer` でサーバー側の連携を検証します。
-- `./gradlew :neoforge:publish` でローカルの `build/maven` に `dev.xpotato.mc:core-neoforge-1.21.1:0.1.14-dev.1` を出力します。
+- `./gradlew :neoforge:publish` でローカルの `build/maven` に `dev.xpotato.mc:core-neoforge-1.21.1:0.1.14-dev.2` を出力します。
 
 [素材の保存と加工仕様](PROCESSING.md) · [依存ソースの固定方法](vendor/README.md) · [工房の動力](docs/workshop-power.md) · [栽培と発酵](docs/cultivation-ferment.md)
 
