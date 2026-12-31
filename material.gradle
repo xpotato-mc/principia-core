@@ -1,0 +1,9 @@
+import java.security.MessageDigest
+
+def binary = file("vendor/material-lib-neoforge-${minecraft_version}-${lib_version}.jar")
+def actual = MessageDigest.getInstance('SHA-256').digest(binary.bytes).encodeHex().toString()
+if (actual != lib_sha256) throw new GradleException('Material Lib checksum mismatch')
+ext.materialBinary = binary
+project(':domain') {
+    dependencies { api files(binary) }
+}

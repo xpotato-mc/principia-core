@@ -9,3 +9,4 @@ subprojects {
         reproducibleFileOrder = true
     }
 }
+apply from: 'material.gradle'

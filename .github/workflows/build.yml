@@ -50,7 +50,8 @@ jobs:
       - name: Check bundled classes and metadata
         run: |
           jar tf neoforge/build/libs/principia-core-*.jar > entries.txt
-          for part in materials/ThermalProperties materials/Catalog domain/HeatExchange domain/TimedJob domain/Planner domain/Binding common/Port neoforge/XpotatoCore neoforge/StackBinding neoforge/SingleBlockPort neoforge/MaterialComponents neoforge/MetalPort neoforge/MetalRecipes domain/MetalRecipe; do
+          python3 tools/check_split.py
+          for part in domain/HeatExchange domain/TimedJob domain/Planner domain/Binding common/Port neoforge/XpotatoCore neoforge/StackBinding neoforge/SingleBlockPort neoforge/MaterialComponents neoforge/MetalPort neoforge/MetalRecipes domain/MetalRecipe; do
             grep -Fx "dev/xpotato/mc/$part.class" entries.txt
           done
           if grep -E '/(weather|lighting|cultivation|ferment)/|/insight/|/neoforge/client/|PageScan.class' entries.txt; then exit 1; fi
@@ -119,6 +120,7 @@ jobs:
         with:
           name: principia-neoforge-1.21.1
           path: |
+            vendor/material-lib-*.jar
             neoforge/build/libs/principia-*.jar
             weather/build/libs/principia-*.jar
             artisans/build/libs/principia-*.jar

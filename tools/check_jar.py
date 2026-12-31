@@ -13,7 +13,7 @@ META = {"fabric": "fabric.mod.json", "neoforge": "META-INF/neoforge.mods.toml"}
 
 
 def loaders(product):
-    return set(META) if product in {"principia-insight", "principia-ambience", "vesper-pacing"} else {"neoforge"}
+    return set(META) if product in {"material-lib", "principia-insight", "principia-ambience", "vesper-pacing"} else {"neoforge"}
 
 
 def validate(paths, product=PRODUCT, tag=None, loader=None):

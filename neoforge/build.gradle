@@ -45,14 +45,14 @@ neoForge {
         server { server(); programArgument '--nogui'; loadedMods = [neoForge.mods.xpotato_core, neoForge.mods.xpotato_paper, neoForge.mods.principia_cultivation, neoForge.mods.principia_weather, neoForge.mods.principia_vitalis, neoForge.mods.principia_ferment] }
         gameTestServer {
             type = 'gameTestServer'
-            gameDirectory = file('build/gametest')
+            gameDirectory = file(providers.gradleProperty('testDir').getOrElse('build/gametest'))
             loadedMods = [neoForge.mods.core_tests, neoForge.mods.xpotato_paper, neoForge.mods.principia_cultivation, neoForge.mods.principia_weather, neoForge.mods.principia_vitalis, neoForge.mods.principia_ferment]
         }
     }
 }
 
 // Minecraft can exit with code 0 even if no tests were discovered.
-def testLog = file('build/gametest/logs/latest.log')
+def testLog = new File(file(providers.gradleProperty('testDir').getOrElse('build/gametest')), 'logs/latest.log')
 tasks.named('runGameTestServer') {
     doFirst { java.nio.file.Files.deleteIfExists(testLog.toPath()) }
     doLast {
@@ -75,16 +75,31 @@ jar {
 
 processResources {
     inputs.property('modVersion',version)
-    filesMatching('META-INF/neoforge.mods.toml') { expand(modVersion: project.version) }
+    inputs.property('libVersion',lib_version)
+    filesMatching('META-INF/neoforge.mods.toml') { expand(modVersion: project.version, libVersion: lib_version) }
 }
 apply plugin: 'maven-publish'
 publishing {
     publications {
         core(MavenPublication) {
             artifactId = "core-neoforge-${minecraft_version}"
-            // Core is self-contained. Publishing Java component dependencies would duplicate Lib.
             artifact tasks.named('jar')
         }
     }
     repositories { maven { name = 'staging'; url = rootProject.layout.buildDirectory.dir('maven') } }
+}
+
+// Mirror the verified library in the local staging repository for Maven consumers.
+publishing.publications {
+    materials(MavenPublication) {
+        artifactId = "material-lib-neoforge-${minecraft_version}"
+        version = lib_version
+        artifact(rootProject.materialBinary)
+    }
+    core.pom.withXml {
+        def dep = asNode().appendNode('dependencies').appendNode('dependency')
+        dep.appendNode('groupId', project.group)
+        dep.appendNode('artifactId', "material-lib-neoforge-${minecraft_version}")
+        dep.appendNode('version', lib_version)
+    }
 }

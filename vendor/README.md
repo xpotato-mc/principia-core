@@ -1,12 +1,11 @@
 # Material Lib の固定版
 
-[material-lib 69ef383](https://github.com/xpotato-mc/material-lib/commit/69ef383e78f96888fb3b6023ec4a812b6d9df145) の [Maven 成果物](https://github.com/xpotato-mc/material-lib/actions/runs/52091281365) に含まれる sources JAR をそのまま保存する。Core 単独の checkout で外部の非公開リポジトリを読まずにビルドできる。
+[Material Lib 0.2.0-dev.1](https://github.com/xpotato-mc/material-lib/commit/2f03882e216818237f19937f1274c8cc7d4677d3) の NeoForge JAR をそのまま使用します。Core のビルド時に SHA-256 を確認します。Core JAR には取り込まず、開発実行とローカル Maven にも同じ JAR を渡します。
 
-1. 物性や API は material-lib で変更し、版を更新する。Java 21 の単体試験と外部利用試験を確認する。
-2. 新しい配布物の sources JAR とそのコミットの src/main/java を照合し、旧 JAR を置き換える。ここで直接コードを編集しない。
-3. gradle.properties の lib_version と lib_sha256、上記の出典を更新する。
-4. `./gradlew -Ppure clean check` と `./gradlew :neoforge:build :weather:build :artisans:build :neoforge:runGameTestServer` を実行する。domain が検証済みソースをコンパイルし、Core に1回だけ同梱する。
+更新時は Material Lib 側で `./gradlew clean build publish` と `python3 tools/check_mods.py` を実行し、build/mods の NeoForge 版を差し替え、gradle.properties の lib_version と lib_sha256 を更新します。Core 側で契約試験、外部利用試験、GameTest と `python3 tools/check_split.py` を実行してください。
 
 ## Weather の固定版
 
-[Weather 0.1.4](https://github.com/xpotato-mc/principia-weather/tree/v0.1.4) の `./gradlew weatherSources` で生成したZIPを使用します。更新時はソースとLICENSEを照合し、gradle.properties の weather_version と weather_sha256 を更新してください。開発中は `-PweatherDir=../principia-weather` でローカルソースを指定できます。
+[Weather 0.1.5-dev.6](https://github.com/xpotato-mc/principia-weather/tree/v0.1.5-dev.6) の `./gradlew weatherSources` で生成したZIPを使用します。更新時はソースとLICENSEを照合し、gradle.properties の weather_source_version と weather_sha256 を更新してください。開発中は `-PweatherDir=../principia-weather` でローカルソースを指定できます。
+
+Core 0.1.13-dev.1 用に依存版を変更した配布物は weather_version で 0.1.6-dev.1 と区別します。
