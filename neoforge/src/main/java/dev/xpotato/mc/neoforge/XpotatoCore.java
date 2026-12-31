@@ -41,11 +41,9 @@ public final class XpotatoCore {
                 return 0;
             }
             var result = StackBinding.resolve(player.getMainHandItem());
-            String message = switch (result) {
-                case Binding.Exact exact -> "spec = " + exact.spec();
-                case Binding.Candidate candidate -> "candidate = " + candidate.material();
-                case Binding.Status status -> status.name();
-            };
+            String item = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                    .getKey(player.getMainHandItem().getItem()).toString();
+            String message = Binding.describe(item, result);
             source.sendSuccess(() -> Component.literal(message), false);
             return result instanceof Binding.Exact ? 1 : 0;
         }));

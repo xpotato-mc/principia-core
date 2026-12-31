@@ -29,7 +29,18 @@ final class BindingTest {
             }));
         }
         for (String material : rules.tags().values())
-            check(true, catalog.specs().values().stream().anyMatch(spec -> spec.material().equals(material)));
+            check(true, catalog.specs().values().stream().anyMatch(spec -> spec.material().equals(material))
+                    || dev.xpotato.mc.materials.ReferenceCatalog.catalog().specs().values().stream()
+                            .anyMatch(spec -> spec.material().equals(material)));
+        check(new Candidate("mat:platinum"), rules.resolve("other:bar", false, "c:ingots/platinum"::equals));
+        check(Status.CONFLICT, rules.resolve("other:bar", false, t -> t.startsWith("c:ingots/")));
+        check("UNSUPPORTED_STATE", Binding.describe("strata:sugi_log", Status.UNSUPPORTED_STATE));
+        check("UNREGISTERED", Binding.describe("xpotato_core:platinum_ore", Status.UNREGISTERED));
+        for (String tree : "alder eucalyptus european_beech ginkgo japanese_maple kapok kaya larch mulberry red_pine silver_fir sugi ubame_oak umbrella_thorn".split(" "))
+            for (String form : new String[]{"_log", "_wood", "_planks", "_beam"})
+                check(true, Binding.describe("strata:" + tree + form, Status.UNREGISTERED).contains("kg/m3"));
+        for (String rock : "volcanic_breccia skarn bedded_limestone spring_sinter".split(" "))
+            check(true, Binding.describe("strata:polished_" + rock, Status.UNREGISTERED).contains("kg/m3"));
         check(Status.UNSUPPORTED_STATE, rules.resolve("minecraft:paper", true, tag -> true));
         check(Status.UNSUPPORTED_STATE, rules.resolve("other:ingot", true, tag -> true));
         var tags = new HashSet<String>();

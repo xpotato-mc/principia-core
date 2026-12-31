@@ -6,7 +6,15 @@
 
 **[配布JARとリリースノート](https://github.com/xpotato-mc/principia-core/releases/tag/v0.1.13)**
 
-## 導入
+## 開発版 0.1.14-dev.1
+
+[Material Lib 0.3.0-dev.1](https://github.com/xpotato-mc/material-lib/releases/tag/v0.3.0-dev.1) と組み合わせて使用します。正式版の依存関係は下記のままです。
+
+`/xpmaterial` は金属インゴット、Strata の14樹種の原木・板材や梁、石材4系統の参考物性を表示します。参照例には reference と条件を表示します。参照例だけではコマンドの戻り値は 0 です。鉱石から単体の値を推定しません。
+
+木材は原木の含水量・樹皮やブロック体積を含まない資料値です。ハンノキ、ユーカリ、カラマツにはそれぞれレッドアルダー、ジャラ、ヨーロッパカラマツを例示し、温泉華には石灰華を例示します。[物性一覧と出典](https://github.com/xpotato-mc/material-lib/blob/v0.3.0-dev.1/docs/materials.md)
+
+## 正式版の導入
 
 Java 21 と Minecraft 1.21.1 を使用します。NeoForge 21.1.268 または Fabric Loader 0.16.14 と Fabric API 0.116.5+1.21.1 を用意し、サーバーとクライアントに同じローダー・同じ版を入れてください。
 
@@ -38,7 +46,7 @@ MOD ID は `xpotato_core` です。更新時には古いCoreのJARを外して�
 | 空の手、登録のないアイテム | EMPTY、UNREGISTERED |
 | 金床での改名など未対応の変更があるもの | UNSUPPORTED_STATE |
 
-規格指定がない標準状態では固有定義を優先する。無色ガラスの組成はタグから確定できないため、ソーダ石灰ガラスは候補に留める。コマンドの戻り値は規格確定時だけ 1。物性値は試験用のためゲームには読み込まない。
+規格指定がない標準状態では固有定義を優先する。無色ガラスの組成はタグから確定できないため、ソーダ石灰ガラスは候補に留める。コマンドの戻り値は規格確定時だけ 1。試験用の合成値はゲームには読み込まない。
 
 ## 地下資源42種
 
@@ -86,7 +94,7 @@ JDK 21 を使用します。Windows では `./gradlew` を `gradlew.bat` に読�
 - `./gradlew -Ppure check` でゲームを起動せずに契約テストを実行します。
 - `./gradlew :neoforge:build :weather:build` で `neoforge/build/libs` と `weather/build/libs` にJARを生成します。
 - `./gradlew :neoforge:runGameTestServer` でサーバー側の連携を検証します。
-- `./gradlew :neoforge:publish` でローカルの `build/maven` に `dev.xpotato.mc:core-neoforge-1.21.1:0.1.13` を出力します。
+- `./gradlew :neoforge:publish` でローカルの `build/maven` に `dev.xpotato.mc:core-neoforge-1.21.1:0.1.14-dev.1` を出力します。
 
 [素材の保存と加工仕様](PROCESSING.md) · [依存ソースの固定方法](vendor/README.md) · [工房の動力](docs/workshop-power.md) · [栽培と発酵](docs/cultivation-ferment.md)
 
